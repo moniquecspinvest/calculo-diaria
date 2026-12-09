@@ -6,16 +6,17 @@
   <title>Finanças Família Pereira</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-soft: #162032;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --accent-dark: #16a34a;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #f3f6fc;
+      --card: #ffffff;
+      --card-soft: #f7f9ff;
+      --text: #17233c;
+      --muted: #71809b;
+      --accent: #635bff;
+      --accent-dark: #4f46e5;
+      --warn: #e99a24;
+      --danger: #e05265;
+      --border: #e6eaf3;
+      --shadow: 0 10px 30px rgba(35, 50, 85, .07);
     }
 
     * {
@@ -26,38 +27,81 @@
     }
 
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 8% 2%, rgba(99, 91, 255, .11), transparent 27rem),
+        radial-gradient(circle at 95% 12%, rgba(18, 185, 160, .10), transparent 25rem),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
+      padding: 30px 22px;
       display: flex;
       justify-content: center;
     }
 
     .app {
       width: 100%;
-      max-width: 480px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
       padding-bottom: 28px;
     }
 
     header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+      grid-column: 1 / -1;
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      background: linear-gradient(120deg, #3730a3 0%, #635bff 55%, #08a995 125%);
+      border: 0;
+      border-radius: 24px;
+      padding: 26px 28px;
+      box-shadow: 0 16px 36px rgba(79, 70, 229, .20);
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 50%;
+      right: -55px;
+      top: -115px;
+      box-shadow: 0 0 0 28px rgba(255,255,255,.05), 0 0 0 58px rgba(255,255,255,.035);
+      pointer-events: none;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
     }
 
     h1 {
-      font-size: 1.35rem;
-      margin-bottom: 4px;
+      font-size: clamp(1.35rem, 3vw, 1.8rem);
+      letter-spacing: -.035em;
     }
 
     h2 {
       font-size: 1.08rem;
+      letter-spacing: -.02em;
       margin-bottom: 2px;
+    }
+
+    header .subtitle {
+      color: rgba(255,255,255,.85);
+      max-width: 690px;
+      font-size: 0.86rem;
+      line-height: 1.35;
+      position: relative;
+      z-index: 1;
     }
 
     .subtitle {
@@ -66,14 +110,48 @@
       line-height: 1.35;
     }
 
-    .card {
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+      backdrop-filter: blur(4px);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+
+    .sync-badge.online .sync-dot {
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+    }
+
+    .sync-badge.error .sync-dot {
+      background: #f87171;
+    }
+
+    .card, .stat, .stat-soft, .item, .bill-row {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card {
+      border-radius: 20px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 15px;
     }
 
     label {
@@ -85,17 +163,22 @@
     .input-box {
       display: flex;
       align-items: center;
-      background: var(--card-soft);
-      border: 2px solid rgba(34, 197, 94, 0.45);
-      border-radius: 14px;
+      background: #f6f5ff;
+      border: 1.5px solid #d9d6ff;
+      border-radius: 16px;
       padding: 10px 14px;
     }
 
-    .prefix {
+    .prefix, .field-box span {
       font-size: 1.3rem;
       font-weight: 700;
       color: var(--accent);
       margin-right: 8px;
+    }
+
+    .field-box span {
+      font-size: 0.95rem;
+      margin-right: 0;
     }
 
     input[type="number"],
@@ -126,48 +209,55 @@
       font-weight: 600;
       font-size: 0.85rem;
       cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.15s ease;
+      transition: transform .15s ease, filter .15s ease, background .15s ease;
     }
 
     button:active {
-      transform: scale(0.97);
+      transform: scale(.98);
     }
 
     .chip {
-      background: var(--card-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: #f0efff;
+      color: #5148d8;
+      border: 1px solid #e0ddff;
+      border-radius: 11px;
+    }
+
+    .chip:hover {
+      background: #e5e2ff;
     }
 
     .summary {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
     }
 
     .stat {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 17px;
+      padding: 17px;
     }
+
+    .stat:nth-child(1) { border-top: 3px solid #6475ed; }
+    .stat:nth-child(2) { border-top: 3px solid #13b89a; }
 
     .stat-soft {
       background: var(--card-soft);
-      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
+      box-shadow: none;
     }
 
-    .stat-label {
-      font-size: 0.78rem;
+    .stat-label, .free-title {
+      font-size: 0.8rem;
       color: var(--muted);
       margin-bottom: 4px;
     }
 
     .stat-value {
-      font-size: 1.18rem;
+      font-size: 1.25rem;
       font-weight: 700;
+      color: var(--text);
     }
 
     .stat-sub {
@@ -177,10 +267,12 @@
     }
 
     .free-box {
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(22, 163, 74, 0.08));
-      border: 1px solid rgba(34, 197, 94, 0.4);
-      border-radius: 18px;
-      padding: 16px 18px;
+      grid-column: 1 / -1;
+      border-radius: 19px;
+      padding: 19px 22px;
+      background: linear-gradient(115deg, #e4fbf3, #effcf8);
+      border: 1px solid #bceedd;
+      box-shadow: var(--shadow);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -188,57 +280,54 @@
     }
 
     .free-box.negative {
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.1));
-      border-color: rgba(239, 68, 68, 0.5);
+      background: linear-gradient(115deg, #fff0f1, #fff7f7);
+      border-color: #ffd0d5;
     }
 
     .free-box.pending {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.08));
-      border-color: rgba(245, 158, 11, 0.5);
-    }
-
-    .free-title {
-      font-size: 0.85rem;
-      color: var(--muted);
+      background: linear-gradient(115deg, #fff7e8, #fffbf2);
+      border-color: #f6dfb2;
     }
 
     .free-amount {
       font-size: 1.45rem;
       font-weight: 800;
-      color: #4ade80;
+      color: #078866;
       text-align: right;
       white-space: nowrap;
     }
 
-    .free-box.negative .free-amount {
-      color: #f87171;
-    }
-
-    .free-box.pending .free-amount {
-      color: #fbbf24;
-    }
+    .free-box.negative .free-amount { color: #d83e55; }
+    .free-box.pending .free-amount { color: #b7791f; }
 
     .list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px;
     }
 
     .item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 14px 16px;
+      border-radius: 16px;
+      padding: 15px;
+      min-width: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
       user-select: none;
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+
+    .item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 13px 28px rgba(35, 50, 85, .11);
+      border-color: #c9c6ff;
     }
 
     .item.done {
-      opacity: 0.5;
-      background: var(--card-soft);
+      background: #f1fbf7;
+      opacity: .78;
     }
 
     .item.done .item-name {
@@ -246,8 +335,8 @@
     }
 
     .item.moved-to-free {
-      border-color: rgba(34, 197, 94, 0.55);
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), var(--card));
+      border-color: #8cddc3;
+      background: linear-gradient(135deg, #eafaf4, #fff);
     }
 
     .item-left {
@@ -259,26 +348,29 @@
     .check {
       width: 22px;
       height: 22px;
-      border-radius: 7px;
-      border: 2px solid var(--accent);
+      border-radius: 8px;
+      border: 2px solid #9b96f7;
       display: grid;
       place-items: center;
       font-size: 0.85rem;
       font-weight: 700;
       flex-shrink: 0;
       cursor: pointer;
+      color: #fff;
     }
 
     .item.done .check,
     .item.moved-to-free .check,
     .bill-row.paid .check {
-      background: var(--accent);
-      color: #052e16;
+      background: #13b89a;
+      border-color: #13b89a;
+      color: #fff;
     }
 
-    .item-name {
+    .item-name, .bill-name {
       font-weight: 600;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
+      color: var(--text);
     }
 
     .item-rule {
@@ -294,6 +386,7 @@
     .item-val {
       font-weight: 700;
       font-size: 1.05rem;
+      color: #343d60;
     }
 
     .item-pct {
@@ -309,20 +402,17 @@
       align-items: stretch;
     }
 
-    .field-box {
-      background: var(--card-soft);
+    .field-box, .accum-edit, .select-box, .bill-val-box {
+      background: #f7f8fd;
       border: 1px solid var(--border);
       border-radius: 12px;
+    }
+
+    .field-box {
       padding: 10px 12px;
       display: flex;
       align-items: center;
       gap: 6px;
-    }
-
-    .field-box span {
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 0.95rem;
     }
 
     .field-box input {
@@ -330,18 +420,34 @@
       font-weight: 700;
     }
 
+    .btn-add, .btn-primary {
+      background: linear-gradient(120deg, #635bff, #4f46e5);
+      color: #fff;
+      box-shadow: 0 7px 16px rgba(99, 91, 255, .20);
+    }
+
+    .btn-add:hover, .btn-primary:hover, .btn-share:hover {
+      filter: brightness(1.06);
+    }
+
     .btn-add {
-      background: var(--accent);
-      color: #052e16;
       padding: 10px 14px;
       font-size: 0.88rem;
       white-space: nowrap;
     }
 
+    .btn-share {
+      background: linear-gradient(120deg, #635bff, #4f46e5);
+      color: #fff;
+      padding: 14px;
+      font-size: 0.95rem;
+      box-shadow: 0 7px 16px rgba(99, 91, 255, .20);
+    }
+
     .accum-total-box {
-      background: var(--card-soft);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      border-radius: 14px;
+      background: #f0efff;
+      border: 1px solid #dcd9ff;
+      border-radius: 15px;
       padding: 12px 14px;
       display: flex;
       justify-content: space-between;
@@ -350,33 +456,28 @@
     }
 
     .accum-edit {
+      background: #fff;
       display: flex;
       align-items: center;
       gap: 4px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
       padding: 6px 10px;
       width: 140px;
     }
 
-    .accum-edit span {
-      color: #4ade80;
-      font-weight: 700;
-      font-size: 0.9rem;
+    .accum-edit span, .accum-edit input {
+      color: #5148d8;
+      font-weight: 800;
     }
 
     .accum-edit input {
       font-size: 1.05rem;
-      font-weight: 800;
-      color: #4ade80;
       text-align: right;
     }
 
     .profit-box {
-      background: rgba(34, 197, 94, 0.1);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      border-radius: 14px;
+      background: #eafaf4;
+      border: 1px solid #c4efdf;
+      border-radius: 15px;
       padding: 12px 14px;
       display: flex;
       justify-content: space-between;
@@ -387,7 +488,7 @@
     .profit-value {
       font-size: 1.2rem;
       font-weight: 800;
-      color: #4ade80;
+      color: #078866;
       white-space: nowrap;
     }
 
@@ -398,22 +499,12 @@
     }
 
     .select-box {
-      background: var(--card-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
       padding: 10px 12px;
     }
 
     .select-box select {
       font-size: 0.95rem;
       font-weight: 700;
-      color: var(--text);
-      background: transparent;
-    }
-
-    .select-box select option {
-      background: #1e293b;
-      color: #f8fafc;
     }
 
     .bills-list {
@@ -423,9 +514,9 @@
     }
 
     .bill-row {
-      background: var(--card-soft);
-      border: 1px solid var(--border);
       border-radius: 14px;
+      box-shadow: none;
+      background: #fbfcff;
       padding: 10px 12px;
       display: flex;
       align-items: center;
@@ -434,7 +525,9 @@
     }
 
     .bill-row.paid {
-      opacity: 0.55;
+      background: #f0faf6;
+      border-color: #d2eee2;
+      opacity: 0.72;
     }
 
     .bill-row.paid .bill-name {
@@ -455,8 +548,6 @@
     }
 
     .bill-name {
-      font-weight: 600;
-      font-size: 0.94rem;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -469,9 +560,7 @@
     }
 
     .bill-val-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background: #fff;
       padding: 6px 8px;
       display: flex;
       align-items: center;
@@ -493,22 +582,21 @@
     }
 
     .actions {
+      grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-top: 4px;
     }
 
     .btn-primary {
-      background: var(--accent);
-      color: #052e16;
       padding: 14px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .btn-secondary {
-      background: var(--card);
-      color: var(--text);
+      background: #fff;
+      color: #59647e;
       border: 1px solid var(--border);
       padding: 14px 16px;
     }
@@ -518,7 +606,7 @@
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      background: #16a34a;
+      background: #17233c;
       color: #fff;
       padding: 10px 18px;
       border-radius: 999px;
@@ -527,238 +615,12 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
+      box-shadow: 0 8px 24px rgba(20, 30, 55, .2);
+      z-index: 999;
     }
 
     .toast.show {
       opacity: 1;
-    }
-
-    /* ===== Renovação visual: painel moderno e colorido ===== */
-    :root {
-      --bg: #f3f6fc;
-      --card: #ffffff;
-      --card-soft: #f7f9ff;
-      --text: #17233c;
-      --muted: #71809b;
-      --accent: #635bff;
-      --accent-dark: #4f46e5;
-      --warn: #e99a24;
-      --danger: #e05265;
-      --border: #e6eaf3;
-      --shadow: 0 10px 30px rgba(35, 50, 85, .07);
-    }
-
-    body {
-      background:
-        radial-gradient(circle at 8% 2%, rgba(99, 91, 255, .11), transparent 27rem),
-        radial-gradient(circle at 95% 12%, rgba(18, 185, 160, .10), transparent 25rem),
-        var(--bg);
-      color: var(--text);
-      padding: 30px 22px;
-    }
-
-    .app {
-      max-width: 1080px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: start;
-      gap: 18px;
-    }
-
-    header {
-      grid-column: 1 / -1;
-      position: relative;
-      overflow: hidden;
-      color: #fff;
-      background: linear-gradient(120deg, #3730a3 0%, #635bff 55%, #08a995 125%);
-      border: 0;
-      border-radius: 24px;
-      padding: 28px 30px;
-      box-shadow: 0 16px 36px rgba(79, 70, 229, .20);
-    }
-
-    header::after {
-      content: "";
-      position: absolute;
-      width: 230px;
-      height: 230px;
-      border: 1px solid rgba(255,255,255,.16);
-      border-radius: 50%;
-      right: -55px;
-      top: -115px;
-      box-shadow: 0 0 0 28px rgba(255,255,255,.05), 0 0 0 58px rgba(255,255,255,.035);
-      pointer-events: none;
-    }
-
-    h1 {
-      font-size: clamp(1.35rem, 3vw, 1.8rem);
-      letter-spacing: -.035em;
-      margin-bottom: 8px;
-      position: relative;
-      z-index: 1;
-    }
-
-    header .subtitle {
-      color: rgba(255,255,255,.82);
-      max-width: 690px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .card, .stat, .stat-soft, .item, .bill-row {
-      background: var(--card);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-
-    .card {
-      border-radius: 20px;
-      padding: 22px;
-      gap: 15px;
-    }
-
-    .card h2 { letter-spacing: -.02em; }
-    .subtitle { color: var(--muted); }
-
-    .input-box {
-      background: #f6f5ff;
-      border: 1.5px solid #d9d6ff;
-      border-radius: 16px;
-    }
-
-    .prefix, .field-box span { color: var(--accent); }
-    #diaria { color: var(--text); }
-
-    .chip {
-      background: #f0efff;
-      color: #5148d8;
-      border: 1px solid #e0ddff;
-      border-radius: 11px;
-    }
-    .chip:hover { background: #e5e2ff; }
-
-    .summary { gap: 12px; }
-    .stat {
-      border-radius: 17px;
-      padding: 17px;
-      box-shadow: var(--shadow);
-    }
-    .stat:nth-child(1) { border-top: 3px solid #6475ed; }
-    .stat:nth-child(2) { border-top: 3px solid #13b89a; }
-    .stat-value { color: var(--text); font-size: 1.28rem; }
-    .stat-label, .free-title { color: var(--muted); }
-
-    .free-box {
-      grid-column: 1 / -1;
-      border-radius: 19px;
-      padding: 19px 22px;
-      background: linear-gradient(115deg, #e4fbf3, #effcf8);
-      border: 1px solid #bceedd;
-      box-shadow: var(--shadow);
-    }
-    .free-amount { color: #078866; }
-    .free-box.negative {
-      background: linear-gradient(115deg, #fff0f1, #fff7f7);
-      border-color: #ffd0d5;
-    }
-    .free-box.negative .free-amount { color: #d83e55; }
-    .free-box.pending {
-      background: linear-gradient(115deg, #fff7e8, #fffbf2);
-      border-color: #f6dfb2;
-    }
-    .free-box.pending .free-amount { color: #b7791f; }
-
-    .list {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 11px;
-    }
-
-    .item {
-      border-radius: 16px;
-      padding: 15px;
-      min-width: 0;
-      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
-    }
-    .item:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 13px 28px rgba(35, 50, 85, .11);
-      border-color: #c9c6ff;
-    }
-    .item.done { background: #f1fbf7; opacity: .78; }
-    .item.moved-to-free {
-      border-color: #8cddc3;
-      background: linear-gradient(135deg, #eafaf4, #fff);
-    }
-    .check {
-      border-color: #9b96f7;
-      color: #fff;
-      border-radius: 8px;
-    }
-    .item.done .check, .item.moved-to-free .check, .bill-row.paid .check {
-      background: #13b89a;
-      border-color: #13b89a;
-      color: #fff;
-    }
-    .item-name, .bill-name { color: var(--text); }
-    .item-val { color: #343d60; }
-
-    .field-box, .accum-edit, .select-box, .bill-val-box {
-      background: #f7f8fd;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-    .field-box input, .accum-edit input, .bill-val-box input,
-    .select-box select { color: var(--text); }
-
-    .btn-add, .btn-primary {
-      background: linear-gradient(120deg, #635bff, #4f46e5);
-      color: #fff;
-      box-shadow: 0 7px 16px rgba(99, 91, 255, .20);
-    }
-    .btn-add:hover, .btn-primary:hover { filter: brightness(1.06); }
-    .btn-secondary {
-      background: #fff;
-      color: #59647e;
-      border: 1px solid var(--border);
-    }
-
-    .accum-total-box {
-      background: #f0efff;
-      border: 1px solid #dcd9ff;
-      border-radius: 15px;
-    }
-    .accum-edit {
-      background: #fff;
-    }
-    .accum-edit span, .accum-edit input { color: #5148d8; }
-
-    .profit-box {
-      background: #eafaf4;
-      border: 1px solid #c4efdf;
-      border-radius: 15px;
-    }
-    .profit-value { color: #078866; }
-
-    .bill-row {
-      border-radius: 14px;
-      box-shadow: none;
-      background: #fbfcff;
-    }
-    .bill-row.paid {
-      background: #f0faf6;
-      border-color: #d2eee2;
-    }
-    .bill-val-box { background: #fff; }
-
-    .actions { grid-column: 1 / -1; }
-    button { transition: transform .15s ease, filter .15s ease, background .15s ease; }
-    button:active { transform: scale(.98); }
-
-    .toast {
-      background: #17233c;
-      box-shadow: 0 8px 24px rgba(20, 30, 55, .2);
     }
 
     @media (max-width: 760px) {
@@ -768,6 +630,7 @@
       header { padding: 22px; border-radius: 20px; }
       .card { padding: 17px; }
       .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .actions { grid-template-columns: 1fr 1fr; }
     }
 
     @media (max-width: 460px) {
@@ -780,14 +643,19 @@
       .month-grid { grid-template-columns: 1fr 1fr; }
       .actions { grid-template-columns: 1fr; }
     }
-
   </style>
 </head>
 <body>
   <main class="app">
     <header>
-      <h1>Cálculo Diária • Família Pereira</h1>
-      <p class="subtitle">Controle financeiro da família Pereira para organização diária, pagamentos e conquistas dos nossos objetivos financeiros.</p>
+      <div class="header-top">
+        <h1>Cálculo Diária • Família Pereira</h1>
+        <div class="sync-badge" id="syncBadge">
+          <span class="sync-dot"></span>
+          <span id="syncText">Conectando à nuvem...</span>
+        </div>
+      </div>
+      <p class="subtitle">Controle financeiro da família Pereira sincronizado em tempo real entre os celulares do casal.</p>
     </header>
 
     <section class="card">
@@ -831,7 +699,7 @@
     <section class="card">
       <div>
         <h2>Acumulado para Contas</h2>
-        <p class="subtitle" id="subAcumulador">Carrega automaticamente o último total salvo ao abrir o app, soma o valor do dia e abate ao marcar uma conta como paga.</p>
+        <p class="subtitle" id="subAcumulador">Sincronizado automaticamente na nuvem entre os dois celulares e abatido ao marcar uma conta como paga.</p>
       </div>
 
       <label for="sobraParaSomar" id="labelSobraSomar">Quanto vai guardar para as contas mensais hoje?</label>
@@ -846,7 +714,7 @@
       <div class="accum-total-box">
         <div>
           <div class="free-title">Total acumulado p/ contas</div>
-          <div class="stat-sub" id="subAcumuladoEdit">Salvo automaticamente • Abatido ao marcar conta paga</div>
+          <div class="stat-sub" id="subAcumuladoEdit">Salvo na nuvem • Abatido ao marcar conta paga</div>
         </div>
         <div class="accum-edit">
           <span>R$</span>
@@ -903,14 +771,34 @@
     </section>
 
     <section class="actions">
-      <button class="btn-primary" type="button" onclick="compartilharRelatorio()">↗ Compartilhar relatório</button>
+      <button class="btn-share" type="button" onclick="compartilharRelatorio()">↗ Compartilhar relatório</button>
+      <button class="btn-primary" type="button" onclick="salvarNaNuvemManual()">☁ Salvar na nuvem</button>
       <button class="btn-secondary" type="button" onclick="zerarValor()">Zerar</button>
     </section>
   </main>
 
   <div class="toast" id="toast">Resumo copiado!</div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC4cu3UtboyoXzWU7qDhDM_nM5hR8v9oaY",
+      authDomain: "pereira-finance01.firebaseapp.com",
+      databaseURL: "https://pereira-finance01-default-rtdb.firebaseio.com",
+      projectId: "pereira-finance01",
+      storageBucket: "pereira-finance01.firebasestorage.app",
+      messagingSenderId: "1088552315821",
+      appId: "1:1088552315821:web:0f779b932bdaf97ab3cf24"
+    };
+
+    let dbRef = null;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      dbRef = firebase.database().ref("familia_pereira/estado");
+    } catch (e) {}
+
     const STORAGE_KEYS_ORDEM = [
       "calculo_diaria_estado_v22",
       "calculo_diaria_estado_v21",
@@ -965,6 +853,15 @@
     };
 
     let sobraEditadaManualmente = false;
+    let aplicandoRemoto = false;
+
+    function atualizarStatusNuvem(status, texto) {
+      const badge = document.getElementById("syncBadge");
+      const label = document.getElementById("syncText");
+      if (!badge || !label) return;
+      badge.className = "sync-badge " + (status || "");
+      label.textContent = texto;
+    }
 
     function fmtBRL(v) {
       return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -989,7 +886,20 @@
       return estado.contas.reduce((acc, c) => (c.paga ? acc : acc + (Number(c.valor) || 0)), 0);
     }
 
-    function carregarEstado() {
+    function aplicarObjetoEstado(parsed) {
+      if (!parsed || typeof parsed !== "object") return false;
+      if (typeof parsed.mes === "number") estado.mes = parsed.mes;
+      if (typeof parsed.ano === "number") estado.ano = parsed.ano;
+      if (typeof parsed.acumulado === "number") estado.acumulado = Math.max(0, Number(parsed.acumulado) || 0);
+      if (typeof parsed.lucroPosQuitacao === "number") estado.lucroPosQuitacao = Math.max(0, Number(parsed.lucroPosQuitacao) || 0);
+      if (Array.isArray(parsed.contas) && parsed.contas.length > 0) {
+        const semPassagem = parsed.contas.filter((c) => c && c.id !== "passagem" && !c.fixaDiaria);
+        estado.contas = ordenarContasPorVencimento(semPassagem);
+      }
+      return true;
+    }
+
+    function carregarEstadoLocal() {
       try {
         let parsed = null;
         for (const chave of STORAGE_KEYS_ORDEM) {
@@ -1000,25 +910,74 @@
           }
         }
         if (!parsed) return;
-
-        if (typeof parsed.mes === "number") estado.mes = parsed.mes;
-        if (typeof parsed.ano === "number") estado.ano = parsed.ano;
-        if (typeof parsed.acumulado === "number") estado.acumulado = Math.max(0, Number(parsed.acumulado) || 0);
-        if (typeof parsed.lucroPosQuitacao === "number") estado.lucroPosQuitacao = Math.max(0, Number(parsed.lucroPosQuitacao) || 0);
-        if (Array.isArray(parsed.contas) && parsed.contas.length > 0) {
-          const semPassagem = parsed.contas.filter((c) => c.id !== "passagem" && !c.fixaDiaria);
-          estado.contas = ordenarContasPorVencimento(semPassagem);
-        }
-
-        salvarEstado();
+        aplicarObjetoEstado(parsed);
       } catch (e) {}
     }
 
-    function salvarEstado() {
+    function salvarEstado(mostrarConfirmacaoManual = false) {
+      const payloadObj = {
+        mes: estado.mes,
+        ano: estado.ano,
+        acumulado: estado.acumulado,
+        lucroPosQuitacao: estado.lucroPosQuitacao,
+        contas: estado.contas,
+        atualizadoEm: Date.now()
+      };
+
       try {
-        const payload = JSON.stringify(estado);
-        localStorage.setItem(STORAGE_KEY_ATUAL, payload);
+        localStorage.setItem(STORAGE_KEY_ATUAL, JSON.stringify(payloadObj));
       } catch (e) {}
+
+      if (dbRef && !aplicandoRemoto) {
+        atualizarStatusNuvem("", "Salvando na nuvem...");
+        dbRef.set(payloadObj)
+          .then(() => {
+            atualizarStatusNuvem("online", "Sincronizado");
+            if (mostrarConfirmacaoManual) {
+              mostrarToast("Dados salvos na nuvem com sucesso!");
+            }
+          })
+          .catch(() => {
+            atualizarStatusNuvem("error", "Sem conexão (salvo local)");
+            if (mostrarConfirmacaoManual) {
+              mostrarToast("Sem internet: salvo apenas neste aparelho.");
+            }
+          });
+      } else if (mostrarConfirmacaoManual) {
+        mostrarToast("Salvo localmente neste aparelho.");
+      }
+    }
+
+    function salvarNaNuvemManual() {
+      salvarEstado(true);
+    }
+
+    function iniciarSincronizacaoFirebase() {
+      if (!dbRef) {
+        atualizarStatusNuvem("error", "Offline (apenas local)");
+        return;
+      }
+
+      dbRef.on("value", (snapshot) => {
+        const remoto = snapshot.val();
+        if (!remoto) {
+          salvarEstado(false);
+          return;
+        }
+        aplicandoRemoto = true;
+        if (aplicarObjetoEstado(remoto)) {
+          try {
+            localStorage.setItem(STORAGE_KEY_ATUAL, JSON.stringify(remoto));
+          } catch (e) {}
+          popularSeletoresData();
+          totalAcumuladoInput.value = estado.acumulado;
+          renderContas();
+        }
+        aplicandoRemoto = false;
+        atualizarStatusNuvem("online", "Sincronizado");
+      }, () => {
+        atualizarStatusNuvem("error", "Erro de sincronização");
+      });
     }
 
     function popularSeletoresData() {
@@ -1222,7 +1181,7 @@
       totalAcumuladoInput.value = estado.acumulado;
       sobraParaSomarInput.value = "";
       sobraEditadaManualmente = true;
-      salvarEstado();
+      salvarEstado(false);
       atualizarResumoContas();
 
       if (paraLucro > 0 && paraAcumulado > 0) {
@@ -1255,7 +1214,7 @@
         mostrarToast(`Marcação desfeita: ${fmtBRL(valorConta)} devolvido ao acumulado.`);
       }
 
-      salvarEstado();
+      salvarEstado(false);
       renderContas();
     }
 
@@ -1263,7 +1222,7 @@
       const conta = estado.contas.find((c) => c.id === id);
       if (!conta) return;
       conta.valor = Math.max(0, parseFloat(valStr) || 0);
-      salvarEstado();
+      salvarEstado(false);
       atualizarResumoContas();
     }
 
@@ -1398,6 +1357,7 @@
     }
 
     function zerarValor() {
+      if (!confirm("Tem certeza que deseja zerar os valores e as contas salvas na nuvem?")) return;
       diariaInput.value = "";
       sobraParaSomarInput.value = "";
       sobraEditadaManualmente = true;
@@ -1414,6 +1374,7 @@
         }
       } catch (e) {}
 
+      salvarEstado(false);
       render();
       renderContas();
       mostrarToast("Simulação e dados zerados!");
@@ -1424,10 +1385,10 @@
       if (!toast) return;
       toast.textContent = msg;
       toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2400);
+      setTimeout(() => toast.classList.remove("show"), 2600);
     }
 
-    async function compartilharRelatorio() {
+    function gerarTextoResumo() {
       const diaria = Math.max(0, parseFloat(diariaInput.value) || 0);
       const hoje = new Date().toLocaleDateString("pt-BR");
 
@@ -1466,7 +1427,7 @@
             `⏳ *Falta para quitar:* ${fmtBRL(falta)}`
           ];
 
-      const texto = [
+      return [
         `📊 *Cálculo Diária • Família Pereira (${hoje})*`,
         `💵 *Diária feita:* ${fmtBRL(diaria)}`,
         "",
@@ -1476,8 +1437,8 @@
         `💰 *Saldo livre:* ${fmtBRL(saldoLivre)}`,
         `🏦 *Sobra p/ contas mensais:* ${fmtBRL(sobraParaContas)}`,
         "",
-        `Total acumulado pra pagar contas- *${fmtBRL(acumulado)}*`,
-        `↪️ *Total dívida ${nomeMes} ${fmtBRL(totalDivida)}*`,
+        `Total acumulado pra pagar contas - *${fmtBRL(acumulado)}*`,
+        `↪️ *Total dívida ${nomeMes}: ${fmtBRL(totalDivida)}*`,
         "",
         `*Contas de ${nomeMes}/${estado.ano}:*`,
         "",
@@ -1485,20 +1446,26 @@
         "",
         ...linhasStatusFinal
       ].join("\n");
+    }
 
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: "Relatório financeiro • Família Pereira",
-            text: texto
-          });
-        } catch (erro) {
-          if (erro && erro.name !== "AbortError") {
-            mostrarToast("Não foi possível abrir o compartilhamento.");
-          }
+    async function compartilharRelatorio() {
+      const texto = gerarTextoResumo();
+
+      if (!navigator.share) {
+        mostrarToast("Este navegador não oferece compartilhamento pelo menu do sistema.");
+        return;
+      }
+
+      try {
+        await navigator.share({
+          title: "Relatório financeiro • Família Pereira",
+          text: texto
+        });
+      } catch (erro) {
+        // Fechar o menu de compartilhamento é uma ação normal do usuário.
+        if (erro && erro.name !== "AbortError") {
+          mostrarToast("Não foi possível abrir as opções de compartilhamento.");
         }
-      } else {
-        mostrarToast("Compartilhamento do sistema não disponível neste navegador. Abra em um navegador compatível ou use o celular.");
       }
     }
 
@@ -1521,27 +1488,28 @@
         totalAcumuladoInput.value = novoAcum;
       }
       estado.acumulado = novoAcum;
-      salvarEstado();
+      salvarEstado(false);
       atualizarResumoContas();
     });
 
     mesSelect.addEventListener("change", () => {
       estado.mes = parseInt(mesSelect.value, 10);
-      salvarEstado();
+      salvarEstado(false);
       renderContas();
     });
 
     anoSelect.addEventListener("change", () => {
       estado.ano = parseInt(anoSelect.value, 10);
-      salvarEstado();
+      salvarEstado(false);
       renderContas();
     });
 
-    carregarEstado();
+    carregarEstadoLocal();
     popularSeletoresData();
     totalAcumuladoInput.value = estado.acumulado;
     render();
     renderContas();
+    iniciarSincronizacaoFirebase();
   </script>
 </body>
 </html>
