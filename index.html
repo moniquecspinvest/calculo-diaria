@@ -903,7 +903,7 @@
     </section>
 
     <section class="actions">
-      <button class="btn-primary" type="button" onclick="copiarResumo()">Copiar Resumo para WhatsApp</button>
+      <button class="btn-primary" type="button" onclick="compartilharRelatorio()">↗ Compartilhar relatório</button>
       <button class="btn-secondary" type="button" onclick="zerarValor()">Zerar</button>
     </section>
   </main>
@@ -1427,7 +1427,7 @@
       setTimeout(() => toast.classList.remove("show"), 2400);
     }
 
-    function copiarResumo() {
+    async function compartilharRelatorio() {
       const diaria = Math.max(0, parseFloat(diariaInput.value) || 0);
       const hoje = new Date().toLocaleDateString("pt-BR");
 
@@ -1486,31 +1486,19 @@
         ...linhasStatusFinal
       ].join("\n");
 
-      const copiarTexto = () => {
-        const area = document.createElement("textarea");
-        area.value = texto;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.top = "0";
-        area.style.left = "0";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.focus();
-        area.select();
-        area.setSelectionRange(0, area.value.length);
-        try {
-          document.execCommand("copy");
-        } catch (e) {}
-        document.body.removeChild(area);
-        mostrarToast("Resumo copiado!");
-      };
-
       if (navigator.share) {
-        navigator.share({ text: texto }).catch(() => {
-          copiarTexto();
-        });
+        try {
+          await navigator.share({
+            title: "Relatório financeiro • Família Pereira",
+            text: texto
+          });
+        } catch (erro) {
+          if (erro && erro.name !== "AbortError") {
+            mostrarToast("Não foi possível abrir o compartilhamento.");
+          }
+        }
       } else {
-        copiarTexto();
+        mostrarToast("Compartilhamento do sistema não disponível neste navegador. Abra em um navegador compatível ou use o celular.");
       }
     }
 
