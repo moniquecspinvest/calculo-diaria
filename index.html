@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finanças Família Pereira</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-soft: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dark: #16a34a;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 28px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-size: 1.08rem;
+      margin-bottom: 2px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.35;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      background: var(--card-soft);
+      border: 2px solid rgba(34, 197, 94, 0.45);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .prefix {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 8px;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+    }
+
+    #diaria {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .shortcuts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .chip {
+      background: var(--card-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .stat-soft {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .free-box {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(22, 163, 74, 0.08));
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .free-box.negative {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.1));
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .free-box.pending {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.08));
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .free-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .free-amount {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #4ade80;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .free-box.negative .free-amount {
+      color: #f87171;
+    }
+
+    .free-box.pending .free-amount {
+      color: #fbbf24;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .item.done {
+      opacity: 0.5;
+      background: var(--card-soft);
+    }
+
+    .item.done .item-name {
+      text-decoration: line-through;
+    }
+
+    .item.moved-to-free {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), var(--card));
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .check {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .item.done .check,
+    .item.moved-to-free .check,
+    .bill-row.paid .check {
+      background: var(--accent);
+      color: #052e16;
+    }
+
+    .item-name {
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+
+    .item-rule {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .item-right {
+      text-align: right;
+    }
+
+    .item-val {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .item-pct {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .accum-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .field-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field-box span {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .field-box input {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .btn-add {
+      background: var(--accent);
+      color: #052e16;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .accum-total-box {
+      background: var(--card-soft);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .accum-edit {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      width: 140px;
+    }
+
+    .accum-edit span {
+      color: #4ade80;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .accum-edit input {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #4ade80;
+      text-align: right;
+    }
+
+    .profit-box {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profit-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #4ade80;
+      white-space: nowrap;
+    }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+    }
+
+    .select-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .select-box select {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .select-box select option {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+
+    .bills-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bill-row {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bill-row.paid {
+      opacity: 0.55;
+    }
+
+    .bill-row.paid .bill-name {
+      text-decoration: line-through;
+    }
+
+    .bill-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .bill-info {
+      min-width: 0;
+    }
+
+    .bill-name {
+      font-weight: 600;
+      font-size: 0.94rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bill-due {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .bill-val-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 112px;
+      flex-shrink: 0;
+    }
+
+    .bill-val-box span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .bill-val-box input {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+      padding: 14px;
+      font-size: 0.95rem;
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16a34a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* ===== Renovação visual: painel moderno e colorido ===== */
+    :root {
+      --bg: #f3f6fc;
+      --card: #ffffff;
+      --card-soft: #f7f9ff;
+      --text: #17233c;
+      --muted: #71809b;
+      --accent: #635bff;
+      --accent-dark: #4f46e5;
+      --warn: #e99a24;
+      --danger: #e05265;
+      --border: #e6eaf3;
+      --shadow: 0 10px 30px rgba(35, 50, 85, .07);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 8% 2%, rgba(99, 91, 255, .11), transparent 27rem),
+        radial-gradient(circle at 95% 12%, rgba(18, 185, 160, .10), transparent 25rem),
+        var(--bg);
+      color: var(--text);
+      padding: 30px 22px;
+    }
+
+    .app {
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      background: linear-gradient(120deg, #3730a3 0%, #635bff 55%, #08a995 125%);
+      border: 0;
+      border-radius: 24px;
+      padding: 28px 30px;
+      box-shadow: 0 16px 36px rgba(79, 70, 229, .20);
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 50%;
+      right: -55px;
+      top: -115px;
+      box-shadow: 0 0 0 28px rgba(255,255,255,.05), 0 0 0 58px rgba(255,255,255,.035);
+      pointer-events: none;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 3vw, 1.8rem);
+      letter-spacing: -.035em;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header .subtitle {
+      color: rgba(255,255,255,.82);
+      max-width: 690px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card, .stat, .stat-soft, .item, .bill-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .card {
+      border-radius: 20px;
+      padding: 22px;
+      gap: 15px;
+    }
+
+    .card h2 { letter-spacing: -.02em; }
+    .subtitle { color: var(--muted); }
+
+    .input-box {
+      background: #f6f5ff;
+      border: 1.5px solid #d9d6ff;
+      border-radius: 16px;
+    }
+
+    .prefix, .field-box span { color: var(--accent); }
+    #diaria { color: var(--text); }
+
+    .chip {
+      background: #f0efff;
+      color: #5148d8;
+      border: 1px solid #e0ddff;
+      border-radius: 11px;
+    }
+    .chip:hover { background: #e5e2ff; }
+
+    .summary { gap: 12px; }
+    .stat {
+      border-radius: 17px;
+      padding: 17px;
+      box-shadow: var(--shadow);
+    }
+    .stat:nth-child(1) { border-top: 3px solid #6475ed; }
+    .stat:nth-child(2) { border-top: 3px solid #13b89a; }
+    .stat-value { color: var(--text); font-size: 1.28rem; }
+    .stat-label, .free-title { color: var(--muted); }
+
+    .free-box {
+      grid-column: 1 / -1;
+      border-radius: 19px;
+      padding: 19px 22px;
+      background: linear-gradient(115deg, #e4fbf3, #effcf8);
+      border: 1px solid #bceedd;
+      box-shadow: var(--shadow);
+    }
+    .free-amount { color: #078866; }
+    .free-box.negative {
+      background: linear-gradient(115deg, #fff0f1, #fff7f7);
+      border-color: #ffd0d5;
+    }
+    .free-box.negative .free-amount { color: #d83e55; }
+    .free-box.pending {
+      background: linear-gradient(115deg, #fff7e8, #fffbf2);
+      border-color: #f6dfb2;
+    }
+    .free-box.pending .free-amount { color: #b7791f; }
+
+    .list {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .item {
+      border-radius: 16px;
+      padding: 15px;
+      min-width: 0;
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+    .item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 13px 28px rgba(35, 50, 85, .11);
+      border-color: #c9c6ff;
+    }
+    .item.done { background: #f1fbf7; opacity: .78; }
+    .item.moved-to-free {
+      border-color: #8cddc3;
+      background: linear-gradient(135deg, #eafaf4, #fff);
+    }
+    .check {
+      border-color: #9b96f7;
+      color: #fff;
+      border-radius: 8px;
+    }
+    .item.done .check, .item.moved-to-free .check, .bill-row.paid .check {
+      background: #13b89a;
+      border-color: #13b89a;
+      color: #fff;
+    }
+    .item-name, .bill-name { color: var(--text); }
+    .item-val { color: #343d60; }
+
+    .field-box, .accum-edit, .select-box, .bill-val-box {
+      background: #f7f8fd;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .field-box input, .accum-edit input, .bill-val-box input,
+    .select-box select { color: var(--text); }
+
+    .btn-add, .btn-primary {
+      background: linear-gradient(120deg, #635bff, #4f46e5);
+      color: #fff;
+      box-shadow: 0 7px 16px rgba(99, 91, 255, .20);
+    }
+    .btn-add:hover, .btn-primary:hover { filter: brightness(1.06); }
+    .btn-secondary {
+      background: #fff;
+      color: #59647e;
+      border: 1px solid var(--border);
+    }
+
+    .accum-total-box {
+      background: #f0efff;
+      border: 1px solid #dcd9ff;
+      border-radius: 15px;
+    }
+    .accum-edit {
+      background: #fff;
+    }
+    .accum-edit span, .accum-edit input { color: #5148d8; }
+
+    .profit-box {
+      background: #eafaf4;
+      border: 1px solid #c4efdf;
+      border-radius: 15px;
+    }
+    .profit-value { color: #078866; }
+
+    .bill-row {
+      border-radius: 14px;
+      box-shadow: none;
+      background: #fbfcff;
+    }
+    .bill-row.paid {
+      background: #f0faf6;
+      border-color: #d2eee2;
+    }
+    .bill-val-box { background: #fff; }
+
+    .actions { grid-column: 1 / -1; }
+    button { transition: transform .15s ease, filter .15s ease, background .15s ease; }
+    button:active { transform: scale(.98); }
+
+    .toast {
+      background: #17233c;
+      box-shadow: 0 8px 24px rgba(20, 30, 55, .2);
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 14px; }
+      .app { grid-template-columns: 1fr; gap: 13px; }
+      header, .free-box, .list, .actions { grid-column: 1; }
+      header { padding: 22px; border-radius: 20px; }
+      .card { padding: 17px; }
+      .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 460px) {
+      .list { grid-template-columns: 1fr; }
+      .item { padding: 13px 14px; }
+      .summary { gap: 8px; }
+      .stat { padding: 13px; }
+      .stat-value { font-size: 1.08rem; }
+      .free-box { padding: 15px; }
+      .month-grid { grid-template-columns: 1fr 1fr; }
+      .actions { grid-template-columns: 1fr; }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Cálculo Diária • Família Pereira</h1>
+      <p class="subtitle">Controle financeiro da família Pereira para organização diária, pagamentos e conquistas dos nossos objetivos financeiros.</p>
+    </header>
+
+    <section class="card">
+      <label for="diaria">Quanto você fez hoje?</label>
+      <div class="input-box">
+        <span class="prefix">R$</span>
+        <input id="diaria" type="number" inputmode="decimal" step="0.01" min="0" value="403.96" />
+      </div>
+
+      <div class="shortcuts">
+        <button class="chip" type="button" onclick="setDiaria(300)">R$ 300</button>
+        <button class="chip" type="button" onclick="setDiaria(400)">R$ 400</button>
+        <button class="chip" type="button" onclick="setDiaria(500)">R$ 500</button>
+        <button class="chip" type="button" onclick="setDiaria(600)">R$ 600</button>
+      </div>
+    </section>
+
+    <section class="summary">
+      <div class="stat">
+        <div class="stat-label">Total de custos diários</div>
+        <div class="stat-value" id="totalSeparado">R$ 0,00</div>
+        <div class="stat-sub" id="totalPct">0% da diária</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Marcado como Feito</div>
+        <div class="stat-value" id="totalMarcado">R$ 0,00</div>
+        <div class="stat-sub" id="contagemMarcado">0 de 9 itens</div>
+      </div>
+    </section>
+
+    <section class="free-box" id="freeBox">
+      <div>
+        <div class="free-title">Saldo Livre / Sobra</div>
+        <div class="stat-sub" id="freePct">0% da diária</div>
+      </div>
+      <div class="free-amount" id="saldoLivre">R$ 0,00</div>
+    </section>
+
+    <section class="list" id="listaItens"></section>
+
+    <section class="card">
+      <div>
+        <h2>Acumulado para Contas</h2>
+        <p class="subtitle" id="subAcumulador">Carrega automaticamente o último total salvo ao abrir o app, soma o valor do dia e abate ao marcar uma conta como paga.</p>
+      </div>
+
+      <label for="sobraParaSomar" id="labelSobraSomar">Quanto vai guardar para as contas mensais hoje?</label>
+      <div class="accum-row">
+        <div class="field-box">
+          <span>R$</span>
+          <input id="sobraParaSomar" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00" />
+        </div>
+        <button class="btn-add" type="button" id="btnSomarAcumulado" onclick="somarNoAcumulado()">+ Somar no Acumulado</button>
+      </div>
+
+      <div class="accum-total-box">
+        <div>
+          <div class="free-title">Total acumulado p/ contas</div>
+          <div class="stat-sub" id="subAcumuladoEdit">Salvo automaticamente • Abatido ao marcar conta paga</div>
+        </div>
+        <div class="accum-edit">
+          <span>R$</span>
+          <input id="totalAcumuladoInput" type="number" inputmode="decimal" step="0.01" min="0" value="0" />
+        </div>
+      </div>
+
+      <div class="profit-box" id="lucroPosQuitacaoBox">
+        <div>
+          <div class="free-title">Lucro após quitação</div>
+          <div class="stat-sub" id="subLucroPosQuitacao">Começa do zero após quitar as contas</div>
+        </div>
+        <div class="profit-value" id="valorLucroPosQuitacao">R$ 0,00</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div>
+        <h2>Contas do Mês</h2>
+        <p class="subtitle">Escolha o mês e o ano; as datas de vencimento são preenchidas automaticamente em ordem crescente.</p>
+      </div>
+
+      <div class="month-grid">
+        <div class="select-box">
+          <select id="mesSelect"></select>
+        </div>
+        <div class="select-box">
+          <select id="anoSelect"></select>
+        </div>
+      </div>
+
+      <div class="bills-list" id="listaContas"></div>
+
+      <div class="summary">
+        <div class="stat-soft">
+          <div class="stat-label" id="labelDividaMes">Total dívida do mês</div>
+          <div class="stat-value" id="totalDividaMes">R$ 0,00</div>
+          <div class="stat-sub" id="subEmAberto">R$ 0,00 em aberto</div>
+        </div>
+        <div class="stat-soft">
+          <div class="stat-label">Total Acumulado</div>
+          <div class="stat-value" id="cardAcumuladoResumo">R$ 0,00</div>
+          <div class="stat-sub" id="subContasPagas">0 de 6 pagas</div>
+        </div>
+      </div>
+
+      <div class="free-box pending" id="statusContasBox">
+        <div>
+          <div class="free-title" id="statusContasTitulo">Falta para quitar contas</div>
+          <div class="stat-sub" id="statusContasSub">Em aberto mensal menos acumulado</div>
+        </div>
+        <div class="free-amount" id="statusContasValor">R$ 0,00</div>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button class="btn-primary" type="button" onclick="copiarResumo()">Copiar Resumo para WhatsApp</button>
+      <button class="btn-secondary" type="button" onclick="zerarValor()">Zerar</button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Resumo copiado!</div>
+
+  <script>
+    const STORAGE_KEYS_ORDEM = [
+      "calculo_diaria_estado_v22",
+      "calculo_diaria_estado_v21",
+      "calculo_diaria_estado_v20",
+      "calculo_diaria_estado_v19",
+      "calculo_diaria_estado_v18"
+    ];
+    const STORAGE_KEY_ATUAL = STORAGE_KEYS_ORDEM[0];
+
+    const MESES = [
+      "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+      "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+    ];
+
+    const ITENS = [
+      { id: "dizimo", nome: "Dízimo", tipo: "pct", pct: 10, fixoPct: true },
+      { id: "alimentacao", nome: "Alimentação", tipo: "pct", pct: 15 },
+      { id: "passagem", nome: "Passagem", tipo: "fixed", valorFixo: 30, transfereParaSaldo: true, redirecionaReservaQuandoDesmarcada: true },
+      { id: "gas_moto", nome: "Gasolina moto", tipo: "fixed", valorFixo: 50 },
+      { id: "manut_moto", nome: "Manutenção moto", tipo: "pct", pct: 2.5 },
+      { id: "reserva", nome: "Reserva Emergência", tipo: "pct", pct: 2.5, recebePassagemDesmarcada: true },
+      { id: "gas_carro", nome: "Gasolina carro", tipo: "pct", pct: 2 },
+      { id: "lazer", nome: "Lazer", tipo: "pct", pct: 5 },
+      { id: "oleo", nome: "Óleo", tipo: "fixed", valorFixo: 10 }
+    ];
+
+    const CONTAS_PADRAO = [
+      { id: "formatura", nome: "Formatura Eloah", dia: 5, valor: 150, paga: false },
+      { id: "internet", nome: "Internet", dia: 10, valor: 212, paga: false },
+      { id: "light", nome: "Light", dia: 10, valor: 390, paga: false },
+      { id: "raquel", nome: "Raquel", dia: 10, valor: 150, paga: false },
+      { id: "escola", nome: "Escola", dia: 23, valor: 1200, paga: false },
+      { id: "santander", nome: "Santander acordo", dia: 30, valor: 652, paga: false }
+    ];
+
+    const checkedIds = new Set();
+    const diariaInput = document.getElementById("diaria");
+    const listaEl = document.getElementById("listaItens");
+    const sobraParaSomarInput = document.getElementById("sobraParaSomar");
+    const totalAcumuladoInput = document.getElementById("totalAcumuladoInput");
+    const mesSelect = document.getElementById("mesSelect");
+    const anoSelect = document.getElementById("anoSelect");
+    const listaContasEl = document.getElementById("listaContas");
+
+    const hojeRef = new Date();
+    let estado = {
+      mes: hojeRef.getMonth(),
+      ano: hojeRef.getFullYear(),
+      acumulado: 0,
+      lucroPosQuitacao: 0,
+      contas: JSON.parse(JSON.stringify(CONTAS_PADRAO))
+    };
+
+    let sobraEditadaManualmente = false;
+
+    function fmtBRL(v) {
+      return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function fmtPct(p) {
+      return p.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+    }
+
+    function ordenarContasPorVencimento(lista) {
+      return [...lista].sort((a, b) => {
+        if (a.dia !== b.dia) return a.dia - b.dia;
+        return a.nome.localeCompare(b.nome, "pt-BR");
+      });
+    }
+
+    function getTotalDividaMes() {
+      return estado.contas.reduce((acc, c) => acc + (Number(c.valor) || 0), 0);
+    }
+
+    function getTotalEmAbertoMes() {
+      return estado.contas.reduce((acc, c) => (c.paga ? acc : acc + (Number(c.valor) || 0)), 0);
+    }
+
+    function carregarEstado() {
+      try {
+        let parsed = null;
+        for (const chave of STORAGE_KEYS_ORDEM) {
+          const salvo = localStorage.getItem(chave);
+          if (salvo) {
+            parsed = JSON.parse(salvo);
+            break;
+          }
+        }
+        if (!parsed) return;
+
+        if (typeof parsed.mes === "number") estado.mes = parsed.mes;
+        if (typeof parsed.ano === "number") estado.ano = parsed.ano;
+        if (typeof parsed.acumulado === "number") estado.acumulado = Math.max(0, Number(parsed.acumulado) || 0);
+        if (typeof parsed.lucroPosQuitacao === "number") estado.lucroPosQuitacao = Math.max(0, Number(parsed.lucroPosQuitacao) || 0);
+        if (Array.isArray(parsed.contas) && parsed.contas.length > 0) {
+          const semPassagem = parsed.contas.filter((c) => c.id !== "passagem" && !c.fixaDiaria);
+          estado.contas = ordenarContasPorVencimento(semPassagem);
+        }
+
+        salvarEstado();
+      } catch (e) {}
+    }
+
+    function salvarEstado() {
+      try {
+        const payload = JSON.stringify(estado);
+        localStorage.setItem(STORAGE_KEY_ATUAL, payload);
+      } catch (e) {}
+    }
+
+    function popularSeletoresData() {
+      mesSelect.innerHTML = MESES.map((nome, idx) =>
+        `<option value="${idx}" ${idx === estado.mes ? "selected" : ""}>${nome}</option>`
+      ).join("");
+
+      const anoBase = new Date().getFullYear();
+      const anos = [];
+      for (let a = anoBase - 1; a <= anoBase + 4; a++) {
+        anos.push(`<option value="${a}" ${a === estado.ano ? "selected" : ""}>${a}</option>`);
+      }
+      anoSelect.innerHTML = anos.join("");
+    }
+
+    function formatarDataVencimento(diaFixo, mesIdx, ano) {
+      const ultimoDiaDoMes = new Date(ano, mesIdx + 1, 0).getDate();
+      const diaValido = Math.min(diaFixo, ultimoDiaDoMes);
+      const dd = String(diaValido).padStart(2, "0");
+      const mm = String(mesIdx + 1).padStart(2, "0");
+      return `${dd}/${mm}/${ano}`;
+    }
+
+    function getValorExtraReserva(diaria) {
+      if (diaria <= 0) return 0;
+      const itemPassagem = ITENS.find((i) => i.redirecionaReservaQuandoDesmarcada);
+      if (!itemPassagem) return 0;
+      return checkedIds.has(itemPassagem.id) ? 0 : itemPassagem.valorFixo;
+    }
+
+    function calcularItem(item, diaria, isChecked) {
+      if (item.transfereParaSaldo) {
+        const valorBase = diaria > 0 ? item.valorFixo : 0;
+        const pctEfetiva = diaria > 0 ? (item.valorFixo / diaria) * 100 : 0;
+        const labelValor = fmtBRL(item.valorFixo);
+        return {
+          valorCusto: isChecked ? 0 : valorBase,
+          valorTransferidoSaldo: isChecked ? valorBase : 0,
+          valorMarcado: 0,
+          valorExibicao: item.valorFixo,
+          pctLabel: isChecked
+            ? `Movida p/ saldo livre (+${labelValor})`
+            : (diaria > 0 ? `${fmtPct(pctEfetiva)} • Nos custos` : `Fixo ${labelValor} • Nos custos`),
+          regra: isChecked
+            ? `Fixo ${labelValor} • Saiu dos custos e foi para o saldo livre`
+            : `Fixo ${labelValor} • Nos custos diários (clique p/ mover ao saldo livre)`
+        };
+      }
+
+      if (item.recebePassagemDesmarcada) {
+        const valorBase = (diaria * item.pct) / 100;
+        const extraPassagem = getValorExtraReserva(diaria);
+        const valorFinal = valorBase + extraPassagem;
+        const pctEfetiva = diaria > 0 ? (valorFinal / diaria) * 100 : item.pct;
+        return {
+          valorCusto: valorFinal,
+          valorTransferidoSaldo: 0,
+          valorMarcado: isChecked ? valorFinal : 0,
+          valorExibicao: valorFinal,
+          pctLabel: extraPassagem > 0 ? `${fmtPct(pctEfetiva)} da diária` : fmtPct(item.pct),
+          regra: `${fmtPct(item.pct)} da diária`
+        };
+      }
+
+      if (item.tipo === "fixed") {
+        const valor = diaria > 0 ? item.valorFixo : 0;
+        const pctEfetiva = diaria > 0 ? (item.valorFixo / diaria) * 100 : 0;
+        const labelValor = fmtBRL(item.valorFixo);
+        return {
+          valorCusto: valor,
+          valorTransferidoSaldo: 0,
+          valorMarcado: isChecked ? valor : 0,
+          valorExibicao: valor,
+          pctLabel: diaria > 0 ? `${fmtPct(pctEfetiva)} (fixo ${labelValor})` : `Fixo ${labelValor}`,
+          regra: `Fixo ${labelValor} diário`
+        };
+      }
+
+      const valor = (diaria * item.pct) / 100;
+      return {
+        valorCusto: valor,
+        valorTransferidoSaldo: 0,
+        valorMarcado: isChecked ? valor : 0,
+        valorExibicao: valor,
+        pctLabel: fmtPct(item.pct),
+        regra: item.fixoPct ? `Fixo ${fmtPct(item.pct)} da diária` : `${fmtPct(item.pct)} da diária`
+      };
+    }
+
+    function calcularTotaisDiaria(diaria) {
+      const extraPassagem = getValorExtraReserva(diaria);
+      let somaItensCusto = 0;
+      let totalTransferidoSaldo = 0;
+      let totalMarcado = 0;
+
+      ITENS.forEach((item) => {
+        const isChecked = checkedIds.has(item.id);
+        const { valorCusto, valorTransferidoSaldo, valorMarcado } = calcularItem(item, diaria, isChecked);
+        somaItensCusto += valorCusto;
+        totalTransferidoSaldo += valorTransferidoSaldo;
+        totalMarcado += valorMarcado;
+      });
+
+      const totalSeparado = Math.max(0, somaItensCusto - extraPassagem);
+      const saldoLivre = (diaria - totalSeparado - totalTransferidoSaldo) + totalTransferidoSaldo;
+      const sobraParaContas = Math.max(0, saldoLivre - totalTransferidoSaldo);
+
+      return {
+        totalSeparado,
+        totalTransferidoSaldo,
+        totalMarcado,
+        saldoLivre,
+        sobraParaContas
+      };
+    }
+
+    function render() {
+      const diaria = Math.max(0, parseFloat(diariaInput.value) || 0);
+      listaEl.innerHTML = "";
+
+      ITENS.forEach((item) => {
+        const isChecked = checkedIds.has(item.id);
+        const {
+          valorExibicao,
+          pctLabel,
+          regra
+        } = calcularItem(item, diaria, isChecked);
+
+        const row = document.createElement("div");
+        if (item.transfereParaSaldo) {
+          row.className = "item " + (isChecked ? "moved-to-free" : "");
+        } else {
+          row.className = "item" + (isChecked ? " done" : "");
+        }
+
+        row.onclick = () => {
+          if (checkedIds.has(item.id)) checkedIds.delete(item.id);
+          else checkedIds.add(item.id);
+          render();
+        };
+
+        row.innerHTML = `
+          <div class="item-left">
+            <div class="check">${isChecked ? "✓" : ""}</div>
+            <div>
+              <div class="item-name">${item.nome}</div>
+              <div class="item-rule">${regra}</div>
+            </div>
+          </div>
+          <div class="item-right">
+            <div class="item-val">${fmtBRL(valorExibicao)}</div>
+            <div class="item-pct">${pctLabel}</div>
+          </div>
+        `;
+        listaEl.appendChild(row);
+      });
+
+      const { totalSeparado, totalMarcado, saldoLivre, sobraParaContas } = calcularTotaisDiaria(diaria);
+      const pctSeparado = diaria > 0 ? (totalSeparado / diaria) * 100 : 0;
+      const pctLivre = diaria > 0 ? (saldoLivre / diaria) * 100 : 0;
+
+      document.getElementById("totalSeparado").textContent = fmtBRL(totalSeparado);
+      document.getElementById("totalPct").textContent = `${fmtPct(pctSeparado)} da diária`;
+      document.getElementById("totalMarcado").textContent = fmtBRL(totalMarcado);
+      document.getElementById("contagemMarcado").textContent = `${checkedIds.size} de ${ITENS.length} itens`;
+
+      const freeBox = document.getElementById("freeBox");
+      document.getElementById("saldoLivre").textContent = fmtBRL(saldoLivre);
+      document.getElementById("freePct").textContent = `${fmtPct(pctLivre)} da diária`;
+      freeBox.classList.toggle("negative", saldoLivre < 0);
+
+      if (!sobraEditadaManualmente) {
+        const sugerido = Math.max(0, Number(sobraParaContas.toFixed(2)));
+        sobraParaSomarInput.value = sugerido > 0 ? sugerido : "";
+      }
+    }
+
+    function somarNoAcumulado() {
+      const valorSomar = Math.max(0, parseFloat(sobraParaSomarInput.value) || 0);
+      if (valorSomar <= 0) return;
+
+      const tetoAberto = Math.max(0, getTotalEmAbertoMes());
+      const acumuladoAtual = Math.max(0, Number(estado.acumulado) || 0);
+      const espacoRestanteParaQuitar = Math.max(0, Number((tetoAberto - acumuladoAtual).toFixed(2)));
+
+      let paraAcumulado = 0;
+      let paraLucro = 0;
+
+      if (tetoAberto === 0 || espacoRestanteParaQuitar === 0) {
+        paraLucro = valorSomar;
+      } else if (valorSomar <= espacoRestanteParaQuitar) {
+        paraAcumulado = valorSomar;
+      } else {
+        paraAcumulado = espacoRestanteParaQuitar;
+        paraLucro = Number((valorSomar - espacoRestanteParaQuitar).toFixed(2));
+      }
+
+      estado.acumulado = Number((acumuladoAtual + paraAcumulado).toFixed(2));
+      estado.lucroPosQuitacao = Number(((Number(estado.lucroPosQuitacao) || 0) + paraLucro).toFixed(2));
+
+      totalAcumuladoInput.value = estado.acumulado;
+      sobraParaSomarInput.value = "";
+      sobraEditadaManualmente = true;
+      salvarEstado();
+      atualizarResumoContas();
+
+      if (paraLucro > 0 && paraAcumulado > 0) {
+        mostrarToast(`+${fmtBRL(paraAcumulado)} quitou o mês e +${fmtBRL(paraLucro)} entrou como lucro!`);
+      } else if (paraLucro > 0) {
+        mostrarToast(`Contas quitadas! +${fmtBRL(paraLucro)} somado ao lucro.`);
+      } else {
+        mostrarToast(`+ ${fmtBRL(paraAcumulado)} somado ao acumulado!`);
+      }
+    }
+
+    function toggleContaPaga(id) {
+      const conta = estado.contas.find((c) => c.id === id);
+      if (!conta) return;
+      const valorConta = Math.max(0, Number(conta.valor) || 0);
+      const vaiMarcarComoPaga = !conta.paga;
+      conta.paga = vaiMarcarComoPaga;
+
+      if (vaiMarcarComoPaga && valorConta > 0) {
+        const acumuladoAtual = Math.max(0, Number(estado.acumulado) || 0);
+        const novoAcumulado = Math.max(0, Number((acumuladoAtual - valorConta).toFixed(2)));
+        estado.acumulado = novoAcumulado;
+        totalAcumuladoInput.value = novoAcumulado;
+        mostrarToast(`Conta "${conta.nome}" paga: ${fmtBRL(valorConta)} abatido do acumulado.`);
+      } else if (!vaiMarcarComoPaga && valorConta > 0) {
+        const acumuladoAtual = Math.max(0, Number(estado.acumulado) || 0);
+        const novoAcumulado = Number((acumuladoAtual + valorConta).toFixed(2));
+        estado.acumulado = novoAcumulado;
+        totalAcumuladoInput.value = novoAcumulado;
+        mostrarToast(`Marcação desfeita: ${fmtBRL(valorConta)} devolvido ao acumulado.`);
+      }
+
+      salvarEstado();
+      renderContas();
+    }
+
+    function atualizarValorConta(id, valStr) {
+      const conta = estado.contas.find((c) => c.id === id);
+      if (!conta) return;
+      conta.valor = Math.max(0, parseFloat(valStr) || 0);
+      salvarEstado();
+      atualizarResumoContas();
+    }
+
+    function renderContas() {
+      estado.contas = ordenarContasPorVencimento(estado.contas);
+      listaContasEl.innerHTML = "";
+
+      estado.contas.forEach((conta) => {
+        const dataVenc = formatarDataVencimento(conta.dia, estado.mes, estado.ano);
+        const row = document.createElement("div");
+        row.className = "bill-row" + (conta.paga ? " paid" : "");
+
+        row.innerHTML = `
+          <div class="bill-left" onclick="toggleContaPaga('${conta.id}')">
+            <div class="check">${conta.paga ? "✓" : ""}</div>
+            <div class="bill-info">
+              <div class="bill-name">${conta.nome}</div>
+              <div class="bill-due">Vence dia ${dataVenc}</div>
+            </div>
+          </div>
+          <div class="bill-val-box">
+            <span>R$</span>
+            <input
+              type="number"
+              inputmode="decimal"
+              step="0.01"
+              min="0"
+              value="${conta.valor > 0 ? conta.valor : ""}"
+              placeholder="0,00"
+              oninput="atualizarValorConta('${conta.id}', this.value)"
+            />
+          </div>
+        `;
+        listaContasEl.appendChild(row);
+      });
+
+      atualizarResumoContas();
+    }
+
+    function calcularTotaisContas() {
+      let totalDivida = 0;
+      let totalEmAberto = 0;
+      let qtdPagas = 0;
+      const qtdMensais = estado.contas.length;
+
+      estado.contas.forEach((c) => {
+        const val = Number(c.valor) || 0;
+        totalDivida += val;
+        if (c.paga) {
+          qtdPagas += 1;
+        } else {
+          totalEmAberto += val;
+        }
+      });
+
+      const acumuladoBruto = Math.max(0, Number(estado.acumulado) || 0);
+      const acumulado = totalEmAberto > 0 ? Math.min(acumuladoBruto, totalEmAberto) : 0;
+      const lucro = Math.max(0, Number(estado.lucroPosQuitacao) || 0);
+      const todasMarcadasPagas = qtdMensais > 0 && totalEmAberto === 0;
+      const quitadoPorAcumulado = totalEmAberto > 0 && acumuladoBruto >= totalEmAberto;
+      const mesQuitado = todasMarcadasPagas || quitadoPorAcumulado;
+
+      const falta = Math.max(0, totalEmAberto - acumuladoBruto);
+      return {
+        totalDivida,
+        totalEmAberto,
+        qtdPagas,
+        qtdMensais,
+        acumulado: acumuladoBruto,
+        acumuladoEfetivo: acumulado,
+        lucro,
+        mesQuitado,
+        falta
+      };
+    }
+
+    function atualizarResumoContas() {
+      const { totalDivida, totalEmAberto, qtdPagas, qtdMensais, acumulado, lucro, mesQuitado, falta } = calcularTotaisContas();
+      const nomeMes = MESES[estado.mes];
+
+      totalAcumuladoInput.value = acumulado;
+
+      document.getElementById("labelDividaMes").textContent = `Total dívida ${nomeMes}`;
+      document.getElementById("totalDividaMes").textContent = fmtBRL(totalDivida);
+      document.getElementById("subEmAberto").textContent = `${fmtBRL(totalEmAberto)} em aberto`;
+
+      document.getElementById("cardAcumuladoResumo").textContent = fmtBRL(acumulado);
+      document.getElementById("subContasPagas").textContent = `${qtdPagas} de ${qtdMensais} pagas`;
+
+      const btnSomar = document.getElementById("btnSomarAcumulado");
+      const labelSomar = document.getElementById("labelSobraSomar");
+      if (mesQuitado) {
+        btnSomar.textContent = "+ Somar no Lucro";
+        labelSomar.textContent = `Contas de ${nomeMes} quitadas — quanto vai para o lucro de hoje?`;
+      } else {
+        btnSomar.textContent = "+ Somar no Acumulado";
+        labelSomar.textContent = "Quanto vai guardar para as contas mensais hoje?";
+      }
+
+      document.getElementById("valorLucroPosQuitacao").textContent = fmtBRL(lucro);
+      document.getElementById("subLucroPosQuitacao").textContent = mesQuitado
+        ? `Contas de ${nomeMes} quitadas — tudo que entra agora sobra como lucro`
+        : "Começa do zero assim que quitar as contas do mês";
+
+      const statusBox = document.getElementById("statusContasBox");
+      const tituloEl = document.getElementById("statusContasTitulo");
+      const subEl = document.getElementById("statusContasSub");
+      const valorEl = document.getElementById("statusContasValor");
+
+      statusBox.className = "free-box";
+
+      if (mesQuitado) {
+        tituloEl.textContent = `Contas de ${nomeMes} quitadas!`;
+        subEl.textContent = `O que está entrando agora é lucro (a partir de R$ 0,00): ${fmtBRL(lucro)}`;
+        valorEl.textContent = fmtBRL(lucro);
+      } else if (falta > 0) {
+        statusBox.classList.add("pending");
+        tituloEl.textContent = "Falta para quitar contas";
+        subEl.textContent = `Em aberto (${fmtBRL(totalEmAberto)}) - Acumulado (${fmtBRL(acumulado)})`;
+        valorEl.textContent = fmtBRL(falta);
+      } else {
+        tituloEl.textContent = `Contas de ${nomeMes} quitadas!`;
+        subEl.textContent = `O que está entrando agora é lucro: ${fmtBRL(lucro)}`;
+        valorEl.textContent = fmtBRL(lucro);
+      }
+    }
+
+    function setDiaria(val) {
+      diariaInput.value = val;
+      sobraEditadaManualmente = false;
+      render();
+    }
+
+    function zerarValor() {
+      diariaInput.value = "";
+      sobraParaSomarInput.value = "";
+      sobraEditadaManualmente = true;
+      checkedIds.clear();
+
+      estado.acumulado = 0;
+      estado.lucroPosQuitacao = 0;
+      estado.contas = JSON.parse(JSON.stringify(CONTAS_PADRAO));
+      totalAcumuladoInput.value = 0;
+
+      try {
+        for (const chave of STORAGE_KEYS_ORDEM) {
+          localStorage.removeItem(chave);
+        }
+      } catch (e) {}
+
+      render();
+      renderContas();
+      mostrarToast("Simulação e dados zerados!");
+    }
+
+    function mostrarToast(msg) {
+      const toast = document.getElementById("toast");
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function copiarResumo() {
+      const diaria = Math.max(0, parseFloat(diariaInput.value) || 0);
+      const hoje = new Date().toLocaleDateString("pt-BR");
+
+      const linhasDiaria = ITENS.map((item) => {
+        const isChecked = checkedIds.has(item.id);
+        const { valorExibicao, pctLabel } = calcularItem(item, diaria, isChecked);
+
+        const mark = isChecked ? "✅" : "▫️";
+        if (item.transfereParaSaldo) {
+          return isChecked
+            ? `${mark} *${item.nome}:* ${fmtBRL(valorExibicao)} _(saiu dos custos e foi p/ saldo livre)_`
+            : `${mark} *${item.nome}:* ${fmtBRL(valorExibicao)} _(nos custos diários; valor na reserva)_`;
+        }
+        return `${mark} *${item.nome}:* ${fmtBRL(valorExibicao)} (${pctLabel})`;
+      });
+
+      const { totalSeparado, saldoLivre, sobraParaContas } = calcularTotaisDiaria(diaria);
+      const nomeMes = MESES[estado.mes];
+      const { totalDivida, totalEmAberto, acumulado, lucro, mesQuitado, falta } = calcularTotaisContas();
+      const contasOrdenadas = ordenarContasPorVencimento(estado.contas);
+
+      const linhasContas = contasOrdenadas.map((c) => {
+        const mark = c.paga ? "✅" : "▫️";
+        const statusTxt = c.paga ? " _(Pago)_" : "";
+        const dataVenc = formatarDataVencimento(c.dia, estado.mes, estado.ano);
+        return `${mark} ${c.nome} *${fmtBRL(Number(c.valor) || 0)}* vence dia ${dataVenc}${statusTxt}`;
+      });
+
+      const linhasStatusFinal = mesQuitado
+        ? [
+            `🎉 *Contas de ${nomeMes} quitadas!*`,
+            `📈 *Lucro após quitação:* ${fmtBRL(lucro)} _(o que entra agora está sobrando)_`
+          ]
+        : [
+            `📋 *Em aberto:* ${fmtBRL(totalEmAberto)}`,
+            `⏳ *Falta para quitar:* ${fmtBRL(falta)}`
+          ];
+
+      const texto = [
+        `📊 *Cálculo Diária • Família Pereira (${hoje})*`,
+        `💵 *Diária feita:* ${fmtBRL(diaria)}`,
+        "",
+        ...linhasDiaria,
+        "",
+        `📌 *Total de custos diários:* ${fmtBRL(totalSeparado)}`,
+        `💰 *Saldo livre:* ${fmtBRL(saldoLivre)}`,
+        `🏦 *Sobra p/ contas mensais:* ${fmtBRL(sobraParaContas)}`,
+        "",
+        `Total acumulado pra pagar contas- *${fmtBRL(acumulado)}*`,
+        `↪️ *Total dívida ${nomeMes} ${fmtBRL(totalDivida)}*`,
+        "",
+        `*Contas de ${nomeMes}/${estado.ano}:*`,
+        "",
+        ...linhasContas,
+        "",
+        ...linhasStatusFinal
+      ].join("\n");
+
+      const copiarTexto = () => {
+        const area = document.createElement("textarea");
+        area.value = texto;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.top = "0";
+        area.style.left = "0";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        try {
+          document.execCommand("copy");
+        } catch (e) {}
+        document.body.removeChild(area);
+        mostrarToast("Resumo copiado!");
+      };
+
+      if (navigator.share) {
+        navigator.share({ text: texto }).catch(() => {
+          copiarTexto();
+        });
+      } else {
+        copiarTexto();
+      }
+    }
+
+    diariaInput.addEventListener("input", () => {
+      sobraEditadaManualmente = false;
+      render();
+    });
+
+    sobraParaSomarInput.addEventListener("input", () => {
+      sobraEditadaManualmente = true;
+    });
+
+    totalAcumuladoInput.addEventListener("input", () => {
+      const tetoAberto = Math.max(0, getTotalEmAbertoMes());
+      let novoAcum = Math.max(0, parseFloat(totalAcumuladoInput.value) || 0);
+      if (tetoAberto > 0 && novoAcum > tetoAberto) {
+        const excedente = Number((novoAcum - tetoAberto).toFixed(2));
+        novoAcum = tetoAberto;
+        estado.lucroPosQuitacao = Number(((Number(estado.lucroPosQuitacao) || 0) + excedente).toFixed(2));
+        totalAcumuladoInput.value = novoAcum;
+      }
+      estado.acumulado = novoAcum;
+      salvarEstado();
+      atualizarResumoContas();
+    });
+
+    mesSelect.addEventListener("change", () => {
+      estado.mes = parseInt(mesSelect.value, 10);
+      salvarEstado();
+      renderContas();
+    });
+
+    anoSelect.addEventListener("change", () => {
+      estado.ano = parseInt(anoSelect.value, 10);
+      salvarEstado();
+      renderContas();
+    });
+
+    carregarEstado();
+    popularSeletoresData();
+    totalAcumuladoInput.value = estado.acumulado;
+    render();
+    renderContas();
+  </script>
+</body>
+</html>
