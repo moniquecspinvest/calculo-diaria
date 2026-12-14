@@ -254,6 +254,17 @@
       margin-bottom: 4px;
     }
 
+    .free-title.repasse-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #078866;
+      letter-spacing: -0.01em;
+    }
+
+    .free-box.negative .free-title.repasse-title {
+      color: #d83e55;
+    }
+
     .stat-value {
       font-size: 1.25rem;
       font-weight: 700;
@@ -662,7 +673,7 @@
       <label for="diaria">Quanto você fez hoje?</label>
       <div class="input-box">
         <span class="prefix">R$</span>
-        <input id="diaria" type="number" inputmode="decimal" step="0.01" min="0" value="403.96" />
+        <input id="diaria" type="number" inputmode="decimal" step="0.01" min="0" value="" placeholder="0,00" />
       </div>
 
       <div class="shortcuts">
@@ -688,7 +699,7 @@
 
     <section class="free-box" id="freeBox">
       <div>
-        <div class="free-title">Saldo Livre / Sobra</div>
+        <div class="free-title repasse-title">Saldo Livre para repasse</div>
         <div class="stat-sub" id="freePct">0% da diária</div>
       </div>
       <div class="free-amount" id="saldoLivre">R$ 0,00</div>
@@ -919,22 +930,22 @@
       return true;
     }
 
+    let sessaoInicialLimpa = true;
+
     function carregarEstadoLocal() {
-      try {
-        let parsed = null;
-        for (const chave of STORAGE_KEYS_ORDEM) {
-          const salvo = localStorage.getItem(chave);
-          if (salvo) {
-            parsed = JSON.parse(salvo);
-            break;
-          }
-        }
-        if (!parsed) return;
-        aplicarObjetoEstado(parsed);
-      } catch (e) {}
+      // Inicia o app de forma limpa, sem restaurar automaticamente saldos acumulados antigos
+      estado.mes = hojeRef.getMonth();
+      estado.ano = hojeRef.getFullYear();
+      estado.acumulado = 0;
+      estado.nubankAcumulado = 0;
+      estado.nubankLancamentos = [];
+      estado.acumuladoItens = {};
+      estado.lucroPosQuitacao = 0;
+      estado.contas = JSON.parse(JSON.stringify(CONTAS_PADRAO));
     }
 
     function salvarEstado(mostrarConfirmacaoManual = false) {
+      sessaoInicialLimpa = false;
       const payloadObj = {
         mes: estado.mes,
         ano: estado.ano,
@@ -981,36 +992,14 @@
         return;
       }
 
-      dbRef.on("value", (snapshot) => {
-        const remoto = snapshot.val();
-        if (!remoto) {
-          salvarEstado(false);
-          return;
-        }
-        aplicandoRemoto = true;
-        if (aplicarObjetoEstado(remoto)) {
-          if (!checkedIds.has("nubank_acerto")) {
-            estado.nubankAcumulado = 0;
-            estado.nubankLancamentos = [];
-          }
-          try {
-            localStorage.setItem(STORAGE_KEY_ATUAL, JSON.stringify({
-              ...remoto,
-              nubankAcumulado: estado.nubankAcumulado,
-              nubankLancamentos: estado.nubankLancamentos,
-              acumuladoItens: estado.acumuladoItens
-            }));
-          } catch (e) {}
-          popularSeletoresData();
-          totalAcumuladoInput.value = estado.acumulado;
-          render();
-          renderContas();
-        }
-        aplicandoRemoto = false;
-        atualizarStatusNuvem("online", "Sincronizado");
-      }, () => {
-        atualizarStatusNuvem("error", "Erro de sincronização");
-      });
+      // Ao abrir de forma limpa, não sobrescreve o estado inicial com saldos antigos da nuvem
+      dbRef.once("value")
+        .then(() => {
+          atualizarStatusNuvem("online", "Pronto p/ salvar");
+        })
+        .catch(() => {
+          atualizarStatusNuvem("error", "Erro de sincronização");
+        });
     }
 
     function popularSeletoresData() {
@@ -1611,6 +1600,9 @@
     estado.nubankAcumulado = 0;
     estado.nubankLancamentos = [];
     checkedIds.clear();
+    diariaInput.value = "";
+    sobraParaSomarInput.value = "";
+    sobraEditadaManualmente = true;
     popularSeletoresData();
     totalAcumuladoInput.value = estado.acumulado;
     render();
