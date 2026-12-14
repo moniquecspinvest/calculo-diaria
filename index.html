@@ -930,10 +930,8 @@
       return true;
     }
 
-    let sessaoInicialLimpa = true;
-
     function carregarEstadoLocal() {
-      // Inicia o app de forma limpa, sem restaurar automaticamente saldos acumulados antigos
+      // Inicia a diária vazia, mas restaura o saldo acumulado e as contas salvas localmente
       estado.mes = hojeRef.getMonth();
       estado.ano = hojeRef.getFullYear();
       estado.acumulado = 0;
@@ -942,6 +940,36 @@
       estado.acumuladoItens = {};
       estado.lucroPosQuitacao = 0;
       estado.contas = JSON.parse(JSON.stringify(CONTAS_PADRAO));
+
+      try {
+        let parsed = null;
+        for (const chave of STORAGE_KEYS_ORDEM) {
+          const salvo = localStorage.getItem(chave);
+          if (salvo) {
+            parsed = JSON.parse(salvo);
+            break;
+          }
+        }
+        if (!parsed || typeof parsed !== "object") return;
+        if (typeof parsed.mes === "number") estado.mes = parsed.mes;
+        if (typeof parsed.ano === "number") estado.ano = parsed.ano;
+        if (typeof parsed.acumulado === "number") estado.acumulado = Math.max(0, Number(parsed.acumulado) || 0);
+        if (typeof parsed.nubankAcumulado === "number") estado.nubankAcumulado = Math.min(927, Math.max(0, Number(parsed.nubankAcumulado) || 0));
+        if (Array.isArray(parsed.nubankLancamentos)) estado.nubankLancamentos = parsed.nubankLancamentos.filter((d) => typeof d === "string");
+        if (parsed.acumuladoItens && typeof parsed.acumuladoItens === "object") {
+          const limpo = {};
+          for (const [k, v] of Object.entries(parsed.acumuladoItens)) {
+            const num = Number(v);
+            if (!Number.isNaN(num)) limpo[k] = Math.max(0, Number(num.toFixed(2)));
+          }
+          estado.acumuladoItens = limpo;
+        }
+        if (typeof parsed.lucroPosQuitacao === "number") estado.lucroPosQuitacao = Math.max(0, Number(parsed.lucroPosQuitacao) || 0);
+        if (Array.isArray(parsed.contas) && parsed.contas.length > 0) {
+          const semPassagem = parsed.contas.filter((c) => c && c.id !== "passagem" && c.id !== "formatura" && !c.fixaDiaria);
+          estado.contas = ordenarContasPorVencimento(semPassagem);
+        }
+      } catch (e) {}
     }
 
     function salvarEstado(mostrarConfirmacaoManual = false) {
@@ -992,10 +1020,38 @@
         return;
       }
 
-      // Ao abrir de forma limpa, não sobrescreve o estado inicial com saldos antigos da nuvem
+      // Restaura saldo e contas da nuvem na abertura mantendo a diária vazia para você inserir
       dbRef.once("value")
-        .then(() => {
-          atualizarStatusNuvem("online", "Pronto p/ salvar");
+        .then((snapshot) => {
+          const remoto = snapshot.val();
+          if (!remoto) {
+            atualizarStatusNuvem("online", "Sincronizado");
+            return;
+          }
+          aplicandoRemoto = true;
+          if (aplicarObjetoEstado(remoto)) {
+            if (!checkedIds.has("nubank_acerto")) {
+              estado.nubankAcumulado = 0;
+              estado.nubankLancamentos = [];
+            }
+            try {
+              localStorage.setItem(STORAGE_KEY_ATUAL, JSON.stringify({
+                ...remoto,
+                nubankAcumulado: estado.nubankAcumulado,
+                nubankLancamentos: estado.nubankLancamentos,
+                acumuladoItens: estado.acumuladoItens
+              }));
+            } catch (e) {}
+            popularSeletoresData();
+            totalAcumuladoInput.value = estado.acumulado;
+            diariaInput.value = "";
+            sobraParaSomarInput.value = "";
+            sobraEditadaManualmente = true;
+            render();
+            renderContas();
+          }
+          aplicandoRemoto = false;
+          atualizarStatusNuvem("online", "Sincronizado");
         })
         .catch(() => {
           atualizarStatusNuvem("error", "Erro de sincronização");
