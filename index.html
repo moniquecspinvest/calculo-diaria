@@ -255,10 +255,16 @@
     }
 
     .free-title.repasse-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: #078866;
-      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #05664c;
+      background: rgba(7, 136, 102, 0.12);
+      padding: 4px 10px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .free-box.negative .free-title.repasse-title {
@@ -388,6 +394,47 @@
       font-size: 0.78rem;
       color: var(--muted);
       margin-top: 2px;
+    }
+
+    .item-accum-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .item-accum-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #f3f5fc;
+      border: 1px solid #dce2f0;
+      border-radius: 7px;
+      padding: 2px 6px;
+      width: 96px;
+      transition: border-color .15s ease, background .15s ease;
+    }
+
+    .item-accum-box:focus-within {
+      background: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .item-accum-box span {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .item-accum-box input {
+      width: 100%;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
     }
 
     .item-right {
@@ -630,6 +677,75 @@
       z-index: 999;
     }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-card h3 {
+      font-size: 1.08rem;
+      color: var(--text);
+    }
+
+    .reset-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .reset-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f8faff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .reset-option input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
     .toast.show {
       opacity: 1;
     }
@@ -682,6 +798,20 @@
         <button class="chip" type="button" onclick="setDiaria(500)">R$ 500</button>
         <button class="chip" type="button" onclick="setDiaria(600)">R$ 600</button>
       </div>
+
+      <div class="accum-total-box" style="margin-top: 2px; flex-wrap: wrap;">
+        <div>
+          <div class="free-title">Total acumulado da diária feita</div>
+          <div class="stat-sub">Editável • Inclui serviços por fora quando necessário</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button class="chip" type="button" onclick="somarDiariaHojeNoAcumulado()" style="padding: 7px 10px; font-size: 0.78rem;">+ Somar diária de hoje</button>
+          <div class="accum-edit">
+            <span>R$</span>
+            <input id="acumuladoDiariaInput" type="number" inputmode="decimal" step="0.01" min="0" value="0" placeholder="0,00" />
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="summary">
@@ -699,7 +829,7 @@
 
     <section class="free-box" id="freeBox">
       <div>
-        <div class="free-title repasse-title">Saldo Livre para repasse</div>
+        <div class="free-title repasse-title">VALOR A SER REPASSADO</div>
         <div class="stat-sub" id="freePct">0% da diária</div>
       </div>
       <div class="free-amount" id="saldoLivre">R$ 0,00</div>
@@ -788,6 +918,43 @@
     </section>
   </main>
 
+  <div class="modal-backdrop" id="zerarModal" role="dialog" aria-modal="true" aria-labelledby="zerarModalTitle">
+    <div class="modal-card">
+      <h3 id="zerarModalTitle">O que você deseja zerar?</h3>
+      <p class="subtitle">Marque apenas os campos que quer limpar. O que ficar desmarcado será preservado.</p>
+      <div class="reset-options">
+        <label class="reset-option">
+          <input type="checkbox" id="chkZerarDiariaAtual" checked />
+          <span>Diária digitada hoje ("Quanto você fez hoje?")</span>
+        </label>
+        <label class="reset-option">
+          <input type="checkbox" id="chkZerarAcumDiaria" />
+          <span>Total acumulado da diária feita (serviços por fora)</span>
+        </label>
+        <label class="reset-option">
+          <input type="checkbox" id="chkZerarCustosAcum" />
+          <span>Acumulados de cada custo diário (caixinhas dos itens)</span>
+        </label>
+        <label class="reset-option">
+          <input type="checkbox" id="chkZerarMarcadosHoje" checked />
+          <span>Marcações de "Feito" e sobra a somar do dia</span>
+        </label>
+        <label class="reset-option">
+          <input type="checkbox" id="chkZerarAcumContas" />
+          <span>Total acumulado p/ contas e lucro após quitação</span>
+        </label>
+        <label class="reset-option">
+          <input type="checkbox" id="chkZerarContasPagas" />
+          <span>Status de "Paga" das contas do mês</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" type="button" onclick="fecharModalZerar()">Cancelar</button>
+        <button class="btn-primary" type="button" onclick="confirmarZerarSelecionados()">Zerar selecionados</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast">Resumo copiado!</div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -848,6 +1015,7 @@
     const listaEl = document.getElementById("listaItens");
     const sobraParaSomarInput = document.getElementById("sobraParaSomar");
     const totalAcumuladoInput = document.getElementById("totalAcumuladoInput");
+    const acumuladoDiariaInput = document.getElementById("acumuladoDiariaInput");
     const mesSelect = document.getElementById("mesSelect");
     const anoSelect = document.getElementById("anoSelect");
     const listaContasEl = document.getElementById("listaContas");
@@ -859,6 +1027,7 @@
       acumulado: 0,
       nubankAcumulado: 0,
       nubankLancamentos: [],
+      acumuladoDiaria: 0,
       acumuladoItens: {},
       lucroPosQuitacao: 0,
       contas: JSON.parse(JSON.stringify(CONTAS_PADRAO))
@@ -912,6 +1081,7 @@
       if (typeof parsed.mes === "number") estado.mes = parsed.mes;
       if (typeof parsed.ano === "number") estado.ano = parsed.ano;
       if (typeof parsed.acumulado === "number") estado.acumulado = Math.max(0, Number(parsed.acumulado) || 0);
+      if (typeof parsed.acumuladoDiaria === "number") estado.acumuladoDiaria = Math.max(0, Number(parsed.acumuladoDiaria) || 0);
       if (typeof parsed.nubankAcumulado === "number") estado.nubankAcumulado = Math.min(927, Math.max(0, Number(parsed.nubankAcumulado) || 0));
       if (Array.isArray(parsed.nubankLancamentos)) estado.nubankLancamentos = parsed.nubankLancamentos.filter((d) => typeof d === "string");
       if (parsed.acumuladoItens && typeof parsed.acumuladoItens === "object") {
@@ -931,12 +1101,14 @@
     }
 
     function carregarEstadoLocal() {
-      // Inicia a diária vazia, mas restaura o saldo acumulado e as contas salvas localmente
+      // Inicia a diária e os acumulados dos itens diários vazios para inserção manual,
+      // mantendo o saldo acumulado de contas e as contas mensais salvas localmente
       estado.mes = hojeRef.getMonth();
       estado.ano = hojeRef.getFullYear();
       estado.acumulado = 0;
       estado.nubankAcumulado = 0;
       estado.nubankLancamentos = [];
+      estado.acumuladoDiaria = 0;
       estado.acumuladoItens = {};
       estado.lucroPosQuitacao = 0;
       estado.contas = JSON.parse(JSON.stringify(CONTAS_PADRAO));
@@ -954,6 +1126,7 @@
         if (typeof parsed.mes === "number") estado.mes = parsed.mes;
         if (typeof parsed.ano === "number") estado.ano = parsed.ano;
         if (typeof parsed.acumulado === "number") estado.acumulado = Math.max(0, Number(parsed.acumulado) || 0);
+        if (typeof parsed.acumuladoDiaria === "number") estado.acumuladoDiaria = Math.max(0, Number(parsed.acumuladoDiaria) || 0);
         if (typeof parsed.nubankAcumulado === "number") estado.nubankAcumulado = Math.min(927, Math.max(0, Number(parsed.nubankAcumulado) || 0));
         if (Array.isArray(parsed.nubankLancamentos)) estado.nubankLancamentos = parsed.nubankLancamentos.filter((d) => typeof d === "string");
         if (parsed.acumuladoItens && typeof parsed.acumuladoItens === "object") {
@@ -978,6 +1151,7 @@
         mes: estado.mes,
         ano: estado.ano,
         acumulado: estado.acumulado,
+        acumuladoDiaria: estado.acumuladoDiaria,
         nubankAcumulado: estado.nubankAcumulado,
         nubankLancamentos: estado.nubankLancamentos,
         acumuladoItens: estado.acumuladoItens,
@@ -1020,28 +1194,18 @@
         return;
       }
 
-      // Restaura saldo e contas da nuvem na abertura mantendo a diária vazia para você inserir
+      // Mantém os acumulados dos itens vazios na abertura para você inserir manualmente,
+      // restaurando apenas o saldo de contas e as contas mensais da nuvem
       dbRef.once("value")
         .then((snapshot) => {
           const remoto = snapshot.val();
           if (!remoto) {
-            atualizarStatusNuvem("online", "Sincronizado");
+            atualizarStatusNuvem("online", "Pronto p/ salvar");
             return;
           }
           aplicandoRemoto = true;
           if (aplicarObjetoEstado(remoto)) {
-            if (!checkedIds.has("nubank_acerto")) {
-              estado.nubankAcumulado = 0;
-              estado.nubankLancamentos = [];
-            }
-            try {
-              localStorage.setItem(STORAGE_KEY_ATUAL, JSON.stringify({
-                ...remoto,
-                nubankAcumulado: estado.nubankAcumulado,
-                nubankLancamentos: estado.nubankLancamentos,
-                acumuladoItens: estado.acumuladoItens
-              }));
-            } catch (e) {}
+            estado.nubankAcumulado = Math.min(927, Math.max(0, Number(estado.acumuladoItens["nubank_acerto"]) || 0));
             popularSeletoresData();
             totalAcumuladoInput.value = estado.acumulado;
             diariaInput.value = "";
@@ -1051,7 +1215,7 @@
             renderContas();
           }
           aplicandoRemoto = false;
-          atualizarStatusNuvem("online", "Sincronizado");
+          atualizarStatusNuvem("online", "Pronto p/ salvar");
         })
         .catch(() => {
           atualizarStatusNuvem("error", "Erro de sincronização");
@@ -1201,6 +1365,17 @@
       };
     }
 
+    function atualizarAcumuladoItemManual(id, valStr) {
+      const novoValor = Math.max(0, Number((parseFloat(valStr) || 0).toFixed(2)));
+      estado.acumuladoItens[id] = novoValor;
+      if (id === "nubank_acerto") {
+        estado.nubankAcumulado = Math.min(927, novoValor);
+        estado.nubankLancamentos = novoValor > 0 ? [chaveDataLocal()] : [];
+      }
+      salvarEstado(false);
+      render();
+    }
+
     function render() {
       const diaria = Math.max(0, parseFloat(diariaInput.value) || 0);
       listaEl.innerHTML = "";
@@ -1226,13 +1401,12 @@
           const diariaAtual = Math.max(0, parseFloat(diariaInput.value) || 0);
           const calcAtual = calcularItem(item, diariaAtual, true);
           const valorDoDia = Number((calcAtual.valorExibicao || 0).toFixed(2));
-          const atualItem = Math.max(0, Number(estado.acumuladoItens[item.id]) || 0);
 
           if (checkedIds.has(item.id)) {
             const valorAbater = marcadosValores.has(item.id) ? marcadosValores.get(item.id) : valorDoDia;
             checkedIds.delete(item.id);
             marcadosValores.delete(item.id);
-            estado.acumuladoItens[item.id] = Math.max(0, Number((atualItem - valorAbater).toFixed(2)));
+            estado.acumuladoItens[item.id] = Math.max(0, Number(((Number(estado.acumuladoItens[item.id]) || 0) - valorAbater).toFixed(2)));
             if (item.id === "nubank_acerto") {
               estado.nubankAcumulado = estado.acumuladoItens["nubank_acerto"];
               estado.nubankLancamentos = [];
@@ -1242,6 +1416,7 @@
             return;
           }
 
+          const atualItem = Math.max(0, Number(estado.acumuladoItens[item.id]) || 0);
           checkedIds.add(item.id);
           marcadosValores.set(item.id, valorDoDia);
           estado.acumuladoItens[item.id] = Number((atualItem + valorDoDia).toFixed(2));
@@ -1259,7 +1434,23 @@
             <div>
               <div class="item-name">${item.nome}</div>
               <div class="item-rule">${regra}</div>
-              <div class="item-rule"><strong>Acumulado: ${fmtBRL(acumuladoItem)}</strong></div>
+              <div class="item-accum-row" onclick="event.stopPropagation()">
+                <span>Acumulado:</span>
+                <div class="item-accum-box">
+                  <span>R$</span>
+                  <input
+                    type="number"
+                    inputmode="decimal"
+                    step="0.01"
+                    min="0"
+                    value="${acumuladoItem > 0 ? acumuladoItem.toFixed(2) : ""}"
+                    placeholder="0,00"
+                    aria-label="Acumulado de ${item.nome}"
+                    onchange="atualizarAcumuladoItemManual('${item.id}', this.value)"
+                    onclick="event.stopPropagation()"
+                  />
+                </div>
+              </div>
             </div>
           </div>
           <div class="item-right">
@@ -1494,6 +1685,20 @@
       }
     }
 
+    function somarDiariaHojeNoAcumulado() {
+      const diariaHoje = Math.max(0, parseFloat(diariaInput.value) || 0);
+      if (diariaHoje <= 0) {
+        mostrarToast("Digite primeiro o valor da diária de hoje.");
+        return;
+      }
+      const atual = Math.max(0, Number(estado.acumuladoDiaria) || 0);
+      const novoTotal = Number((atual + diariaHoje).toFixed(2));
+      estado.acumuladoDiaria = novoTotal;
+      acumuladoDiariaInput.value = novoTotal;
+      salvarEstado(false);
+      mostrarToast(`+${fmtBRL(diariaHoje)} somado ao acumulado da diária!`);
+    }
+
     function setDiaria(val) {
       diariaInput.value = val;
       sobraEditadaManualmente = false;
@@ -1501,31 +1706,62 @@
     }
 
     function zerarValor() {
-      if (!confirm("Tem certeza que deseja zerar os valores e as contas salvas na nuvem?")) return;
-      diariaInput.value = "";
-      sobraParaSomarInput.value = "";
-      sobraEditadaManualmente = true;
-      checkedIds.clear();
+      const modal = document.getElementById("zerarModal");
+      if (!modal) return;
+      document.getElementById("chkZerarDiariaAtual").checked = true;
+      document.getElementById("chkZerarAcumDiaria").checked = false;
+      document.getElementById("chkZerarCustosAcum").checked = false;
+      document.getElementById("chkZerarMarcadosHoje").checked = true;
+      document.getElementById("chkZerarAcumContas").checked = false;
+      document.getElementById("chkZerarContasPagas").checked = false;
+      modal.classList.add("show");
+    }
 
-      marcadosValores.clear();
-      estado.acumulado = 0;
-      estado.nubankAcumulado = 0;
-      estado.nubankLancamentos = [];
-      estado.acumuladoItens = {};
-      estado.lucroPosQuitacao = 0;
-      estado.contas = JSON.parse(JSON.stringify(CONTAS_PADRAO));
-      totalAcumuladoInput.value = 0;
+    function fecharModalZerar() {
+      const modal = document.getElementById("zerarModal");
+      if (modal) modal.classList.remove("show");
+    }
 
-      try {
-        for (const chave of STORAGE_KEYS_ORDEM) {
-          localStorage.removeItem(chave);
-        }
-      } catch (e) {}
+    function confirmarZerarSelecionados() {
+      const zDiariaAtual = document.getElementById("chkZerarDiariaAtual").checked;
+      const zAcumDiaria = document.getElementById("chkZerarAcumDiaria").checked;
+      const zCustosAcum = document.getElementById("chkZerarCustosAcum").checked;
+      const zMarcadosHoje = document.getElementById("chkZerarMarcadosHoje").checked;
+      const zAcumContas = document.getElementById("chkZerarAcumContas").checked;
+      const zContasPagas = document.getElementById("chkZerarContasPagas").checked;
 
+      if (zDiariaAtual) {
+        diariaInput.value = "";
+      }
+      if (zAcumDiaria) {
+        estado.acumuladoDiaria = 0;
+        acumuladoDiariaInput.value = 0;
+      }
+      if (zCustosAcum) {
+        estado.acumuladoItens = {};
+        estado.nubankAcumulado = 0;
+        estado.nubankLancamentos = [];
+      }
+      if (zMarcadosHoje) {
+        checkedIds.clear();
+        marcadosValores.clear();
+        sobraParaSomarInput.value = "";
+        sobraEditadaManualmente = true;
+      }
+      if (zAcumContas) {
+        estado.acumulado = 0;
+        estado.lucroPosQuitacao = 0;
+        totalAcumuladoInput.value = 0;
+      }
+      if (zContasPagas) {
+        estado.contas = estado.contas.map((c) => ({ ...c, paga: false }));
+      }
+
+      fecharModalZerar();
       salvarEstado(false);
       render();
       renderContas();
-      mostrarToast("Simulação e dados zerados!");
+      mostrarToast("Campos selecionados zerados!");
     }
 
     function mostrarToast(msg) {
@@ -1652,8 +1888,13 @@
       renderContas();
     });
 
+    acumuladoDiariaInput.addEventListener("input", () => {
+      estado.acumuladoDiaria = Math.max(0, Number((parseFloat(acumuladoDiariaInput.value) || 0).toFixed(2)));
+      salvarEstado(false);
+    });
+
     carregarEstadoLocal();
-    estado.nubankAcumulado = 0;
+    estado.nubankAcumulado = Math.min(927, Math.max(0, Number(estado.acumuladoItens["nubank_acerto"]) || 0));
     estado.nubankLancamentos = [];
     checkedIds.clear();
     diariaInput.value = "";
@@ -1661,6 +1902,7 @@
     sobraEditadaManualmente = true;
     popularSeletoresData();
     totalAcumuladoInput.value = estado.acumulado;
+    acumuladoDiariaInput.value = estado.acumuladoDiaria || 0;
     render();
     renderContas();
     iniciarSincronizacaoFirebase();
