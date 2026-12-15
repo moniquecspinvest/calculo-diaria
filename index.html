@@ -259,9 +259,9 @@
       align-items: center;
       font-size: 1rem;
       font-weight: 900;
-      color: #05664c;
-      background: rgba(7, 136, 102, 0.12);
-      padding: 4px 10px;
+      color: #034b38;
+      background: rgba(5, 118, 88, 0.18);
+      padding: 5px 11px;
       border-radius: 8px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -287,9 +287,9 @@
       grid-column: 1 / -1;
       border-radius: 19px;
       padding: 19px 22px;
-      background: linear-gradient(115deg, #e4fbf3, #effcf8);
-      border: 1px solid #bceedd;
-      box-shadow: var(--shadow);
+      background: linear-gradient(115deg, #c6f3e2, #dcf8ed);
+      border: 1.5px solid #88d8bb;
+      box-shadow: 0 10px 26px rgba(6, 118, 88, .12);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -307,9 +307,9 @@
     }
 
     .free-amount {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: #078866;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #04684d;
       text-align: right;
       white-space: nowrap;
     }
@@ -533,20 +533,31 @@
     }
 
     .profit-box {
-      background: #eafaf4;
-      border: 1px solid #c4efdf;
-      border-radius: 15px;
-      padding: 12px 14px;
+      background: linear-gradient(120deg, #fef3c7, #fffbeb);
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.14);
+      border-radius: 16px;
+      padding: 15px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
 
-    .profit-value {
-      font-size: 1.2rem;
+    .profit-box .free-title {
+      font-size: 0.92rem;
       font-weight: 800;
-      color: #078866;
+      color: #92400e;
+    }
+
+    .profit-box .stat-sub {
+      color: #b45309;
+    }
+
+    .profit-value {
+      font-size: 1.42rem;
+      font-weight: 900;
+      color: #78350f;
       white-space: nowrap;
     }
 
@@ -810,32 +821,32 @@
     }
 
     .bill-stat-card.tone-blue {
-      background: linear-gradient(135deg, #eff6ff, #f8fbff);
-      border-color: #bfdbfe;
+      background: linear-gradient(135deg, #f3f7ff, #f9fbff);
+      border-color: #dbeafe;
     }
     .bill-stat-card.tone-blue .stat-label { color: #1d4ed8; }
     .bill-stat-card.tone-blue .stat-value { color: #1e3a8a; }
     .bill-stat-card.tone-blue .stat-sub { color: #3b82f6; }
 
     .bill-stat-card.tone-green {
-      background: linear-gradient(135deg, #ecfdf5, #f6fefb);
-      border-color: #a7f3d0;
+      background: linear-gradient(135deg, #f2fbf7, #f8fdfa);
+      border-color: #ccefe0;
     }
     .bill-stat-card.tone-green .stat-label { color: #047857; }
     .bill-stat-card.tone-green .stat-value { color: #065f46; }
     .bill-stat-card.tone-green .stat-sub { color: #059669; }
 
     .bill-stat-card.tone-purple {
-      background: linear-gradient(135deg, #f5f3ff, #faf8ff);
-      border-color: #ddd6fe;
+      background: linear-gradient(135deg, #f7f5ff, #fbfaff);
+      border-color: #e4ddfe;
     }
     .bill-stat-card.tone-purple .stat-label { color: #6d28d9; }
     .bill-stat-card.tone-purple .stat-value { color: #4c1d95; }
     .bill-stat-card.tone-purple .stat-sub { color: #7c3aed; }
 
     .bill-stat-card.tone-red {
-      background: linear-gradient(135deg, #fff1f2, #fff8f8);
-      border-color: #fecdd3;
+      background: linear-gradient(135deg, #fff5f6, #fffafa);
+      border-color: #fad7dc;
     }
     .bill-stat-card.tone-red .stat-label { color: #be123c; }
     .bill-stat-card.tone-red .stat-value { color: #9f1239; }
@@ -930,6 +941,8 @@
       </div>
     </section>
 
+    <section class="list" id="listaItens"></section>
+
     <section class="free-box" id="freeBox">
       <div>
         <div class="free-title repasse-title">VALOR A SER REPASSADO</div>
@@ -937,8 +950,6 @@
       </div>
       <div class="free-amount" id="saldoLivre">R$ 0,00</div>
     </section>
-
-    <section class="list" id="listaItens"></section>
 
     <section class="card">
       <div>
@@ -966,13 +977,6 @@
         </div>
       </div>
 
-      <div class="profit-box" id="lucroPosQuitacaoBox">
-        <div>
-          <div class="free-title">Lucro após quitação</div>
-          <div class="stat-sub" id="subLucroPosQuitacao">Começa do zero após quitar as contas</div>
-        </div>
-        <div class="profit-value" id="valorLucroPosQuitacao">R$ 0,00</div>
-      </div>
     </section>
 
     <section class="card">
@@ -1024,6 +1028,14 @@
           <div class="stat-sub" id="statusContasSub">O que falta cobrir das contas abertas</div>
         </div>
       </div>
+
+      <div class="profit-box" id="lucroPosQuitacaoBox">
+        <div>
+          <div class="free-title">Lucro após quitação</div>
+          <div class="stat-sub" id="subLucroPosQuitacao">Começa do zero após quitar as contas</div>
+        </div>
+        <div class="profit-value" id="valorLucroPosQuitacao">R$ 0,00</div>
+      </div>
     </section>
 
     <section class="actions">
@@ -1056,7 +1068,11 @@
         </label>
         <label class="reset-option">
           <input type="checkbox" id="chkZerarAcumContas" />
-          <span>Total acumulado p/ contas e lucro após quitação</span>
+          <span>Total acumulado p/ contas</span>
+        </label>
+        <label class="reset-option">
+          <input type="checkbox" id="chkZerarLucroPosQuitacao" />
+          <span>Lucro após quitação</span>
         </label>
         <label class="reset-option">
           <input type="checkbox" id="chkZerarContasPagas" />
@@ -1828,6 +1844,7 @@
       document.getElementById("chkZerarCustosAcum").checked = false;
       document.getElementById("chkZerarMarcadosHoje").checked = true;
       document.getElementById("chkZerarAcumContas").checked = false;
+      document.getElementById("chkZerarLucroPosQuitacao").checked = false;
       document.getElementById("chkZerarContasPagas").checked = false;
       modal.classList.add("show");
     }
@@ -1843,6 +1860,7 @@
       const zCustosAcum = document.getElementById("chkZerarCustosAcum").checked;
       const zMarcadosHoje = document.getElementById("chkZerarMarcadosHoje").checked;
       const zAcumContas = document.getElementById("chkZerarAcumContas").checked;
+      const zLucroPosQuitacao = document.getElementById("chkZerarLucroPosQuitacao").checked;
       const zContasPagas = document.getElementById("chkZerarContasPagas").checked;
 
       if (zDiariaAtual) {
@@ -1865,8 +1883,10 @@
       }
       if (zAcumContas) {
         estado.acumulado = 0;
-        estado.lucroPosQuitacao = 0;
         totalAcumuladoInput.value = 0;
+      }
+      if (zLucroPosQuitacao) {
+        estado.lucroPosQuitacao = 0;
       }
       if (zContasPagas) {
         estado.contas = estado.contas.map((c) => ({ ...c, paga: false }));
@@ -1889,61 +1909,75 @@
 
     function gerarTextoResumo() {
       const diaria = Math.max(0, parseFloat(diariaInput.value) || 0);
+      const acumDiaria = Math.max(0, Number(estado.acumuladoDiaria) || 0);
       const hoje = new Date().toLocaleDateString("pt-BR");
 
       const linhasDiaria = ITENS.map((item) => {
         const isChecked = checkedIds.has(item.id);
-        const { valorExibicao, pctLabel } = calcularItem(item, diaria, isChecked);
-
+        const { valorExibicao } = calcularItem(item, diaria, isChecked);
         const mark = isChecked ? "✅" : "▫️";
-        if (item.transfereParaSaldo) {
-          return isChecked
-            ? `${mark} *${item.nome}:* ${fmtBRL(valorExibicao)} _(saiu dos custos e foi p/ saldo livre)_`
-            : `${mark} *${item.nome}:* ${fmtBRL(valorExibicao)} _(nos custos diários; valor na reserva)_`;
-        }
-        return `${mark} *${item.nome}:* ${fmtBRL(valorExibicao)} (${pctLabel})`;
+        const statusItem = item.transfereParaSaldo && isChecked ? " _(no repasse)_" : "";
+        return `${mark} *${item.nome}:* ${fmtBRL(valorExibicao)}${statusItem}`;
       });
 
-      const { totalSeparado, saldoLivre, sobraParaContas } = calcularTotaisDiaria(diaria);
+      const { totalSeparado, saldoLivre } = calcularTotaisDiaria(diaria);
       const nomeMes = MESES[estado.mes];
-      const { totalDivida, totalEmAberto, acumulado, lucro, mesQuitado, falta } = calcularTotaisContas();
+      const {
+        totalDivida,
+        totalPagas,
+        totalEmAberto,
+        qtdPagas,
+        qtdMensais,
+        acumulado,
+        lucro,
+        mesQuitado,
+        falta
+      } = calcularTotaisContas();
       const contasOrdenadas = ordenarContasPorVencimento(estado.contas);
 
       const linhasContas = contasOrdenadas.map((c) => {
         const mark = c.paga ? "✅" : "▫️";
         const statusTxt = c.paga ? " _(Pago)_" : "";
         const dataVenc = formatarDataVencimento(c.dia, estado.mes, estado.ano);
-        return `${mark} ${c.nome} *${fmtBRL(Number(c.valor) || 0)}* vence dia ${dataVenc}${statusTxt}`;
+        return `${mark} *${c.nome}:* ${fmtBRL(Number(c.valor) || 0)} — vence ${dataVenc}${statusTxt}`;
       });
 
-      const linhasStatusFinal = mesQuitado
-        ? [
-            `🎉 *Contas de ${nomeMes} quitadas!*`,
-            `📈 *Lucro após quitação:* ${fmtBRL(lucro)} _(o que entra agora está sobrando)_`
-          ]
-        : [
-            `📋 *Em aberto:* ${fmtBRL(totalEmAberto)}`,
-            `⏳ *Falta para quitar:* ${fmtBRL(falta)}`
-          ];
+      const linhasResumoContas = [
+        `🔵 *Total de Dívidas (${nomeMes}):* ${fmtBRL(totalDivida)}`,
+        `🟢 *Total de Dívidas Pagas:* ${fmtBRL(totalPagas)} (${qtdPagas} de ${qtdMensais})`,
+        `🟣 *Total Guardado:* ${fmtBRL(acumulado)}`,
+        mesQuitado || falta === 0
+          ? `🟢 *Total que Falta para Quitar:* ${fmtBRL(0)} _(Contas de ${nomeMes} quitadas!)_`
+          : `🔴 *Total que Falta para Quitar:* ${fmtBRL(falta)} _(${fmtBRL(totalEmAberto)} em aberto)_`
+      ];
+
+      if (lucro > 0 || mesQuitado) {
+        linhasResumoContas.push(`🟡 *Lucro após quitação:* ${fmtBRL(lucro)}`);
+      }
+
+      const linhasDiariaExtra = [];
+      if (diaria > 0) {
+        linhasDiariaExtra.push(`💵 *Diária de hoje:* ${fmtBRL(diaria)}`);
+      }
+      if (acumDiaria > 0) {
+        linhasDiariaExtra.push(`🗂️ *Acumulado da diária feita:* ${fmtBRL(acumDiaria)}`);
+      }
 
       return [
-        `📊 *Cálculo Diária • Família Pereira (${hoje})*`,
-        `💵 *Diária feita:* ${fmtBRL(diaria)}`,
+        `📊 *Resumo • Família Pereira (${hoje})*`,
+        ...linhasDiariaExtra,
         "",
+        "*Custos diários:*",
         ...linhasDiaria,
         "",
         `📌 *Total de custos diários:* ${fmtBRL(totalSeparado)}`,
-        `💰 *Saldo livre:* ${fmtBRL(saldoLivre)}`,
-        `🏦 *Sobra p/ contas mensais:* ${fmtBRL(sobraParaContas)}`,
-        "",
-        `Total acumulado pra pagar contas - *${fmtBRL(acumulado)}*`,
-        `↪️ *Total dívida ${nomeMes}: ${fmtBRL(totalDivida)}*`,
+        `💚 *Valor a ser repassado:* ${fmtBRL(saldoLivre)}`,
         "",
         `*Contas de ${nomeMes}/${estado.ano}:*`,
-        "",
         ...linhasContas,
         "",
-        ...linhasStatusFinal
+        `*Resumo das contas • ${nomeMes}:*`,
+        ...linhasResumoContas
       ].join("\n");
     }
 
