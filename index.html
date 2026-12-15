@@ -202,6 +202,61 @@
       gap: 8px;
     }
 
+    .ref-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #f8faff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 11px;
+    }
+
+    .ref-date-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .ref-date-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ref-date-btn {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .ref-date-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .ref-date-input {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+
+    .ref-date-input:focus {
+      border-color: var(--accent);
+    }
+
     button {
       border: none;
       border-radius: 12px;
@@ -497,7 +552,8 @@
     .btn-share {
       background: linear-gradient(120deg, #635bff, #4f46e5);
       color: #fff;
-      padding: 14px;
+      padding: 12px 14px;
+      min-height: 54px;
       font-size: 0.95rem;
       box-shadow: 0 7px 16px rgba(99, 91, 255, .20);
     }
@@ -653,21 +709,62 @@
     .actions {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
       margin-top: 4px;
     }
 
     .btn-primary {
-      padding: 14px;
+      padding: 12px 14px;
+      min-height: 54px;
       font-size: 0.92rem;
     }
 
     .btn-secondary {
-      background: #fff;
-      color: #59647e;
-      border: 1px solid var(--border);
-      padding: 14px 16px;
+      background: #ffffff;
+      color: #334155;
+      border: 1.5px solid #cbd5e1;
+      padding: 10px 14px;
+      min-height: 54px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-close-draft {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1.5px solid #fecdd3;
+      padding: 8px 12px;
+      min-height: 54px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 2px 6px rgba(190, 18, 60, 0.06);
+    }
+
+    .btn-close-draft:hover {
+      background: #ffe4e6;
+      border-color: #fda4af;
+    }
+
+    .btn-close-sub {
+      font-size: 0.68rem;
+      font-weight: 600;
+      line-height: 1.15;
+      color: #e11d48;
+      opacity: 0.92;
+      text-align: center;
     }
 
     .toast {
@@ -890,7 +987,7 @@
   <main class="app">
     <header>
       <div class="header-top">
-        <h1>Cálculo Diária • Família Pereira</h1>
+        <h1>Controle Financeiro • Família Pereira</h1>
         <div class="sync-badge" id="syncBadge">
           <span class="sync-dot"></span>
           <span id="syncText">Conectando à nuvem...</span>
@@ -911,6 +1008,16 @@
         <button class="chip" type="button" onclick="setDiaria(400)">R$ 400</button>
         <button class="chip" type="button" onclick="setDiaria(500)">R$ 500</button>
         <button class="chip" type="button" onclick="setDiaria(600)">R$ 600</button>
+      </div>
+
+      <div class="ref-date-row">
+        <span class="ref-date-label">Data da diária (relatório):</span>
+        <div class="ref-date-controls">
+          <button class="ref-date-btn" type="button" onclick="ajustarDataReferencia(-1)" title="Dia anterior">-1 dia</button>
+          <input id="dataReferenciaDiaria" class="ref-date-input" type="date" aria-label="Data de referência da diária" />
+          <button class="ref-date-btn" type="button" onclick="ajustarDataReferencia(1)" title="Próximo dia">+1 dia</button>
+          <button class="ref-date-btn" type="button" onclick="resetarDataReferenciaHoje()" title="Voltar para hoje">Hoje</button>
+        </div>
       </div>
 
       <div class="accum-total-box" style="margin-top: 2px; flex-wrap: wrap;">
@@ -1040,8 +1147,12 @@
 
     <section class="actions">
       <button class="btn-share" type="button" onclick="compartilharRelatorio()">↗ Compartilhar relatório</button>
-      <button class="btn-primary" type="button" onclick="salvarNaNuvemManual()">☁ Salvar na nuvem</button>
+      <button class="btn-primary" type="button" onclick="salvarNaNuvemManual()">☁ Salvar</button>
       <button class="btn-secondary" type="button" onclick="zerarValor()">Zerar</button>
+      <button class="btn-close-draft" type="button" onclick="fecharSimulacao()">
+        <span>✕ Fechar</span>
+        <span class="btn-close-sub">Fecha sem salvar o que foi inserido</span>
+      </button>
     </section>
   </main>
 
@@ -1109,11 +1220,7 @@
     } catch (e) {}
 
     const STORAGE_KEYS_ORDEM = [
-      "calculo_diaria_estado_v22",
-      "calculo_diaria_estado_v21",
-      "calculo_diaria_estado_v20",
-      "calculo_diaria_estado_v19",
-      "calculo_diaria_estado_v18"
+      "calculo_diaria_estado_v23"
     ];
     const STORAGE_KEY_ATUAL = STORAGE_KEYS_ORDEM[0];
 
@@ -1152,6 +1259,43 @@
     const listaContasEl = document.getElementById("listaContas");
 
     const hojeRef = new Date();
+    const dataReferenciaInput = document.getElementById("dataReferenciaDiaria");
+
+    function formatarDataISO(dateObj) {
+      const ano = dateObj.getFullYear();
+      const mes = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const dia = String(dateObj.getDate()).padStart(2, "0");
+      return `${ano}-${mes}-${dia}`;
+    }
+
+    function formatarDataBRFromISO(isoStr) {
+      if (!isoStr || typeof isoStr !== "string") {
+        return new Date().toLocaleDateString("pt-BR");
+      }
+      const partes = isoStr.split("-");
+      if (partes.length !== 3) {
+        return new Date().toLocaleDateString("pt-BR");
+      }
+      const [ano, mes, dia] = partes;
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    function ajustarDataReferencia(deltaDias) {
+      if (!dataReferenciaInput) return;
+      const atualISO = dataReferenciaInput.value || formatarDataISO(new Date());
+      const [ano, mes, dia] = atualISO.split("-").map(Number);
+      const base = new Date(ano, (mes || 1) - 1, dia || 1);
+      base.setDate(base.getDate() + deltaDias);
+      dataReferenciaInput.value = formatarDataISO(base);
+      mostrarToast(`Data do relatório ajustada para ${formatarDataBRFromISO(dataReferenciaInput.value)}.`);
+    }
+
+    function resetarDataReferenciaHoje() {
+      if (!dataReferenciaInput) return;
+      const hojeISO = formatarDataISO(new Date());
+      dataReferenciaInput.value = hojeISO;
+      mostrarToast(`Data do relatório definida para hoje (${formatarDataBRFromISO(hojeISO)}).`);
+    }
     let estado = {
       mes: hojeRef.getMonth(),
       ano: hojeRef.getFullYear(),
@@ -1162,6 +1306,12 @@
       acumuladoItens: {},
       lucroPosQuitacao: 0,
       contas: JSON.parse(JSON.stringify(CONTAS_PADRAO))
+    };
+    let snapshotDiarioSalvo = {
+      acumuladoDiaria: 0,
+      acumuladoItens: {},
+      nubankAcumulado: 0,
+      nubankLancamentos: []
     };
     const marcadosValores = new Map();
 
@@ -1207,6 +1357,25 @@
       return estado.contas.reduce((acc, c) => (c.paga ? acc : acc + (Number(c.valor) || 0)), 0);
     }
 
+    function criarMapaItensZerado() {
+      const mapa = {};
+      ITENS.forEach((it) => { mapa[it.id] = 0; });
+      return mapa;
+    }
+
+    function normalizarMapaItens(origem) {
+      const mapa = criarMapaItensZerado();
+      if (origem && typeof origem === "object") {
+        ITENS.forEach((it) => {
+          const num = Number(origem[it.id]);
+          if (!Number.isNaN(num)) {
+            mapa[it.id] = Math.max(0, Number(num.toFixed(2)));
+          }
+        });
+      }
+      return mapa;
+    }
+
     function aplicarObjetoEstado(parsed) {
       if (!parsed || typeof parsed !== "object") return false;
       if (typeof parsed.mes === "number") estado.mes = parsed.mes;
@@ -1215,14 +1384,7 @@
       if (typeof parsed.acumuladoDiaria === "number") estado.acumuladoDiaria = Math.max(0, Number(parsed.acumuladoDiaria) || 0);
       if (typeof parsed.nubankAcumulado === "number") estado.nubankAcumulado = Math.min(927, Math.max(0, Number(parsed.nubankAcumulado) || 0));
       if (Array.isArray(parsed.nubankLancamentos)) estado.nubankLancamentos = parsed.nubankLancamentos.filter((d) => typeof d === "string");
-      if (parsed.acumuladoItens && typeof parsed.acumuladoItens === "object") {
-        const limpo = {};
-        for (const [k, v] of Object.entries(parsed.acumuladoItens)) {
-          const num = Number(v);
-          if (!Number.isNaN(num)) limpo[k] = Math.max(0, Number(num.toFixed(2)));
-        }
-        estado.acumuladoItens = limpo;
-      }
+      estado.acumuladoItens = normalizarMapaItens(parsed.acumuladoItens);
       if (typeof parsed.lucroPosQuitacao === "number") estado.lucroPosQuitacao = Math.max(0, Number(parsed.lucroPosQuitacao) || 0);
       if (Array.isArray(parsed.contas) && parsed.contas.length > 0) {
         const semPassagem = parsed.contas.filter((c) => c && c.id !== "passagem" && c.id !== "formatura" && !c.fixaDiaria);
@@ -1260,14 +1422,7 @@
         if (typeof parsed.acumuladoDiaria === "number") estado.acumuladoDiaria = Math.max(0, Number(parsed.acumuladoDiaria) || 0);
         if (typeof parsed.nubankAcumulado === "number") estado.nubankAcumulado = Math.min(927, Math.max(0, Number(parsed.nubankAcumulado) || 0));
         if (Array.isArray(parsed.nubankLancamentos)) estado.nubankLancamentos = parsed.nubankLancamentos.filter((d) => typeof d === "string");
-        if (parsed.acumuladoItens && typeof parsed.acumuladoItens === "object") {
-          const limpo = {};
-          for (const [k, v] of Object.entries(parsed.acumuladoItens)) {
-            const num = Number(v);
-            if (!Number.isNaN(num)) limpo[k] = Math.max(0, Number(num.toFixed(2)));
-          }
-          estado.acumuladoItens = limpo;
-        }
+        estado.acumuladoItens = normalizarMapaItens(parsed.acumuladoItens);
         if (typeof parsed.lucroPosQuitacao === "number") estado.lucroPosQuitacao = Math.max(0, Number(parsed.lucroPosQuitacao) || 0);
         if (Array.isArray(parsed.contas) && parsed.contas.length > 0) {
           const semPassagem = parsed.contas.filter((c) => c && c.id !== "passagem" && c.id !== "formatura" && !c.fixaDiaria);
@@ -1276,18 +1431,31 @@
       } catch (e) {}
     }
 
+    function atualizarSnapshotDiarioSalvo() {
+      snapshotDiarioSalvo = {
+        acumuladoDiaria: Math.max(0, Number(estado.acumuladoDiaria) || 0),
+        acumuladoItens: normalizarMapaItens(estado.acumuladoItens),
+        nubankAcumulado: Math.min(927, Math.max(0, Number(estado.nubankAcumulado) || 0)),
+        nubankLancamentos: [...(estado.nubankLancamentos || [])]
+      };
+    }
+
     function salvarEstado(mostrarConfirmacaoManual = false) {
-      sessaoInicialLimpa = false;
+      if (mostrarConfirmacaoManual) {
+        atualizarSnapshotDiarioSalvo();
+      }
       const payloadObj = {
         mes: estado.mes,
         ano: estado.ano,
+        dataReferenciaDiaria: (dataReferenciaInput && dataReferenciaInput.value) || formatarDataISO(new Date()),
         acumulado: estado.acumulado,
-        acumuladoDiaria: estado.acumuladoDiaria,
-        nubankAcumulado: estado.nubankAcumulado,
-        nubankLancamentos: estado.nubankLancamentos,
-        acumuladoItens: estado.acumuladoItens,
+        acumuladoDiaria: snapshotDiarioSalvo.acumuladoDiaria,
+        nubankAcumulado: snapshotDiarioSalvo.nubankAcumulado,
+        nubankLancamentos: snapshotDiarioSalvo.nubankLancamentos,
+        acumuladoItens: snapshotDiarioSalvo.acumuladoItens,
         lucroPosQuitacao: estado.lucroPosQuitacao,
         contas: estado.contas,
+        limpezaSimulacaoV15: true,
         atualizadoEm: Date.now()
       };
 
@@ -1301,7 +1469,7 @@
           .then(() => {
             atualizarStatusNuvem("online", "Sincronizado");
             if (mostrarConfirmacaoManual) {
-              mostrarToast("Dados salvos na nuvem com sucesso!");
+              mostrarToast("Dados salvos com sucesso!");
             }
           })
           .catch(() => {
@@ -1336,9 +1504,21 @@
           }
           aplicandoRemoto = true;
           if (aplicarObjetoEstado(remoto)) {
-            estado.nubankAcumulado = Math.min(927, Math.max(0, Number(estado.acumuladoItens["nubank_acerto"]) || 0));
+            if (!remoto.limpezaSimulacaoV15) {
+              estado.acumuladoItens = criarMapaItensZerado();
+              estado.acumuladoDiaria = 0;
+              estado.nubankAcumulado = 0;
+              estado.nubankLancamentos = [];
+            } else {
+              estado.nubankAcumulado = Math.min(927, Math.max(0, Number(estado.acumuladoItens["nubank_acerto"]) || 0));
+            }
+            atualizarSnapshotDiarioSalvo();
+            if (dataReferenciaInput) {
+              dataReferenciaInput.value = formatarDataISO(new Date());
+            }
             popularSeletoresData();
             totalAcumuladoInput.value = estado.acumulado;
+            acumuladoDiariaInput.value = estado.acumuladoDiaria || 0;
             diariaInput.value = "";
             sobraParaSomarInput.value = "";
             sobraEditadaManualmente = true;
@@ -1346,6 +1526,9 @@
             renderContas();
           }
           aplicandoRemoto = false;
+          if (!remoto.limpezaSimulacaoV15) {
+            salvarEstado(false);
+          }
           atualizarStatusNuvem("online", "Pronto p/ salvar");
         })
         .catch(() => {
@@ -1503,7 +1686,7 @@
         estado.nubankAcumulado = Math.min(927, novoValor);
         estado.nubankLancamentos = novoValor > 0 ? [chaveDataLocal()] : [];
       }
-      salvarEstado(false);
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       render();
     }
 
@@ -1542,7 +1725,7 @@
               estado.nubankAcumulado = estado.acumuladoItens["nubank_acerto"];
               estado.nubankLancamentos = [];
             }
-            salvarEstado(false);
+            atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
             render();
             return;
           }
@@ -1555,7 +1738,7 @@
             estado.nubankAcumulado = Math.min(927, estado.acumuladoItens["nubank_acerto"]);
             estado.nubankLancamentos = [chaveDataLocal()];
           }
-          salvarEstado(false);
+          atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
           render();
         };
 
@@ -1826,14 +2009,40 @@
       const novoTotal = Number((atual + diariaHoje).toFixed(2));
       estado.acumuladoDiaria = novoTotal;
       acumuladoDiariaInput.value = novoTotal;
-      salvarEstado(false);
-      mostrarToast(`+${fmtBRL(diariaHoje)} somado ao acumulado da diária!`);
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
+      mostrarToast(`+${fmtBRL(diariaHoje)} somado (clique em Salvar para gravar).`);
     }
 
     function setDiaria(val) {
       diariaInput.value = val;
       sobraEditadaManualmente = false;
       render();
+    }
+
+    function fecharSimulacao() {
+      if (dataReferenciaInput) {
+        dataReferenciaInput.value = formatarDataISO(new Date());
+      }
+      diariaInput.value = "";
+      checkedIds.clear();
+      marcadosValores.clear();
+      sobraParaSomarInput.value = "";
+      sobraEditadaManualmente = true;
+
+      estado.acumuladoDiaria = Math.max(0, Number(snapshotDiarioSalvo.acumuladoDiaria) || 0);
+      estado.acumuladoItens = normalizarMapaItens(snapshotDiarioSalvo.acumuladoItens);
+      estado.nubankAcumulado = Math.min(927, Math.max(0, Number(snapshotDiarioSalvo.nubankAcumulado) || 0));
+      estado.nubankLancamentos = [...(snapshotDiarioSalvo.nubankLancamentos || [])];
+
+      acumuladoDiariaInput.value = estado.acumuladoDiaria || 0;
+      atualizarStatusNuvem("online", "Pronto p/ salvar");
+      render();
+      renderContas();
+      mostrarToast("Simulação fechada! Mantido apenas o último estado salvo.");
+
+      try {
+        window.close();
+      } catch (e) {}
     }
 
     function zerarValor() {
@@ -1871,7 +2080,7 @@
         acumuladoDiariaInput.value = 0;
       }
       if (zCustosAcum) {
-        estado.acumuladoItens = {};
+        estado.acumuladoItens = criarMapaItensZerado();
         estado.nubankAcumulado = 0;
         estado.nubankLancamentos = [];
       }
@@ -1892,6 +2101,14 @@
         estado.contas = estado.contas.map((c) => ({ ...c, paga: false }));
       }
 
+      if (zAcumDiaria) {
+        snapshotDiarioSalvo.acumuladoDiaria = 0;
+      }
+      if (zCustosAcum) {
+        snapshotDiarioSalvo.acumuladoItens = criarMapaItensZerado();
+        snapshotDiarioSalvo.nubankAcumulado = 0;
+        snapshotDiarioSalvo.nubankLancamentos = [];
+      }
       fecharModalZerar();
       salvarEstado(false);
       render();
@@ -1910,7 +2127,9 @@
     function gerarTextoResumo() {
       const diaria = Math.max(0, parseFloat(diariaInput.value) || 0);
       const acumDiaria = Math.max(0, Number(estado.acumuladoDiaria) || 0);
-      const hoje = new Date().toLocaleDateString("pt-BR");
+      const hoje = formatarDataBRFromISO(
+        (dataReferenciaInput && dataReferenciaInput.value) || estado.dataReferenciaDiaria || formatarDataISO(new Date())
+      );
 
       const linhasDiaria = ITENS.map((item) => {
         const isChecked = checkedIds.has(item.id);
@@ -2039,16 +2258,25 @@
 
     acumuladoDiariaInput.addEventListener("input", () => {
       estado.acumuladoDiaria = Math.max(0, Number((parseFloat(acumuladoDiariaInput.value) || 0).toFixed(2)));
-      salvarEstado(false);
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
     });
 
     carregarEstadoLocal();
     estado.nubankAcumulado = Math.min(927, Math.max(0, Number(estado.acumuladoItens["nubank_acerto"]) || 0));
     estado.nubankLancamentos = [];
+    atualizarSnapshotDiarioSalvo();
     checkedIds.clear();
     diariaInput.value = "";
     sobraParaSomarInput.value = "";
     sobraEditadaManualmente = true;
+    if (dataReferenciaInput) {
+      dataReferenciaInput.value = formatarDataISO(new Date());
+      dataReferenciaInput.addEventListener("change", () => {
+        const escolhida = dataReferenciaInput.value || formatarDataISO(new Date());
+        dataReferenciaInput.value = escolhida;
+        mostrarToast(`Data do relatório ajustada para ${formatarDataBRFromISO(escolhida)}.`);
+      });
+    }
     popularSeletoresData();
     totalAcumuladoInput.value = estado.acumulado;
     acumuladoDiariaInput.value = estado.acumuladoDiaria || 0;
