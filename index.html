@@ -1010,7 +1010,7 @@
       <label for="diaria">Quanto você fez hoje?</label>
       <div class="input-box">
         <span class="prefix">R$</span>
-        <input id="diaria" type="number" inputmode="decimal" step="0.01" min="0" value="" placeholder="0,00" />
+        <input id="diaria" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" value="" placeholder="0,00" />
       </div>
 
       <div class="shortcuts">
@@ -1039,7 +1039,7 @@
           <button class="chip" type="button" onclick="somarDiariaHojeNoAcumulado()" style="padding: 7px 10px; font-size: 0.78rem;">+ Somar diária de hoje</button>
           <div class="accum-edit">
             <span>R$</span>
-            <input id="acumuladoDiariaInput" type="number" inputmode="decimal" step="0.01" min="0" value="0" placeholder="0,00" />
+            <input id="acumuladoDiariaInput" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" value="" placeholder="0,00" />
           </div>
         </div>
       </div>
@@ -1054,7 +1054,7 @@
       <div class="stat">
         <div class="stat-label">Marcado como Feito</div>
         <div class="stat-value" id="totalMarcado">R$ 0,00</div>
-        <div class="stat-sub" id="contagemMarcado">0 de 7 itens</div>
+        <div class="stat-sub" id="contagemMarcado">0 de 8 itens</div>
       </div>
     </section>
 
@@ -1078,7 +1078,7 @@
       <div class="accum-row">
         <div class="field-box">
           <span>R$</span>
-          <input id="sobraParaSomar" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00" />
+          <input id="sobraParaSomar" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="0,00" />
         </div>
         <button class="btn-add" type="button" id="btnSomarAcumulado" onclick="somarNoAcumulado()">+ Somar no Acumulado</button>
       </div>
@@ -1090,7 +1090,7 @@
         </div>
         <div class="accum-edit">
           <span>R$</span>
-          <input id="totalAcumuladoInput" type="number" inputmode="decimal" step="0.01" min="0" value="0" />
+          <input id="totalAcumuladoInput" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" value="" placeholder="0,00" />
         </div>
       </div>
 
@@ -1271,6 +1271,79 @@
     const hojeRef = new Date();
     const dataReferenciaInput = document.getElementById("dataReferenciaDiaria");
 
+    // ===== Helpers universais para digitação manual (celular e computador) =====
+    function parseMoedaBR(valor) {
+      if (typeof valor === "number") {
+        return Number.isFinite(valor) ? Math.max(0, Number(valor.toFixed(2))) : 0;
+      }
+      if (!valor || typeof valor !== "string") return 0;
+
+      let limpo = valor.replace(/[^0-9.,]/g, "").trim();
+      if (!limpo) return 0;
+
+      const temVirgula = limpo.includes(",");
+      const temPonto = limpo.includes(".");
+
+      if (temVirgula && temPonto) {
+        if (limpo.lastIndexOf(",") > limpo.lastIndexOf(".")) {
+          limpo = limpo.replace(/\./g, "").replace(",", ".");
+        } else {
+          limpo = limpo.replace(/,/g, "");
+        }
+      } else if (temVirgula) {
+        const partes = limpo.split(",");
+        if (partes.length === 2) {
+          limpo = partes[0] + "." + partes[1];
+        } else {
+          const dec = partes.pop();
+          limpo = partes.join("") + "." + dec;
+        }
+      } else if (temPonto) {
+        const partes = limpo.split(".");
+        if (partes.length > 2) {
+          const dec = partes.pop();
+          limpo = partes.join("") + "." + dec;
+        }
+      }
+
+      const num = parseFloat(limpo);
+      if (!Number.isFinite(num) || num < 0) return 0;
+      return Number(num.toFixed(2));
+    }
+
+    function formatarValorInput(valor, vazioSeZero = true) {
+      const num = parseMoedaBR(valor);
+      if (vazioSeZero && num <= 0) return "";
+      return num.toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function sanitizarDigitacaoMoeda(texto) {
+      if (!texto) return "";
+      return texto.replace(/[^0-9.,]/g, "");
+    }
+
+    function ativarEnterParaConfirmar(inputEl) {
+      if (!inputEl) return;
+      inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          inputEl.blur();
+        }
+      });
+    }
+
+    let timerSalvarNuvem = null;
+    function agendarSalvarEstado(delayMs = 600) {
+      if (timerSalvarNuvem) clearTimeout(timerSalvarNuvem);
+      timerSalvarNuvem = setTimeout(() => {
+        timerSalvarNuvem = null;
+        salvarEstado(false);
+      }, delayMs);
+    }
+
     function formatarDataISO(dateObj) {
       const ano = dateObj.getFullYear();
       const mes = String(dateObj.getMonth() + 1).padStart(2, "0");
@@ -1306,6 +1379,7 @@
       dataReferenciaInput.value = hojeISO;
       mostrarToast(`Data do relatório definida para hoje (${formatarDataBRFromISO(hojeISO)}).`);
     }
+
     let estado = {
       mes: hojeRef.getMonth(),
       ano: hojeRef.getFullYear(),
@@ -1404,8 +1478,6 @@
     }
 
     function carregarEstadoLocal() {
-      // Inicia a diária e os acumulados dos itens diários vazios para inserção manual,
-      // mantendo o saldo acumulado de contas e as contas mensais salvas localmente
       estado.mes = hojeRef.getMonth();
       estado.ano = hojeRef.getFullYear();
       estado.acumulado = 0;
@@ -1451,6 +1523,10 @@
     }
 
     function salvarEstado(mostrarConfirmacaoManual = false) {
+      if (timerSalvarNuvem) {
+        clearTimeout(timerSalvarNuvem);
+        timerSalvarNuvem = null;
+      }
       if (mostrarConfirmacaoManual) {
         atualizarSnapshotDiarioSalvo();
       }
@@ -1494,6 +1570,9 @@
     }
 
     function salvarNaNuvemManual() {
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
       salvarEstado(true);
     }
 
@@ -1503,8 +1582,6 @@
         return;
       }
 
-      // Mantém os acumulados dos itens vazios na abertura para você inserir manualmente,
-      // restaurando apenas o saldo de contas e as contas mensais da nuvem
       dbRef.once("value")
         .then((snapshot) => {
           const remoto = snapshot.val();
@@ -1527,8 +1604,8 @@
               dataReferenciaInput.value = formatarDataISO(new Date());
             }
             popularSeletoresData();
-            totalAcumuladoInput.value = estado.acumulado;
-            acumuladoDiariaInput.value = estado.acumuladoDiaria || 0;
+            totalAcumuladoInput.value = formatarValorInput(estado.acumulado, true);
+            acumuladoDiariaInput.value = formatarValorInput(estado.acumuladoDiaria, true);
             diariaInput.value = "";
             sobraParaSomarInput.value = "";
             sobraEditadaManualmente = true;
@@ -1696,40 +1773,28 @@
       };
     }
 
-    function atualizarAcumuladoItemManual(id, valStr) {
-      const novoValor = Math.max(0, Number((parseFloat(valStr) || 0).toFixed(2)));
+    function atualizarAcumuladoItemManual(id, valStr, formatarCampo = false) {
+      const novoValor = parseMoedaBR(valStr);
       estado.acumuladoItens[id] = novoValor;
       if (id === "nubank_acerto") {
         estado.nubankAcumulado = Math.min(927, novoValor);
         estado.nubankLancamentos = novoValor > 0 ? [chaveDataLocal()] : [];
       }
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
-      render();
+      if (formatarCampo) {
+        render();
+      }
     }
 
-    function render() {
-      const diaria = Math.max(0, parseFloat(diariaInput.value) || 0);
+    function construirCardsItens() {
       listaEl.innerHTML = "";
-      const itensVisiveis = ITENS;
-      itensVisiveis.forEach((item) => {
-        const isChecked = checkedIds.has(item.id);
-        const {
-          valorExibicao,
-          pctLabel,
-          regra
-        } = calcularItem(item, diaria, isChecked);
-
+      ITENS.forEach((item) => {
         const row = document.createElement("div");
-        if (item.transfereParaSaldo) {
-          row.className = "item " + (isChecked ? "moved-to-free" : "");
-        } else {
-          row.className = "item" + (isChecked ? " done" : "");
-        }
-
-        const acumuladoItem = Math.max(0, Number(estado.acumuladoItens[item.id]) || 0);
+        row.className = "item";
+        row.dataset.itemId = item.id;
 
         row.onclick = () => {
-          const diariaAtual = Math.max(0, parseFloat(diariaInput.value) || 0);
+          const diariaAtual = parseMoedaBR(diariaInput.value);
           const calcAtual = calcularItem(item, diariaAtual, true);
           const valorDoDia = Number((calcAtual.valorExibicao || 0).toFixed(2));
 
@@ -1761,23 +1826,23 @@
 
         row.innerHTML = `
           <div class="item-left">
-            <div class="check">${isChecked ? "✓" : ""}</div>
+            <div class="check"></div>
             <div>
               <div class="item-name">${item.nome}</div>
-              <div class="item-rule">${regra}</div>
+              <div class="item-rule"></div>
               <div class="item-accum-row" onclick="event.stopPropagation()">
                 <span>Acumulado:</span>
                 <div class="item-accum-box">
                   <span>R$</span>
                   <input
-                    type="number"
+                    type="text"
                     inputmode="decimal"
-                    step="0.01"
-                    min="0"
-                    value="${acumuladoItem > 0 ? acumuladoItem.toFixed(2) : ""}"
+                    autocomplete="off"
+                    autocorrect="off"
+                    spellcheck="false"
+                    value=""
                     placeholder="0,00"
                     aria-label="Acumulado de ${item.nome}"
-                    onchange="atualizarAcumuladoItemManual('${item.id}', this.value)"
                     onclick="event.stopPropagation()"
                   />
                 </div>
@@ -1785,11 +1850,66 @@
             </div>
           </div>
           <div class="item-right">
-            <div class="item-val">${fmtBRL(valorExibicao)}</div>
-            <div class="item-pct">${pctLabel}</div>
+            <div class="item-val"></div>
+            <div class="item-pct"></div>
           </div>
         `;
+
+        const inputAcum = row.querySelector("input");
+        inputAcum.addEventListener("input", () => {
+          const limpo = sanitizarDigitacaoMoeda(inputAcum.value);
+          if (limpo !== inputAcum.value) inputAcum.value = limpo;
+          atualizarAcumuladoItemManual(item.id, inputAcum.value, false);
+        });
+        inputAcum.addEventListener("blur", () => {
+          atualizarAcumuladoItemManual(item.id, inputAcum.value, true);
+        });
+        ativarEnterParaConfirmar(inputAcum);
+
         listaEl.appendChild(row);
+      });
+    }
+
+    function render() {
+      const diaria = parseMoedaBR(diariaInput.value);
+      if (listaEl.children.length !== ITENS.length) {
+        construirCardsItens();
+      }
+
+      ITENS.forEach((item, idx) => {
+        const row = listaEl.children[idx];
+        if (!row) return;
+
+        const isChecked = checkedIds.has(item.id);
+        const {
+          valorExibicao,
+          pctLabel,
+          regra
+        } = calcularItem(item, diaria, isChecked);
+
+        if (item.transfereParaSaldo) {
+          row.className = "item " + (isChecked ? "moved-to-free" : "");
+        } else {
+          row.className = "item" + (isChecked ? " done" : "");
+        }
+
+        const checkEl = row.querySelector(".check");
+        if (checkEl) checkEl.textContent = isChecked ? "✓" : "";
+
+        const ruleEl = row.querySelector(".item-rule");
+        if (ruleEl) ruleEl.textContent = regra;
+
+        const valEl = row.querySelector(".item-val");
+        if (valEl) valEl.textContent = fmtBRL(valorExibicao);
+
+        const pctEl = row.querySelector(".item-pct");
+        if (pctEl) pctEl.textContent = pctLabel;
+
+        const inputAcum = row.querySelector("input");
+        if (inputAcum && document.activeElement !== inputAcum) {
+          const acumuladoItem = Math.max(0, Number(estado.acumuladoItens[item.id]) || 0);
+          inputAcum.value = formatarValorInput(acumuladoItem, true);
+        }
       });
 
       const { totalSeparado, totalMarcado, saldoLivre, sobraParaContas } = calcularTotaisDiaria(diaria);
@@ -1799,16 +1919,16 @@
       document.getElementById("totalSeparado").textContent = fmtBRL(totalSeparado);
       document.getElementById("totalPct").textContent = `${fmtPct(pctSeparado)} da diária`;
       document.getElementById("totalMarcado").textContent = fmtBRL(totalMarcado);
-      document.getElementById("contagemMarcado").textContent = `${checkedIds.size} de ${itensVisiveis.length} itens`;
+      document.getElementById("contagemMarcado").textContent = `${checkedIds.size} de ${ITENS.length} itens`;
 
       const freeBox = document.getElementById("freeBox");
       document.getElementById("saldoLivre").textContent = fmtBRL(saldoLivre);
       document.getElementById("freePct").textContent = `${fmtPct(pctLivre)} da diária`;
       freeBox.classList.toggle("negative", saldoLivre < 0);
 
-      if (!sobraEditadaManualmente) {
+      if (!sobraEditadaManualmente && document.activeElement !== sobraParaSomarInput) {
         const sugerido = Math.max(0, Number(sobraParaContas.toFixed(2)));
-        sobraParaSomarInput.value = sugerido > 0 ? sugerido : "";
+        sobraParaSomarInput.value = formatarValorInput(sugerido, true);
       }
     }
 
@@ -1838,12 +1958,12 @@
     }
 
     function somarNoAcumulado() {
-      const valorBaseSomar = Math.max(0, parseFloat(sobraParaSomarInput.value) || 0);
+      const valorBaseSomar = parseMoedaBR(sobraParaSomarInput.value);
       if (valorBaseSomar <= 0) return;
 
       const { paraAcumulado, paraLucro } = adicionarAoAcumuladoContas(valorBaseSomar);
 
-      totalAcumuladoInput.value = estado.acumulado;
+      totalAcumuladoInput.value = formatarValorInput(estado.acumulado, true);
       sobraParaSomarInput.value = "";
       sobraEditadaManualmente = true;
       salvarEstado(false);
@@ -1870,13 +1990,13 @@
         const acumuladoAtual = Math.max(0, Number(estado.acumulado) || 0);
         const novoAcumulado = Math.max(0, Number((acumuladoAtual - valorConta).toFixed(2)));
         estado.acumulado = novoAcumulado;
-        totalAcumuladoInput.value = novoAcumulado;
+        totalAcumuladoInput.value = formatarValorInput(novoAcumulado, true);
         mostrarToast(`Conta "${conta.nome}" paga: ${fmtBRL(valorConta)} abatido do acumulado.`);
       } else if (!vaiMarcarComoPaga && valorConta > 0) {
         const acumuladoAtual = Math.max(0, Number(estado.acumulado) || 0);
         const novoAcumulado = Number((acumuladoAtual + valorConta).toFixed(2));
         estado.acumulado = novoAcumulado;
-        totalAcumuladoInput.value = novoAcumulado;
+        totalAcumuladoInput.value = formatarValorInput(novoAcumulado, true);
         mostrarToast(`Marcação desfeita: ${fmtBRL(valorConta)} devolvido ao acumulado.`);
       }
 
@@ -1887,8 +2007,8 @@
     function atualizarValorConta(id, valStr) {
       const conta = estado.contas.find((c) => c.id === id);
       if (!conta) return;
-      conta.valor = Math.max(0, parseFloat(valStr) || 0);
-      salvarEstado(false);
+      conta.valor = parseMoedaBR(valStr);
+      agendarSalvarEstado(600);
       atualizarResumoContas();
     }
 
@@ -1901,6 +2021,8 @@
         const row = document.createElement("div");
         row.className = "bill-row" + (conta.paga ? " paid" : "");
 
+        const valorFormatado = formatarValorInput(conta.valor, true);
+
         row.innerHTML = `
           <div class="bill-left" onclick="toggleContaPaga('${conta.id}')">
             <div class="check">${conta.paga ? "✓" : ""}</div>
@@ -1912,16 +2034,33 @@
           <div class="bill-val-box">
             <span>R$</span>
             <input
-              type="number"
+              type="text"
               inputmode="decimal"
-              step="0.01"
-              min="0"
-              value="${conta.valor > 0 ? conta.valor : ""}"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              value="${valorFormatado}"
               placeholder="0,00"
-              oninput="atualizarValorConta('${conta.id}', this.value)"
+              aria-label="Valor de ${conta.nome}"
             />
           </div>
         `;
+
+        const inputConta = row.querySelector("input");
+        inputConta.addEventListener("input", () => {
+          const limpo = sanitizarDigitacaoMoeda(inputConta.value);
+          if (limpo !== inputConta.value) inputConta.value = limpo;
+          atualizarValorConta(conta.id, inputConta.value);
+        });
+        inputConta.addEventListener("blur", () => {
+          const val = parseMoedaBR(inputConta.value);
+          conta.valor = val;
+          inputConta.value = formatarValorInput(val, true);
+          salvarEstado(false);
+          atualizarResumoContas();
+        });
+        ativarEnterParaConfirmar(inputConta);
+
         listaContasEl.appendChild(row);
       });
 
@@ -1972,7 +2111,9 @@
       const { totalDivida, totalPagas, totalEmAberto, qtdPagas, qtdMensais, acumulado, lucro, mesQuitado, falta } = calcularTotaisContas();
       const nomeMes = MESES[estado.mes];
 
-      totalAcumuladoInput.value = acumulado;
+      if (document.activeElement !== totalAcumuladoInput) {
+        totalAcumuladoInput.value = formatarValorInput(acumulado, true);
+      }
 
       document.getElementById("labelDividaMes").textContent = `Total de Dívidas (${nomeMes})`;
       document.getElementById("totalDividaMes").textContent = fmtBRL(totalDivida);
@@ -2017,7 +2158,7 @@
     }
 
     function somarDiariaHojeNoAcumulado() {
-      const diariaHoje = Math.max(0, parseFloat(diariaInput.value) || 0);
+      const diariaHoje = parseMoedaBR(diariaInput.value);
       if (diariaHoje <= 0) {
         mostrarToast("Digite primeiro o valor da diária de hoje.");
         return;
@@ -2025,13 +2166,13 @@
       const atual = Math.max(0, Number(estado.acumuladoDiaria) || 0);
       const novoTotal = Number((atual + diariaHoje).toFixed(2));
       estado.acumuladoDiaria = novoTotal;
-      acumuladoDiariaInput.value = novoTotal;
+      acumuladoDiariaInput.value = formatarValorInput(novoTotal, true);
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       mostrarToast(`+${fmtBRL(diariaHoje)} somado (clique em Salvar para gravar).`);
     }
 
     function setDiaria(val) {
-      diariaInput.value = val;
+      diariaInput.value = formatarValorInput(val, true);
       sobraEditadaManualmente = false;
       render();
     }
@@ -2051,7 +2192,7 @@
       estado.nubankAcumulado = Math.min(927, Math.max(0, Number(snapshotDiarioSalvo.nubankAcumulado) || 0));
       estado.nubankLancamentos = [...(snapshotDiarioSalvo.nubankLancamentos || [])];
 
-      acumuladoDiariaInput.value = estado.acumuladoDiaria || 0;
+      acumuladoDiariaInput.value = formatarValorInput(estado.acumuladoDiaria, true);
       atualizarStatusNuvem("online", "Pronto p/ salvar");
       render();
       renderContas();
@@ -2094,7 +2235,7 @@
       }
       if (zAcumDiaria) {
         estado.acumuladoDiaria = 0;
-        acumuladoDiariaInput.value = 0;
+        acumuladoDiariaInput.value = "";
       }
       if (zCustosAcum) {
         estado.acumuladoItens = criarMapaItensZerado();
@@ -2109,7 +2250,7 @@
       }
       if (zAcumContas) {
         estado.acumulado = 0;
-        totalAcumuladoInput.value = 0;
+        totalAcumuladoInput.value = "";
       }
       if (zLucroPosQuitacao) {
         estado.lucroPosQuitacao = 0;
@@ -2142,7 +2283,7 @@
     }
 
     function gerarTextoResumo() {
-      const diaria = Math.max(0, parseFloat(diariaInput.value) || 0);
+      const diaria = parseMoedaBR(diariaInput.value);
       const acumDiaria = Math.max(0, Number(estado.acumuladoDiaria) || 0);
       const hoje = formatarDataBRFromISO(
         (dataReferenciaInput && dataReferenciaInput.value) || estado.dataReferenciaDiaria || formatarDataISO(new Date())
@@ -2231,35 +2372,56 @@
           text: texto
         });
       } catch (erro) {
-        // Fechar o menu de compartilhamento é uma ação normal do usuário.
         if (erro && erro.name !== "AbortError") {
           mostrarToast("Não foi possível abrir as opções de compartilhamento.");
         }
       }
     }
 
+    // ===== Eventos dos campos principais =====
     diariaInput.addEventListener("input", () => {
+      const limpo = sanitizarDigitacaoMoeda(diariaInput.value);
+      if (limpo !== diariaInput.value) diariaInput.value = limpo;
       sobraEditadaManualmente = false;
       render();
     });
+    diariaInput.addEventListener("blur", () => {
+      diariaInput.value = formatarValorInput(diariaInput.value, true);
+      render();
+    });
+    ativarEnterParaConfirmar(diariaInput);
 
     sobraParaSomarInput.addEventListener("input", () => {
+      const limpo = sanitizarDigitacaoMoeda(sobraParaSomarInput.value);
+      if (limpo !== sobraParaSomarInput.value) sobraParaSomarInput.value = limpo;
       sobraEditadaManualmente = true;
     });
+    sobraParaSomarInput.addEventListener("blur", () => {
+      sobraParaSomarInput.value = formatarValorInput(sobraParaSomarInput.value, true);
+    });
+    ativarEnterParaConfirmar(sobraParaSomarInput);
 
     totalAcumuladoInput.addEventListener("input", () => {
+      const limpo = sanitizarDigitacaoMoeda(totalAcumuladoInput.value);
+      if (limpo !== totalAcumuladoInput.value) totalAcumuladoInput.value = limpo;
+      estado.acumulado = parseMoedaBR(totalAcumuladoInput.value);
+      atualizarResumoContas();
+    });
+    totalAcumuladoInput.addEventListener("blur", () => {
       const tetoAberto = Math.max(0, getTotalEmAbertoMes());
-      let novoAcum = Math.max(0, parseFloat(totalAcumuladoInput.value) || 0);
+      let novoAcum = parseMoedaBR(totalAcumuladoInput.value);
       if (tetoAberto > 0 && novoAcum > tetoAberto) {
         const excedente = Number((novoAcum - tetoAberto).toFixed(2));
         novoAcum = tetoAberto;
         estado.lucroPosQuitacao = Number(((Number(estado.lucroPosQuitacao) || 0) + excedente).toFixed(2));
-        totalAcumuladoInput.value = novoAcum;
+        mostrarToast(`Excedente de ${fmtBRL(excedente)} transferido para Lucro após quitação.`);
       }
       estado.acumulado = novoAcum;
+      totalAcumuladoInput.value = formatarValorInput(novoAcum, true);
       salvarEstado(false);
       atualizarResumoContas();
     });
+    ativarEnterParaConfirmar(totalAcumuladoInput);
 
     mesSelect.addEventListener("change", () => {
       estado.mes = parseInt(mesSelect.value, 10);
@@ -2274,9 +2436,17 @@
     });
 
     acumuladoDiariaInput.addEventListener("input", () => {
-      estado.acumuladoDiaria = Math.max(0, Number((parseFloat(acumuladoDiariaInput.value) || 0).toFixed(2)));
+      const limpo = sanitizarDigitacaoMoeda(acumuladoDiariaInput.value);
+      if (limpo !== acumuladoDiariaInput.value) acumuladoDiariaInput.value = limpo;
+      estado.acumuladoDiaria = parseMoedaBR(acumuladoDiariaInput.value);
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
     });
+    acumuladoDiariaInput.addEventListener("blur", () => {
+      const val = parseMoedaBR(acumuladoDiariaInput.value);
+      estado.acumuladoDiaria = val;
+      acumuladoDiariaInput.value = formatarValorInput(val, true);
+    });
+    ativarEnterParaConfirmar(acumuladoDiariaInput);
 
     carregarEstadoLocal();
     estado.nubankAcumulado = Math.min(927, Math.max(0, Number(estado.acumuladoItens["nubank_acerto"]) || 0));
@@ -2295,8 +2465,8 @@
       });
     }
     popularSeletoresData();
-    totalAcumuladoInput.value = estado.acumulado;
-    acumuladoDiariaInput.value = estado.acumuladoDiaria || 0;
+    totalAcumuladoInput.value = formatarValorInput(estado.acumulado, true);
+    acumuladoDiariaInput.value = formatarValorInput(estado.acumuladoDiaria, true);
     render();
     renderContas();
     iniciarSincronizacaoFirebase();
