@@ -2393,7 +2393,7 @@
         const acumuladoItem = Math.max(0, Number(estado.acumuladoItens[item.id]) || 0);
         const mark = item.id === "outros" ? "🔄" : (isChecked ? "✅" : "▫️");
         const statusItem = item.transfereParaSaldo && isChecked ? " _(no repasse)_" : "";
-        return `${mark} *${item.nome}:* ${fmtBRL(valorExibicao)} (${fmtPct(pctDia)}) | Acumulado: ${fmtBRL(acumuladoItem)}${statusItem}`;
+        return `${mark} *${item.nome}* — ${fmtBRL(valorExibicao)} (${fmtPct(pctDia)})${statusItem}\n   └ Total: ${fmtBRL(acumuladoItem)}`;
       });
 
       const { totalSeparado, saldoLivre, sobraParaContas } = calcularTotaisDiaria(diaria);
@@ -2416,13 +2416,13 @@
 
       const linhasContas = contasOrdenadas.map((c) => {
         const mark = c.paga ? "✅" : "▫️";
-        const statusTxt = c.paga ? " _(Pago)_" : "";
-        const dataVenc = formatarDataVencimento(c.dia, estado.mes, estado.ano);
-        return `${mark} *${c.nome}:* ${fmtBRL(Number(c.valor) || 0)} — vence ${dataVenc}${statusTxt}`;
+        const dataVenc = formatarDataVencimento(c.dia, estado.mes, estado.ano).slice(0, 5);
+        const infoExtra = c.paga ? `_(vence ${dataVenc} • Pago)_` : `_(vence ${dataVenc})_`;
+        return `${mark} *${c.nome}:* ${fmtBRL(Number(c.valor) || 0)} ${infoExtra}`;
       });
 
       const linhasResumoContas = [
-        `🔵 *Total de Dívidas (${nomeMes}):* ${fmtBRL(totalDivida)}`,
+        `🔵 *Total de Dívidas:* ${fmtBRL(totalDivida)}`,
         `🟢 *Total de Dívidas Pagas:* ${fmtBRL(totalPagas)} (${qtdPagas} de ${qtdMensais})`,
         `🟣 *Total Guardado:* ${fmtBRL(acumulado)}`,
         mesQuitado || falta === 0
@@ -2446,17 +2446,21 @@
         `📊 *Resumo • Família Pereira (${hoje})*`,
         ...linhasDiariaExtra,
         "",
-        "*Custos diários:*",
+        "────────────────",
+        "*CUSTOS DIÁRIOS*",
         ...linhasDiaria,
         "",
+        "────────────────",
+        "*FECHAMENTO DO DIA*",
         `📌 *Total de custos diários:* ${fmtBRL(totalSeparado)}`,
         `💚 *Valor a ser repassado:* ${fmtBRL(saldoLivre)}`,
         `🏦 *Valor enviado para contas:* ${fmtBRL(valorEnviadoContas)}`,
         "",
-        `*Contas de ${nomeMes}/${estado.ano}:*`,
+        "────────────────",
+        `*CONTAS DE ${nomeMes.toUpperCase()}/${estado.ano}*`,
         ...linhasContas,
         "",
-        `*Resumo das contas • ${nomeMes}:*`,
+        `*RESUMO DAS CONTAS • ${nomeMes.toUpperCase()}*`,
         ...linhasResumoContas
       ].join("\n");
     }
