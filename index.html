@@ -421,6 +421,11 @@
       background: linear-gradient(135deg, #eafaf4, #fff);
     }
 
+    .item.outros-card {
+      border-color: #f6d59f;
+      background: linear-gradient(135deg, #fffbf2, #ffffff);
+    }
+
     .item-left {
       display: flex;
       align-items: center;
@@ -1032,7 +1037,7 @@
 
       <div class="accum-total-box" style="margin-top: 2px; flex-wrap: wrap;">
         <div>
-          <div class="free-title">Total acumulado da diária feita</div>
+          <div class="free-title">Total das diárias</div>
           <div class="stat-sub">Editável • Inclui serviços por fora quando necessário</div>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -1070,7 +1075,7 @@
 
     <section class="card">
       <div>
-        <h2>Acumulado para Contas</h2>
+        <h2>Repasse para contas</h2>
         <p class="subtitle" id="subAcumulador">Sincronizado automaticamente na nuvem entre os dois celulares e abatido ao marcar uma conta como paga.</p>
       </div>
 
@@ -1177,7 +1182,7 @@
         </label>
         <label class="reset-option">
           <input type="checkbox" id="chkZerarAcumDiaria" />
-          <span>Total acumulado da diária feita (serviços por fora)</span>
+          <span>Total das diárias (serviços por fora)</span>
         </label>
         <label class="reset-option">
           <input type="checkbox" id="chkZerarCustosAcum" />
@@ -1239,15 +1244,25 @@
       "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
     ];
 
+    const IDS_REDIRECIONA_OUTROS = new Set([
+      "dizimo",
+      "alimentacao",
+      "reserva",
+      "oleo_gas_carro",
+      "lazer",
+      "nubank_acerto"
+    ]);
+
     const ITENS = [
-      { id: "dizimo", nome: "Dízimo", tipo: "pct", pct: 10, fixoPct: true },
-      { id: "alimentacao", nome: "Alimentação", tipo: "pct", pct: 10 },
+      { id: "dizimo", nome: "Dízimo", tipo: "pct", pct: 10, fixoPct: true, vaiParaOutrosQuandoDesmarcado: true },
+      { id: "alimentacao", nome: "Alimentação", tipo: "pct", pct: 10, vaiParaOutrosQuandoDesmarcado: true },
       { id: "passagem", nome: "Passagem", tipo: "fixed", valorFixo: 30, transfereParaSaldo: true, redirecionaReservaQuandoDesmarcada: true },
       { id: "gas_moto", nome: "Gasolina moto", tipo: "fixed", valorFixo: 50 },
-      { id: "reserva", nome: "Reserva de Emergência", tipo: "pct", pct: 5, recebePassagemDesmarcada: true },
-      { id: "oleo_gas_carro", nome: "Óleo Moto/Gasolina carro", tipo: "mixed", valorFixo: 10, pct: 2 },
-      { id: "lazer", nome: "Lazer", tipo: "pct", pct: 5 },
-      { id: "nubank_acerto", nome: "Nubank Acerto", tipo: "pct", pct: 5, meta: 927, transfereParaSaldo: true }
+      { id: "reserva", nome: "Reserva de Emergência", tipo: "pct", pct: 5, recebePassagemDesmarcada: true, vaiParaOutrosQuandoDesmarcado: true },
+      { id: "oleo_gas_carro", nome: "Óleo Moto/Gasolina carro", tipo: "mixed", valorFixo: 10, pct: 2, vaiParaOutrosQuandoDesmarcado: true },
+      { id: "lazer", nome: "Lazer", tipo: "pct", pct: 5, vaiParaOutrosQuandoDesmarcado: true },
+      { id: "nubank_acerto", nome: "Nubank Acerto", tipo: "pct", pct: 5, meta: 927, transfereParaSaldo: true, vaiParaOutrosQuandoDesmarcado: true },
+      { id: "outros", nome: "Outros", tipo: "outros" }
     ];
 
     const CONTAS_PADRAO = [
@@ -1484,7 +1499,7 @@
       estado.nubankAcumulado = 0;
       estado.nubankLancamentos = [];
       estado.acumuladoDiaria = 0;
-      estado.acumuladoItens = {};
+      estado.acumuladoItens = criarMapaItensZerado();
       estado.lucroPosQuitacao = 0;
       estado.contas = JSON.parse(JSON.stringify(CONTAS_PADRAO));
 
@@ -1573,6 +1588,21 @@
       if (document.activeElement && typeof document.activeElement.blur === "function") {
         document.activeElement.blur();
       }
+      const diariaAtual = parseMoedaBR(diariaInput.value);
+      const valorOutrosDia = calcularTotalOutrosDoDia(diariaAtual);
+      if (valorOutrosDia > 0 && checkedIds.size > 0) {
+        // Quando o usuário clica em Salvar, o valor do dia em Outros é somado no acumulado de Outros se ainda não foi somado manualmente
+        const jaSomado = marcadosValores.has("outros") ? marcadosValores.get("outros") : 0;
+        if (valorOutrosDia > jaSomado) {
+          const diferenca = Number((valorOutrosDia - jaSomado).toFixed(2));
+          estado.acumuladoItens["outros"] = Number(((Number(estado.acumuladoItens["outros"]) || 0) + diferenca).toFixed(2));
+          marcadosValores.set("outros", valorOutrosDia);
+        }
+      } else if (valorOutrosDia > 0 && !marcadosValores.has("outros")) {
+        estado.acumuladoItens["outros"] = Number(((Number(estado.acumuladoItens["outros"]) || 0) + valorOutrosDia).toFixed(2));
+        marcadosValores.set("outros", valorOutrosDia);
+      }
+      render();
       salvarEstado(true);
     }
 
@@ -1651,26 +1681,77 @@
       return checkedIds.has(itemPassagem.id) ? 0 : itemPassagem.valorFixo;
     }
 
+    function calcularValorBaseItem(item, diaria) {
+      if (item.id === "nubank_acerto") {
+        return diaria > 0 ? diaria * 0.05 : 0;
+      }
+      if (item.recebePassagemDesmarcada) {
+        const valorBase = (diaria * item.pct) / 100;
+        const extraPassagem = getValorExtraReserva(diaria);
+        return valorBase + extraPassagem;
+      }
+      if (item.tipo === "mixed") {
+        const valorFixo = diaria > 0 ? item.valorFixo : 0;
+        const valorPercentual = diaria > 0 ? (diaria * item.pct) / 100 : 0;
+        return valorFixo + valorPercentual;
+      }
+      if (item.tipo === "fixed") {
+        return diaria > 0 ? item.valorFixo : 0;
+      }
+      return (diaria * item.pct) / 100;
+    }
+
+    function calcularTotalOutrosDoDia(diaria) {
+      if (diaria <= 0) return 0;
+      let totalOutros = 0;
+      ITENS.forEach((item) => {
+        if (!IDS_REDIRECIONA_OUTROS.has(item.id)) return;
+        if (!checkedIds.has(item.id)) {
+          totalOutros += calcularValorBaseItem(item, diaria);
+        }
+      });
+      return Number(totalOutros.toFixed(2));
+    }
+
     function calcularItem(item, diaria, isChecked) {
+      if (item.id === "outros") {
+        const valorOutros = calcularTotalOutrosDoDia(diaria);
+        const pctEfetiva = diaria > 0 ? (valorOutros / diaria) * 100 : 0;
+        const nomesDesmarcados = ITENS
+          .filter((it) => IDS_REDIRECIONA_OUTROS.has(it.id) && !checkedIds.has(it.id))
+          .map((it) => it.nome);
+        return {
+          valorCusto: valorOutros,
+          valorTransferidoSaldo: 0,
+          valorMarcado: 0,
+          valorExibicao: valorOutros,
+          pctLabel: diaria > 0 ? `${fmtPct(pctEfetiva)} da diária` : "0,00%",
+          regra: nomesDesmarcados.length > 0
+            ? `Recebe desmarcados: ${nomesDesmarcados.join(", ")}`
+            : "Nenhum item redirecionado no momento"
+        };
+      }
+
       if (item.id === "nubank_acerto") {
         const faltaMeta = Math.max(0, 927 - (Number(estado.nubankAcumulado) || 0));
         const valor = diaria > 0 ? diaria * 0.05 : 0;
         const labelValor = fmtBRL(valor);
         return {
-          valorCusto: isChecked ? 0 : valor,
+          valorCusto: 0,
           valorTransferidoSaldo: isChecked ? valor : 0,
           valorMarcado: 0,
-          valorExibicao: valor,
+          valorExibicao: isChecked ? valor : 0,
           pctLabel: isChecked
             ? `No repasse (+${labelValor})`
-            : (faltaMeta > 0 ? "5% da diária • Nos custos" : "Meta atingida • Nos custos"),
+            : (valor > 0 ? "5,00% • Em Outros" : "5,00% da diária"),
           regra: isChecked
             ? `5% da diária • Saiu dos custos e foi somado ao repasse`
             : (faltaMeta > 0
-                ? `5% da diária • Meta ${fmtBRL(927)} (clique p/ somar ao repasse)`
-                : "Meta de R$ 927,00 atingida (clique p/ somar ao repasse)")
+                ? `5% da diária • Meta ${fmtBRL(927)} (desmarcado vai p/ Outros)`
+                : "Meta de R$ 927,00 atingida (desmarcado vai p/ Outros)")
         };
       }
+
       if (item.transfereParaSaldo) {
         const valorBase = diaria > 0 ? item.valorFixo : 0;
         const pctEfetiva = diaria > 0 ? (item.valorFixo / diaria) * 100 : 0;
@@ -1685,7 +1766,7 @@
             : (diaria > 0 ? `${fmtPct(pctEfetiva)} • Nos custos` : `Fixo ${labelValor} • Nos custos`),
           regra: isChecked
             ? `Fixo ${labelValor} • Saiu dos custos e foi para o saldo livre`
-            : `Fixo ${labelValor} • Nos custos diários (clique p/ mover ao saldo livre)`
+            : `Fixo ${labelValor} • Nos custos diários (desmarcada soma na Reserva)`
         };
       }
 
@@ -1695,12 +1776,16 @@
         const valorFinal = valorBase + extraPassagem;
         const pctEfetiva = diaria > 0 ? (valorFinal / diaria) * 100 : item.pct;
         return {
-          valorCusto: valorFinal,
+          valorCusto: isChecked ? valorFinal : 0,
           valorTransferidoSaldo: 0,
           valorMarcado: isChecked ? valorFinal : 0,
-          valorExibicao: valorFinal,
-          pctLabel: extraPassagem > 0 ? `${fmtPct(pctEfetiva)} da diária` : fmtPct(item.pct),
-          regra: `${fmtPct(item.pct)} da diária`
+          valorExibicao: isChecked ? valorFinal : 0,
+          pctLabel: isChecked
+            ? (extraPassagem > 0 ? `${fmtPct(pctEfetiva)} da diária` : fmtPct(item.pct))
+            : `${fmtPct(pctEfetiva)} • Em Outros`,
+          regra: isChecked
+            ? `${fmtPct(item.pct)} da diária`
+            : `${fmtPct(item.pct)} da diária (desmarcado vai p/ Outros)`
         };
       }
 
@@ -1710,14 +1795,18 @@
         const valor = valorFixo + valorPercentual;
         const pctEfetiva = diaria > 0 ? (valor / diaria) * 100 : 0;
         return {
-          valorCusto: valor,
+          valorCusto: isChecked ? valor : 0,
           valorTransferidoSaldo: 0,
           valorMarcado: isChecked ? valor : 0,
-          valorExibicao: valor,
-          pctLabel: diaria > 0
-            ? `${fmtPct(pctEfetiva)} (R$ ${valorFixo.toFixed(2).replace(".", ",")} fixos + ${fmtPct(item.pct)})`
-            : `R$ ${valorFixo.toFixed(2).replace(".", ",")} fixos + ${fmtPct(item.pct)}`,
-          regra: `Fixo ${fmtBRL(item.valorFixo)} + ${fmtPct(item.pct)} da diária`
+          valorExibicao: isChecked ? valor : 0,
+          pctLabel: isChecked
+            ? (diaria > 0
+                ? `${fmtPct(pctEfetiva)} (R$ ${valorFixo.toFixed(2).replace(".", ",")} fixos + ${fmtPct(item.pct)})`
+                : `R$ ${valorFixo.toFixed(2).replace(".", ",")} fixos + ${fmtPct(item.pct)}`)
+            : `${fmtPct(pctEfetiva)} • Em Outros`,
+          regra: isChecked
+            ? `Fixo ${fmtBRL(item.valorFixo)} + ${fmtPct(item.pct)} da diária`
+            : `Fixo ${fmtBRL(item.valorFixo)} + ${fmtPct(item.pct)} da diária (desmarcado vai p/ Outros)`
         };
       }
 
@@ -1737,12 +1826,14 @@
 
       const valor = (diaria * item.pct) / 100;
       return {
-        valorCusto: valor,
+        valorCusto: isChecked ? valor : 0,
         valorTransferidoSaldo: 0,
         valorMarcado: isChecked ? valor : 0,
-        valorExibicao: valor,
-        pctLabel: fmtPct(item.pct),
-        regra: item.fixoPct ? `Fixo ${fmtPct(item.pct)} da diária` : `${fmtPct(item.pct)} da diária`
+        valorExibicao: isChecked ? valor : 0,
+        pctLabel: isChecked ? fmtPct(item.pct) : `${fmtPct(item.pct)} • Em Outros`,
+        regra: item.fixoPct
+          ? (isChecked ? `Fixo ${fmtPct(item.pct)} da diária` : `Fixo ${fmtPct(item.pct)} da diária (desmarcado vai p/ Outros)`)
+          : (isChecked ? `${fmtPct(item.pct)} da diária` : `${fmtPct(item.pct)} da diária (desmarcado vai p/ Outros)`)
       };
     }
 
@@ -1790,13 +1881,15 @@
       listaEl.innerHTML = "";
       ITENS.forEach((item) => {
         const row = document.createElement("div");
-        row.className = "item";
+        row.className = "item" + (item.id === "outros" ? " outros-card" : "");
         row.dataset.itemId = item.id;
 
         row.onclick = () => {
+          if (item.id === "outros") {
+            return;
+          }
           const diariaAtual = parseMoedaBR(diariaInput.value);
-          const calcAtual = calcularItem(item, diariaAtual, true);
-          const valorDoDia = Number((calcAtual.valorExibicao || 0).toFixed(2));
+          const valorDoDia = Number((calcularValorBaseItem(item, diariaAtual) || 0).toFixed(2));
 
           if (checkedIds.has(item.id)) {
             const valorAbater = marcadosValores.has(item.id) ? marcadosValores.get(item.id) : valorDoDia;
@@ -1824,9 +1917,11 @@
           render();
         };
 
+        const checkHtml = item.id === "outros" ? `<div class="check" style="border-color:#e99a24;color:#b7791f;">↺</div>` : `<div class="check"></div>`;
+
         row.innerHTML = `
           <div class="item-left">
-            <div class="check"></div>
+            ${checkHtml}
             <div>
               <div class="item-name">${item.nome}</div>
               <div class="item-rule"></div>
@@ -1887,14 +1982,16 @@
           regra
         } = calcularItem(item, diaria, isChecked);
 
-        if (item.transfereParaSaldo) {
+        if (item.id === "outros") {
+          row.className = "item outros-card";
+        } else if (item.transfereParaSaldo) {
           row.className = "item " + (isChecked ? "moved-to-free" : "");
         } else {
           row.className = "item" + (isChecked ? " done" : "");
         }
 
         const checkEl = row.querySelector(".check");
-        if (checkEl) checkEl.textContent = isChecked ? "✓" : "";
+        if (checkEl && item.id !== "outros") checkEl.textContent = isChecked ? "✓" : "";
 
         const ruleEl = row.querySelector(".item-rule");
         if (ruleEl) ruleEl.textContent = regra;
@@ -1919,7 +2016,7 @@
       document.getElementById("totalSeparado").textContent = fmtBRL(totalSeparado);
       document.getElementById("totalPct").textContent = `${fmtPct(pctSeparado)} da diária`;
       document.getElementById("totalMarcado").textContent = fmtBRL(totalMarcado);
-      document.getElementById("contagemMarcado").textContent = `${checkedIds.size} de ${ITENS.length} itens`;
+      document.getElementById("contagemMarcado").textContent = `${checkedIds.size} de ${ITENS.length - 1} itens`;
 
       const freeBox = document.getElementById("freeBox");
       document.getElementById("saldoLivre").textContent = fmtBRL(saldoLivre);
@@ -2292,12 +2389,17 @@
       const linhasDiaria = ITENS.map((item) => {
         const isChecked = checkedIds.has(item.id);
         const { valorExibicao } = calcularItem(item, diaria, isChecked);
-        const mark = isChecked ? "✅" : "▫️";
+        const pctDia = diaria > 0 ? (valorExibicao / diaria) * 100 : 0;
+        const acumuladoItem = Math.max(0, Number(estado.acumuladoItens[item.id]) || 0);
+        const mark = item.id === "outros" ? "🔄" : (isChecked ? "✅" : "▫️");
         const statusItem = item.transfereParaSaldo && isChecked ? " _(no repasse)_" : "";
-        return `${mark} *${item.nome}:* ${fmtBRL(valorExibicao)}${statusItem}`;
+        return `${mark} *${item.nome}:* ${fmtBRL(valorExibicao)} (${fmtPct(pctDia)}) | Acumulado: ${fmtBRL(acumuladoItem)}${statusItem}`;
       });
 
-      const { totalSeparado, saldoLivre } = calcularTotaisDiaria(diaria);
+      const { totalSeparado, saldoLivre, sobraParaContas } = calcularTotaisDiaria(diaria);
+      const valorDigitadoContas = parseMoedaBR(sobraParaSomarInput.value);
+      const valorEnviadoContas = valorDigitadoContas > 0 ? valorDigitadoContas : sobraParaContas;
+
       const nomeMes = MESES[estado.mes];
       const {
         totalDivida,
@@ -2337,7 +2439,7 @@
         linhasDiariaExtra.push(`💵 *Diária de hoje:* ${fmtBRL(diaria)}`);
       }
       if (acumDiaria > 0) {
-        linhasDiariaExtra.push(`🗂️ *Acumulado da diária feita:* ${fmtBRL(acumDiaria)}`);
+        linhasDiariaExtra.push(`🗂️ *Total das diárias:* ${fmtBRL(acumDiaria)}`);
       }
 
       return [
@@ -2349,6 +2451,7 @@
         "",
         `📌 *Total de custos diários:* ${fmtBRL(totalSeparado)}`,
         `💚 *Valor a ser repassado:* ${fmtBRL(saldoLivre)}`,
+        `🏦 *Valor enviado para contas:* ${fmtBRL(valorEnviadoContas)}`,
         "",
         `*Contas de ${nomeMes}/${estado.ano}:*`,
         ...linhasContas,
