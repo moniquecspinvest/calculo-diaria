@@ -1249,6 +1249,7 @@
       "alimentacao",
       "reserva",
       "oleo_gas_carro",
+      "gas_carro",
       "lazer",
       "nubank_acerto"
     ]);
@@ -1258,10 +1259,11 @@
       { id: "alimentacao", nome: "Alimentação", tipo: "pct", pct: 10, vaiParaOutrosQuandoDesmarcado: true },
       { id: "passagem", nome: "Passagem", tipo: "fixed", valorFixo: 30, transfereParaSaldo: true, redirecionaReservaQuandoDesmarcada: true },
       { id: "gas_moto", nome: "Gasolina moto", tipo: "fixed", valorFixo: 50 },
-      { id: "reserva", nome: "Reserva de Emergência", tipo: "pct", pct: 5, recebePassagemDesmarcada: true, vaiParaOutrosQuandoDesmarcado: true },
-      { id: "oleo_gas_carro", nome: "Óleo Moto/Gasolina carro", tipo: "mixed", valorFixo: 10, pct: 2, vaiParaOutrosQuandoDesmarcado: true },
+      { id: "reserva", nome: "Reserva de Emergência", tipo: "pct", pct: 3, recebePassagemDesmarcada: true, vaiParaOutrosQuandoDesmarcado: true },
+      { id: "oleo_gas_carro", nome: "Manutenção moto/carro", tipo: "mixed", valorFixo: 10, pct: 4, vaiParaOutrosQuandoDesmarcado: true },
+      { id: "gas_carro", nome: "Gasolina carro", tipo: "pct", pct: 2, vaiParaOutrosQuandoDesmarcado: true },
       { id: "lazer", nome: "Lazer", tipo: "pct", pct: 5, vaiParaOutrosQuandoDesmarcado: true },
-      { id: "nubank_acerto", nome: "Nubank Acerto", tipo: "pct", pct: 5, meta: 927, transfereParaSaldo: true, vaiParaOutrosQuandoDesmarcado: true },
+      { id: "nubank_acerto", nome: "Nubank Acerto", tipo: "pct", pct: 3, meta: 927, transfereParaSaldo: true, vaiParaOutrosQuandoDesmarcado: true },
       { id: "outros", nome: "Outros", tipo: "outros" }
     ];
 
@@ -1683,7 +1685,7 @@
 
     function calcularValorBaseItem(item, diaria) {
       if (item.id === "nubank_acerto") {
-        return diaria > 0 ? diaria * 0.05 : 0;
+        return diaria > 0 ? diaria * 0.03 : 0;
       }
       if (item.recebePassagemDesmarcada) {
         const valorBase = (diaria * item.pct) / 100;
@@ -1734,7 +1736,7 @@
 
       if (item.id === "nubank_acerto") {
         const faltaMeta = Math.max(0, 927 - (Number(estado.nubankAcumulado) || 0));
-        const valor = diaria > 0 ? diaria * 0.05 : 0;
+        const valor = diaria > 0 ? diaria * 0.03 : 0;
         const labelValor = fmtBRL(valor);
         return {
           valorCusto: 0,
@@ -1743,11 +1745,11 @@
           valorExibicao: isChecked ? valor : 0,
           pctLabel: isChecked
             ? `No repasse (+${labelValor})`
-            : (valor > 0 ? "5,00% • Em Outros" : "5,00% da diária"),
+            : (valor > 0 ? "3,00% • Em Outros" : "3,00% da diária"),
           regra: isChecked
-            ? `5% da diária • Saiu dos custos e foi somado ao repasse`
+            ? `3% da diária • Saiu dos custos e foi somado ao repasse`
             : (faltaMeta > 0
-                ? `5% da diária • Meta ${fmtBRL(927)} (desmarcado vai p/ Outros)`
+                ? `3% da diária • Meta ${fmtBRL(927)} (desmarcado vai p/ Outros)`
                 : "Meta de R$ 927,00 atingida (desmarcado vai p/ Outros)")
         };
       }
