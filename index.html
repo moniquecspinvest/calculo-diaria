@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Finanças" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" href="favicon.ico?v=5" sizes="any" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5" />
-  <link rel="manifest" href="manifest.webmanifest?v=5" />
+  <link rel="icon" href="favicon.ico?v=7" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=7" />
+  <link rel="manifest" href="manifest.webmanifest?v=7" />
   <style>
     :root {
       --bg: #f3f6fc;
@@ -497,6 +497,31 @@
       font-size: 0.72rem;
       color: var(--muted);
       font-weight: 700;
+    }
+
+    .btn-mover-reserva {
+      margin-top: 6px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid #d6d3ff;
+      background: #f3f2ff;
+      color: #4f46e5;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .btn-mover-reserva:hover {
+      background: #e6e4ff;
+    }
+
+    .btn-mover-reserva.ativo {
+      background: #dcf8ed;
+      border-color: #6ee7b7;
+      color: #04684d;
     }
 
     .item-accum-box input {
@@ -1189,7 +1214,11 @@
           <span>Acumulados de cada custo diário (caixinhas dos itens)</span>
         </label>
         <label class="reset-option">
-          <input type="checkbox" id="chkZerarMarcadosHoje" checked />
+          <input type="checkbox" id="chkZerarOutrosAcum" />
+          <span>Total gastos por fora do campo "Outros" (somente Outros)</span>
+        </label>
+        <label class="reset-option">
+          <input type="checkbox" id="chkZerarMarcadosHoje" />
           <span>Marcações de "Feito" e sobra a somar do dia</span>
         </label>
         <label class="reset-option">
@@ -1203,6 +1232,14 @@
         <label class="reset-option">
           <input type="checkbox" id="chkZerarContasPagas" />
           <span>Status de "Paga" das contas do mês</span>
+        </label>
+        <label class="reset-option">
+          <input type="checkbox" id="chkZerarValoresContas" />
+          <span>Valores em R$ das contas do mês</span>
+        </label>
+        <label class="reset-option">
+          <input type="checkbox" id="chkZerarDataDiaria" />
+          <span>Data da diária (voltar para hoje)</span>
         </label>
       </div>
       <div class="modal-actions">
@@ -1276,6 +1313,8 @@
     ];
 
     const checkedIds = new Set();
+    let passagemParaReserva = false;
+    let passagemTransferenciaAcum = 0;
     const diariaInput = document.getElementById("diaria");
     const listaEl = document.getElementById("listaItens");
     const sobraParaSomarInput = document.getElementById("sobraParaSomar");
@@ -1677,10 +1716,58 @@
     }
 
     function getValorExtraReserva(diaria) {
-      if (diaria <= 0) return 0;
+      if (diaria <= 0 || !passagemParaReserva) return 0;
       const itemPassagem = ITENS.find((i) => i.redirecionaReservaQuandoDesmarcada);
-      if (!itemPassagem) return 0;
-      return checkedIds.has(itemPassagem.id) ? 0 : itemPassagem.valorFixo;
+      return itemPassagem ? itemPassagem.valorFixo : 0;
+    }
+
+    function togglePassagemParaReserva(event) {
+      if (event) event.stopPropagation();
+      const itemPassagem = ITENS.find((i) => i.id === "passagem");
+      const valorTransfer = itemPassagem ? Number(itemPassagem.valorFixo) || 30 : 30;
+      const ativando = !passagemParaReserva;
+      passagemParaReserva = ativando;
+
+      if (ativando) {
+        const jaMarcadoPassagem = checkedIds.has("passagem");
+        const valorAbaterPassagem = jaMarcadoPassagem
+          ? (marcadosValores.has("passagem") ? marcadosValores.get("passagem") : valorTransfer)
+          : 0;
+        checkedIds.delete("passagem");
+        marcadosValores.delete("passagem");
+
+        if (valorAbaterPassagem > 0) {
+          estado.acumuladoItens["passagem"] = Math.max(
+            0,
+            Number(((Number(estado.acumuladoItens["passagem"]) || 0) - valorAbaterPassagem).toFixed(2))
+          );
+        }
+
+        const atualReserva = Math.max(0, Number(estado.acumuladoItens["reserva"]) || 0);
+        estado.acumuladoItens["reserva"] = Number((atualReserva + valorTransfer).toFixed(2));
+        passagemTransferenciaAcum = valorTransfer;
+
+        if (checkedIds.has("reserva")) {
+          const prevReservaMarcado = marcadosValores.get("reserva") || 0;
+          marcadosValores.set("reserva", Number((prevReservaMarcado + valorTransfer).toFixed(2)));
+        }
+        atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
+        render();
+        mostrarToast("R$ 30,00 da Passagem movidos p/ Reserva (acumulado atualizado).");
+      } else {
+        const valorEstornar = passagemTransferenciaAcum > 0 ? passagemTransferenciaAcum : valorTransfer;
+        const atualReserva = Math.max(0, Number(estado.acumuladoItens["reserva"]) || 0);
+        estado.acumuladoItens["reserva"] = Math.max(0, Number((atualReserva - valorEstornar).toFixed(2)));
+        passagemTransferenciaAcum = 0;
+
+        if (checkedIds.has("reserva")) {
+          const prevReservaMarcado = marcadosValores.get("reserva") || 0;
+          marcadosValores.set("reserva", Math.max(0, Number((prevReservaMarcado - valorEstornar).toFixed(2))));
+        }
+        atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
+        render();
+        mostrarToast("Passagem voltou para o valor normal.");
+      }
     }
 
     function calcularValorBaseItem(item, diaria) {
@@ -1754,21 +1841,27 @@
         };
       }
 
-      if (item.transfereParaSaldo) {
+      if (item.transfereParaSaldo && item.id === "passagem") {
         const valorBase = diaria > 0 ? item.valorFixo : 0;
         const pctEfetiva = diaria > 0 ? (item.valorFixo / diaria) * 100 : 0;
         const labelValor = fmtBRL(item.valorFixo);
+        if (passagemParaReserva) {
+          return {
+            valorCusto: 0,
+            valorTransferidoSaldo: 0,
+            valorMarcado: 0,
+            valorExibicao: 0,
+            pctLabel: `Na Reserva (+${labelValor})`,
+            regra: `Fixo ${labelValor} • Movido para a Reserva de Emergência`
+          };
+        }
         return {
-          valorCusto: isChecked ? 0 : valorBase,
-          valorTransferidoSaldo: isChecked ? valorBase : 0,
+          valorCusto: 0,
+          valorTransferidoSaldo: valorBase,
           valorMarcado: 0,
-          valorExibicao: item.valorFixo,
-          pctLabel: isChecked
-            ? `Movida p/ saldo livre (+${labelValor})`
-            : (diaria > 0 ? `${fmtPct(pctEfetiva)} • Nos custos` : `Fixo ${labelValor} • Nos custos`),
-          regra: isChecked
-            ? `Fixo ${labelValor} • Saiu dos custos e foi para o saldo livre`
-            : `Fixo ${labelValor} • Nos custos diários (desmarcada soma na Reserva)`
+          valorExibicao: valorBase,
+          pctLabel: `No repasse (+${labelValor})`,
+          regra: `Fixo ${labelValor} • Vai automaticamente p/ repasse`
         };
       }
 
@@ -1817,12 +1910,14 @@
         const pctEfetiva = diaria > 0 ? (item.valorFixo / diaria) * 100 : 0;
         const labelValor = fmtBRL(item.valorFixo);
         return {
-          valorCusto: valor,
+          valorCusto: isChecked ? valor : 0,
           valorTransferidoSaldo: 0,
           valorMarcado: isChecked ? valor : 0,
-          valorExibicao: valor,
-          pctLabel: diaria > 0 ? `${fmtPct(pctEfetiva)} (fixo ${labelValor})` : `Fixo ${labelValor}`,
-          regra: `Fixo ${labelValor} diário`
+          valorExibicao: isChecked ? valor : 0,
+          pctLabel: isChecked
+            ? `${fmtPct(pctEfetiva)} (fixo ${labelValor})`
+            : (diaria > 0 ? `${fmtPct(pctEfetiva)} • Não marcada` : `Fixo ${labelValor}`),
+          regra: isChecked ? `Fixo ${labelValor} diário • Marcado como feito` : `Fixo ${labelValor} diário`
         };
       }
 
@@ -1840,7 +1935,6 @@
     }
 
     function calcularTotaisDiaria(diaria) {
-      const extraPassagem = getValorExtraReserva(diaria);
       let somaItensCusto = 0;
       let totalTransferidoSaldo = 0;
       let totalMarcado = 0;
@@ -1853,8 +1947,8 @@
         totalMarcado += valorMarcado;
       });
 
-      const totalSeparado = Math.max(0, somaItensCusto - extraPassagem);
-      const saldoLivre = (diaria - totalSeparado - totalTransferidoSaldo) + totalTransferidoSaldo;
+      const totalSeparado = Math.max(0, somaItensCusto);
+      const saldoLivre = Math.max(0, diaria - totalSeparado);
       const sobraParaContas = Math.max(0, saldoLivre - totalTransferidoSaldo);
 
       return {
@@ -1887,7 +1981,7 @@
         row.dataset.itemId = item.id;
 
         row.onclick = () => {
-          if (item.id === "outros") {
+          if (item.id === "outros" || item.id === "passagem") {
             return;
           }
           const diariaAtual = parseMoedaBR(diariaInput.value);
@@ -1919,7 +2013,10 @@
           render();
         };
 
-        const checkHtml = item.id === "outros" ? `<div class="check" style="border-color:#e99a24;color:#b7791f;">↺</div>` : `<div class="check"></div>`;
+        const checkHtml = item.id === "outros" ? `<div class="check" style="border-color:#e99a24;color:#b7791f;">↺</div>` : (item.id === "passagem" ? "" : `<div class="check"></div>`);
+        const moverBtnHtml = item.id === "passagem"
+          ? `<button type="button" class="btn-mover-reserva" id="btnMoverPassagemReserva" onclick="togglePassagemParaReserva(event)">→ Mover p/ Reserva</button>`
+          : "";
 
         row.innerHTML = `
           <div class="item-left">
@@ -1927,8 +2024,9 @@
             <div>
               <div class="item-name">${item.nome}</div>
               <div class="item-rule"></div>
+              ${moverBtnHtml}
               <div class="item-accum-row" onclick="event.stopPropagation()">
-                <span>Acumulado:</span>
+                <span>${item.id === "outros" ? "Total gastos por fora:" : "Acumulado:"}</span>
                 <div class="item-accum-box">
                   <span>R$</span>
                   <input
@@ -2004,6 +2102,14 @@
         const pctEl = row.querySelector(".item-pct");
         if (pctEl) pctEl.textContent = pctLabel;
 
+        if (item.id === "passagem") {
+          const btnMover = row.querySelector("#btnMoverPassagemReserva");
+          if (btnMover) {
+            btnMover.classList.toggle("ativo", passagemParaReserva);
+            btnMover.textContent = passagemParaReserva ? "✓ Na Reserva (desfazer)" : "→ Mover R$ 30 p/ Reserva";
+          }
+        }
+
         const inputAcum = row.querySelector("input");
         if (inputAcum && document.activeElement !== inputAcum) {
           const acumuladoItem = Math.max(0, Number(estado.acumuladoItens[item.id]) || 0);
@@ -2018,7 +2124,9 @@
       document.getElementById("totalSeparado").textContent = fmtBRL(totalSeparado);
       document.getElementById("totalPct").textContent = `${fmtPct(pctSeparado)} da diária`;
       document.getElementById("totalMarcado").textContent = fmtBRL(totalMarcado);
-      document.getElementById("contagemMarcado").textContent = `${checkedIds.size} de ${ITENS.length - 1} itens`;
+      const marcadosSemPassagem = Array.from(checkedIds).filter((id) => id !== "passagem").length;
+      const totalItensMarcaveis = ITENS.filter((i) => i.id !== "outros" && i.id !== "passagem").length;
+      document.getElementById("contagemMarcado").textContent = `${marcadosSemPassagem} de ${totalItensMarcaveis} itens`;
 
       const freeBox = document.getElementById("freeBox");
       document.getElementById("saldoLivre").textContent = fmtBRL(saldoLivre);
@@ -2283,6 +2391,8 @@
       diariaInput.value = "";
       checkedIds.clear();
       marcadosValores.clear();
+      passagemParaReserva = false;
+      passagemTransferenciaAcum = 0;
       sobraParaSomarInput.value = "";
       sobraEditadaManualmente = true;
 
@@ -2305,13 +2415,16 @@
     function zerarValor() {
       const modal = document.getElementById("zerarModal");
       if (!modal) return;
-      document.getElementById("chkZerarDiariaAtual").checked = true;
+      document.getElementById("chkZerarDiariaAtual").checked = false;
       document.getElementById("chkZerarAcumDiaria").checked = false;
       document.getElementById("chkZerarCustosAcum").checked = false;
-      document.getElementById("chkZerarMarcadosHoje").checked = true;
+      document.getElementById("chkZerarOutrosAcum").checked = false;
+      document.getElementById("chkZerarMarcadosHoje").checked = false;
       document.getElementById("chkZerarAcumContas").checked = false;
       document.getElementById("chkZerarLucroPosQuitacao").checked = false;
       document.getElementById("chkZerarContasPagas").checked = false;
+      document.getElementById("chkZerarValoresContas").checked = false;
+      document.getElementById("chkZerarDataDiaria").checked = false;
       modal.classList.add("show");
     }
 
@@ -2324,10 +2437,13 @@
       const zDiariaAtual = document.getElementById("chkZerarDiariaAtual").checked;
       const zAcumDiaria = document.getElementById("chkZerarAcumDiaria").checked;
       const zCustosAcum = document.getElementById("chkZerarCustosAcum").checked;
+      const zOutrosAcum = document.getElementById("chkZerarOutrosAcum").checked;
       const zMarcadosHoje = document.getElementById("chkZerarMarcadosHoje").checked;
       const zAcumContas = document.getElementById("chkZerarAcumContas").checked;
       const zLucroPosQuitacao = document.getElementById("chkZerarLucroPosQuitacao").checked;
       const zContasPagas = document.getElementById("chkZerarContasPagas").checked;
+      const zValoresContas = document.getElementById("chkZerarValoresContas").checked;
+      const zDataDiaria = document.getElementById("chkZerarDataDiaria").checked;
 
       if (zDiariaAtual) {
         diariaInput.value = "";
@@ -2340,10 +2456,17 @@
         estado.acumuladoItens = criarMapaItensZerado();
         estado.nubankAcumulado = 0;
         estado.nubankLancamentos = [];
+        passagemTransferenciaAcum = 0;
+      }
+      if (zOutrosAcum) {
+        estado.acumuladoItens["outros"] = 0;
+        marcadosValores.delete("outros");
       }
       if (zMarcadosHoje) {
         checkedIds.clear();
         marcadosValores.clear();
+        passagemParaReserva = false;
+        passagemTransferenciaAcum = 0;
         sobraParaSomarInput.value = "";
         sobraEditadaManualmente = true;
       }
@@ -2357,6 +2480,12 @@
       if (zContasPagas) {
         estado.contas = estado.contas.map((c) => ({ ...c, paga: false }));
       }
+      if (zValoresContas) {
+        estado.contas = estado.contas.map((c) => ({ ...c, valor: 0 }));
+      }
+      if (zDataDiaria && dataReferenciaInput) {
+        dataReferenciaInput.value = formatarDataISO(new Date());
+      }
 
       if (zAcumDiaria) {
         snapshotDiarioSalvo.acumuladoDiaria = 0;
@@ -2365,6 +2494,8 @@
         snapshotDiarioSalvo.acumuladoItens = criarMapaItensZerado();
         snapshotDiarioSalvo.nubankAcumulado = 0;
         snapshotDiarioSalvo.nubankLancamentos = [];
+      } else if (zOutrosAcum) {
+        snapshotDiarioSalvo.acumuladoItens["outros"] = 0;
       }
       fecharModalZerar();
       salvarEstado(false);
@@ -2394,8 +2525,9 @@
         const pctDia = diaria > 0 ? (valorExibicao / diaria) * 100 : 0;
         const acumuladoItem = Math.max(0, Number(estado.acumuladoItens[item.id]) || 0);
         const mark = item.id === "outros" ? "🔄" : (isChecked ? "✅" : "▫️");
-        const statusItem = item.transfereParaSaldo && isChecked ? " _(no repasse)_" : "";
-        return `${mark} *${item.nome}* — ${fmtBRL(valorExibicao)} (${fmtPct(pctDia)})${statusItem}\n   └ Total: ${fmtBRL(acumuladoItem)}`;
+        const statusItem = item.id === "passagem" ? (passagemParaReserva ? " _(na reserva)_" : " _(no repasse)_") : ((item.transfereParaSaldo && isChecked) ? " _(no repasse)_" : "");
+        const labelTotal = item.id === "outros" ? "Total gastos por fora" : "Total";
+        return `${mark} *${item.nome}* — ${fmtBRL(valorExibicao)} (${fmtPct(pctDia)})${statusItem}\n   └ ${labelTotal}: ${fmtBRL(acumuladoItem)}`;
       });
 
       const { totalSeparado, saldoLivre, sobraParaContas } = calcularTotaisDiaria(diaria);
@@ -2424,12 +2556,12 @@
       });
 
       const linhasResumoContas = [
-        `🔵 *Total de Dívidas:* ${fmtBRL(totalDivida)}`,
-        `🟢 *Total de Dívidas Pagas:* ${fmtBRL(totalPagas)} (${qtdPagas} de ${qtdMensais})`,
-        `🟣 *Total Guardado:* ${fmtBRL(acumulado)}`,
+        `🔵 *Total de dívidas:* ${fmtBRL(totalDivida)}`,
+        `🟢 *Total de dívidas pagas:* ${fmtBRL(totalPagas)} (${qtdPagas} de ${qtdMensais})`,
+        `🟣 *Total guardado para contas:* ${fmtBRL(acumulado)}`,
         mesQuitado || falta === 0
-          ? `🟢 *Total que Falta para Quitar:* ${fmtBRL(0)} _(Contas de ${nomeMes} quitadas!)_`
-          : `🔴 *Total que Falta para Quitar:* ${fmtBRL(falta)} _(${fmtBRL(totalEmAberto)} em aberto)_`
+          ? `🟢 *Total que falta para quitar:* ${fmtBRL(0)} _(Contas de ${nomeMes} quitadas!)_`
+          : `🔴 *Total que falta para quitar:* ${fmtBRL(falta)} _(${fmtBRL(totalEmAberto)} em aberto)_`
       ];
 
       if (lucro > 0 || mesQuitado) {
