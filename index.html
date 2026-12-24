@@ -1032,6 +1032,142 @@
       .month-grid { grid-template-columns: 1fr 1fr; }
       .actions { grid-template-columns: 1fr; }
     }
+
+    /* ===== Modern Visual Polish (v12) ===== */
+    body {
+      background:
+        radial-gradient(circle at 6% 0%, rgba(99, 91, 255, .14), transparent 28rem),
+        radial-gradient(circle at 94% 10%, rgba(16, 185, 129, .13), transparent 26rem),
+        radial-gradient(circle at 50% 100%, rgba(245, 158, 11, .06), transparent 32rem),
+        #f2f5fc;
+    }
+
+    header {
+      background: linear-gradient(125deg, #2e2699 0%, #5b52f5 48%, #0d9488 120%);
+      box-shadow: 0 18px 40px rgba(79, 70, 229, .24);
+    }
+
+    .card {
+      border-radius: 22px;
+      border-color: rgba(215, 224, 240, 0.9);
+      box-shadow: 0 12px 32px rgba(30, 46, 80, .06);
+      transition: box-shadow .2s ease;
+    }
+
+    .input-box {
+      background: linear-gradient(135deg, #f7f6ff, #f1f0ff);
+      border: 1.5px solid #c7c3ff;
+      box-shadow: inset 0 1px 2px rgba(99, 91, 255, .05);
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .input-box:focus-within {
+      border-color: #635bff;
+      box-shadow: 0 0 0 4px rgba(99, 91, 255, .13);
+    }
+
+    .item {
+      border-radius: 18px;
+      border-width: 1.5px;
+      box-shadow: 0 6px 18px rgba(30, 46, 80, .05);
+    }
+
+    .item.done {
+      background: linear-gradient(135deg, #ecfdf5, #f6fefb);
+      border-color: #6ee7b7;
+      opacity: 1;
+    }
+
+    .item.done .item-val {
+      color: #047857;
+    }
+
+    .item.outros-card {
+      border-color: #fcd34d;
+      background: linear-gradient(135deg, #fffbeb, #ffffff);
+    }
+
+    .item.moved-to-free {
+      border-color: #6ee7b7;
+      background: linear-gradient(135deg, #ecfdf5, #f7fefb);
+    }
+
+    .free-box {
+      background: linear-gradient(115deg, #a7f3d0 0%, #d1fae5 55%, #ecfdf5 100%);
+      border: 1.5px solid #34d399;
+      box-shadow: 0 12px 30px rgba(16, 185, 129, .18);
+    }
+
+    .free-box.negative {
+      background: linear-gradient(115deg, #ffe4e6, #fff1f2);
+      border-color: #fda4af;
+      box-shadow: 0 10px 26px rgba(225, 29, 72, .14);
+    }
+
+    .accum-total-box {
+      background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+      border: 1.5px solid #c7d2fe;
+    }
+
+    .profit-box {
+      background: linear-gradient(120deg, #fde68a 0%, #fef3c7 55%, #fffbeb 100%);
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, .18);
+    }
+
+    .bill-row {
+      border-width: 1.5px;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+
+    .bill-row:hover {
+      border-color: #cbd5e1;
+      background: #ffffff;
+    }
+
+    .bill-row.paid {
+      background: linear-gradient(135deg, #ecfdf5, #f6fefb);
+      border-color: #6ee7b7;
+      opacity: 0.92;
+    }
+
+    .bill-row.paid .bill-name {
+      color: #065f46;
+    }
+
+    .btn-share {
+      background: linear-gradient(120deg, #0d9488, #0f766e);
+      box-shadow: 0 8px 18px rgba(13, 148, 136, .24);
+    }
+
+    .btn-primary {
+      background: linear-gradient(120deg, #635bff, #4338ca);
+      box-shadow: 0 8px 18px rgba(79, 70, 229, .24);
+    }
+
+    .btn-close-draft {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1.5px solid #fda4af;
+    }
+
+    .sync-badge {
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+    }
+
+    .sync-badge.online {
+      background: rgba(16, 185, 129, .24);
+      border-color: rgba(110, 231, 183, .55);
+    }
+
+    .sync-badge.error {
+      background: rgba(244, 63, 94, .24);
+      border-color: rgba(253, 164, 175, .55);
+    }
+
+    @media (max-width: 760px) {
+      .item { padding: 14px; }
+    }
   </style>
 </head>
 <body>
@@ -1464,6 +1600,11 @@
       contas: JSON.parse(JSON.stringify(CONTAS_PADRAO))
     };
     let snapshotDiarioSalvo = {
+      mes: hojeRef.getMonth(),
+      ano: hojeRef.getFullYear(),
+      acumulado: 0,
+      lucroPosQuitacao: 0,
+      contas: JSON.parse(JSON.stringify(CONTAS_PADRAO)),
       acumuladoDiaria: 0,
       acumuladoItens: {},
       nubankAcumulado: 0,
@@ -1587,6 +1728,11 @@
 
     function atualizarSnapshotDiarioSalvo() {
       snapshotDiarioSalvo = {
+        mes: estado.mes,
+        ano: estado.ano,
+        acumulado: Math.max(0, Number(estado.acumulado) || 0),
+        lucroPosQuitacao: Math.max(0, Number(estado.lucroPosQuitacao) || 0),
+        contas: JSON.parse(JSON.stringify(estado.contas || [])),
         acumuladoDiaria: Math.max(0, Number(estado.acumuladoDiaria) || 0),
         acumuladoItens: normalizarMapaItens(estado.acumuladoItens),
         nubankAcumulado: Math.min(927, Math.max(0, Number(estado.nubankAcumulado) || 0)),
@@ -1603,16 +1749,16 @@
         atualizarSnapshotDiarioSalvo();
       }
       const payloadObj = {
-        mes: estado.mes,
-        ano: estado.ano,
+        mes: snapshotDiarioSalvo.mes,
+        ano: snapshotDiarioSalvo.ano,
         dataReferenciaDiaria: (dataReferenciaInput && dataReferenciaInput.value) || formatarDataISO(new Date()),
-        acumulado: estado.acumulado,
+        acumulado: snapshotDiarioSalvo.acumulado,
         acumuladoDiaria: snapshotDiarioSalvo.acumuladoDiaria,
         nubankAcumulado: snapshotDiarioSalvo.nubankAcumulado,
         nubankLancamentos: snapshotDiarioSalvo.nubankLancamentos,
         acumuladoItens: snapshotDiarioSalvo.acumuladoItens,
-        lucroPosQuitacao: estado.lucroPosQuitacao,
-        contas: estado.contas,
+        lucroPosQuitacao: snapshotDiarioSalvo.lucroPosQuitacao,
+        contas: snapshotDiarioSalvo.contas,
         limpezaSimulacaoV15: true,
         atualizadoEm: Date.now()
       };
@@ -2201,7 +2347,7 @@
       totalAcumuladoInput.value = formatarValorInput(estado.acumulado, true);
       sobraParaSomarInput.value = "";
       sobraEditadaManualmente = true;
-      salvarEstado(false);
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       atualizarResumoContas();
       render();
 
@@ -2235,7 +2381,7 @@
         mostrarToast(`Marcação desfeita: ${fmtBRL(valorConta)} devolvido ao acumulado.`);
       }
 
-      salvarEstado(false);
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       renderContas();
     }
 
@@ -2243,7 +2389,7 @@
       const conta = estado.contas.find((c) => c.id === id);
       if (!conta) return;
       conta.valor = parseMoedaBR(valStr);
-      agendarSalvarEstado(600);
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       atualizarResumoContas();
     }
 
@@ -2291,7 +2437,7 @@
           const val = parseMoedaBR(inputConta.value);
           conta.valor = val;
           inputConta.value = formatarValorInput(val, true);
-          salvarEstado(false);
+          atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
           atualizarResumoContas();
         });
         ativarEnterParaConfirmar(inputConta);
@@ -2425,11 +2571,18 @@
       sobraParaSomarInput.value = "";
       sobraEditadaManualmente = true;
 
+      estado.mes = typeof snapshotDiarioSalvo.mes === "number" ? snapshotDiarioSalvo.mes : hojeRef.getMonth();
+      estado.ano = typeof snapshotDiarioSalvo.ano === "number" ? snapshotDiarioSalvo.ano : hojeRef.getFullYear();
+      estado.acumulado = Math.max(0, Number(snapshotDiarioSalvo.acumulado) || 0);
+      estado.lucroPosQuitacao = Math.max(0, Number(snapshotDiarioSalvo.lucroPosQuitacao) || 0);
+      estado.contas = JSON.parse(JSON.stringify(snapshotDiarioSalvo.contas || CONTAS_PADRAO));
       estado.acumuladoDiaria = Math.max(0, Number(snapshotDiarioSalvo.acumuladoDiaria) || 0);
       estado.acumuladoItens = normalizarMapaItens(snapshotDiarioSalvo.acumuladoItens);
       estado.nubankAcumulado = Math.min(927, Math.max(0, Number(snapshotDiarioSalvo.nubankAcumulado) || 0));
       estado.nubankLancamentos = [...(snapshotDiarioSalvo.nubankLancamentos || [])];
 
+      popularSeletoresData();
+      totalAcumuladoInput.value = formatarValorInput(estado.acumulado, true);
       acumuladoDiariaInput.value = formatarValorInput(estado.acumuladoDiaria, true);
       atualizarStatusNuvem("online", "Pronto p/ salvar");
       render();
@@ -2687,20 +2840,20 @@
       }
       estado.acumulado = novoAcum;
       totalAcumuladoInput.value = formatarValorInput(novoAcum, true);
-      salvarEstado(false);
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       atualizarResumoContas();
     });
     ativarEnterParaConfirmar(totalAcumuladoInput);
 
     mesSelect.addEventListener("change", () => {
       estado.mes = parseInt(mesSelect.value, 10);
-      salvarEstado(false);
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       renderContas();
     });
 
     anoSelect.addEventListener("change", () => {
       estado.ano = parseInt(anoSelect.value, 10);
-      salvarEstado(false);
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       renderContas();
     });
 
