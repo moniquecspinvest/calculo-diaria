@@ -887,6 +887,17 @@
       flex-shrink: 0;
     }
 
+    .reset-option.select-all {
+      background: #fff1f2;
+      border-color: #fda4af;
+      color: #be123c;
+      font-weight: 800;
+    }
+
+    .reset-option.select-all input[type="checkbox"] {
+      accent-color: #e11d48;
+    }
+
     .modal-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1201,45 +1212,49 @@
       <h3 id="zerarModalTitle">O que você deseja zerar?</h3>
       <p class="subtitle">Marque apenas os campos que quer limpar. O que ficar desmarcado será preservado.</p>
       <div class="reset-options">
-        <label class="reset-option">
-          <input type="checkbox" id="chkZerarDiariaAtual" checked />
-          <span>Diária digitada hoje ("Quanto você fez hoje?")</span>
+        <label class="reset-option select-all">
+          <input type="checkbox" id="chkZerarTodos" onchange="alternarTodosZerar(this.checked)" />
+          <span>Zerar todos os campos</span>
         </label>
         <label class="reset-option">
-          <input type="checkbox" id="chkZerarAcumDiaria" />
-          <span>Total das diárias (serviços por fora)</span>
+          <input type="checkbox" class="chk-zerar-item" id="chkZerarDiariaAtual" onchange="sincronizarCheckboxTodosZerar()" />
+          <span>Diária de hoje</span>
         </label>
         <label class="reset-option">
-          <input type="checkbox" id="chkZerarCustosAcum" />
-          <span>Acumulados de cada custo diário (caixinhas dos itens)</span>
+          <input type="checkbox" class="chk-zerar-item" id="chkZerarAcumDiaria" onchange="sincronizarCheckboxTodosZerar()" />
+          <span>Total das diárias</span>
         </label>
         <label class="reset-option">
-          <input type="checkbox" id="chkZerarOutrosAcum" />
-          <span>Total gastos por fora do campo "Outros" (somente Outros)</span>
+          <input type="checkbox" class="chk-zerar-item" id="chkZerarCustosAcum" onchange="sincronizarCheckboxTodosZerar()" />
+          <span>Acumulado dos custos</span>
         </label>
         <label class="reset-option">
-          <input type="checkbox" id="chkZerarMarcadosHoje" />
-          <span>Marcações de "Feito" e sobra a somar do dia</span>
+          <input type="checkbox" class="chk-zerar-item" id="chkZerarOutrosAcum" onchange="sincronizarCheckboxTodosZerar()" />
+          <span>Acumulado de Outros</span>
         </label>
         <label class="reset-option">
-          <input type="checkbox" id="chkZerarAcumContas" />
-          <span>Total acumulado p/ contas</span>
+          <input type="checkbox" class="chk-zerar-item" id="chkZerarMarcadosHoje" onchange="sincronizarCheckboxTodosZerar()" />
+          <span>Marcações e repasse p/ contas</span>
         </label>
         <label class="reset-option">
-          <input type="checkbox" id="chkZerarLucroPosQuitacao" />
+          <input type="checkbox" class="chk-zerar-item" id="chkZerarAcumContas" onchange="sincronizarCheckboxTodosZerar()" />
+          <span>Total guardado p/ contas</span>
+        </label>
+        <label class="reset-option">
+          <input type="checkbox" class="chk-zerar-item" id="chkZerarLucroPosQuitacao" onchange="sincronizarCheckboxTodosZerar()" />
           <span>Lucro após quitação</span>
         </label>
         <label class="reset-option">
-          <input type="checkbox" id="chkZerarContasPagas" />
-          <span>Status de "Paga" das contas do mês</span>
+          <input type="checkbox" class="chk-zerar-item" id="chkZerarContasPagas" onchange="sincronizarCheckboxTodosZerar()" />
+          <span>Desmarcar contas pagas</span>
         </label>
         <label class="reset-option">
-          <input type="checkbox" id="chkZerarValoresContas" />
-          <span>Valores em R$ das contas do mês</span>
+          <input type="checkbox" class="chk-zerar-item" id="chkZerarValoresContas" onchange="sincronizarCheckboxTodosZerar()" />
+          <span>Valores das contas</span>
         </label>
         <label class="reset-option">
-          <input type="checkbox" id="chkZerarDataDiaria" />
-          <span>Data da diária (voltar para hoje)</span>
+          <input type="checkbox" class="chk-zerar-item" id="chkZerarDataDiaria" onchange="sincronizarCheckboxTodosZerar()" />
+          <span>Data da diária (hoje)</span>
         </label>
       </div>
       <div class="modal-actions">
@@ -1315,6 +1330,7 @@
     const checkedIds = new Set();
     let passagemParaReserva = false;
     let passagemTransferenciaAcum = 0;
+    let passagemAutoAplicada = false;
     const diariaInput = document.getElementById("diaria");
     const listaEl = document.getElementById("listaItens");
     const sobraParaSomarInput = document.getElementById("sobraParaSomar");
@@ -1643,6 +1659,9 @@
         estado.acumuladoItens["outros"] = Number(((Number(estado.acumuladoItens["outros"]) || 0) + valorOutrosDia).toFixed(2));
         marcadosValores.set("outros", valorOutrosDia);
       }
+
+      // Passagem já é sincronizada automaticamente ao digitar a diária.
+
       render();
       salvarEstado(true);
     }
@@ -1721,6 +1740,22 @@
       return itemPassagem ? itemPassagem.valorFixo : 0;
     }
 
+    function sincronizarPassagemAuto(diaria) {
+      const itemPassagem = ITENS.find((i) => i.id === "passagem");
+      const valorPassagem = itemPassagem ? Number(itemPassagem.valorFixo) || 30 : 30;
+      const deveAplicar = diaria > 0 && !passagemParaReserva;
+
+      if (deveAplicar && !passagemAutoAplicada) {
+        const atual = Math.max(0, Number(estado.acumuladoItens["passagem"]) || 0);
+        estado.acumuladoItens["passagem"] = Number((atual + valorPassagem).toFixed(2));
+        passagemAutoAplicada = true;
+      } else if (!deveAplicar && passagemAutoAplicada) {
+        const atual = Math.max(0, Number(estado.acumuladoItens["passagem"]) || 0);
+        estado.acumuladoItens["passagem"] = Math.max(0, Number((atual - valorPassagem).toFixed(2)));
+        passagemAutoAplicada = false;
+      }
+    }
+
     function togglePassagemParaReserva(event) {
       if (event) event.stopPropagation();
       const itemPassagem = ITENS.find((i) => i.id === "passagem");
@@ -1728,20 +1763,10 @@
       const ativando = !passagemParaReserva;
       passagemParaReserva = ativando;
 
+      const diariaAtual = parseMoedaBR(diariaInput.value);
       if (ativando) {
-        const jaMarcadoPassagem = checkedIds.has("passagem");
-        const valorAbaterPassagem = jaMarcadoPassagem
-          ? (marcadosValores.has("passagem") ? marcadosValores.get("passagem") : valorTransfer)
-          : 0;
-        checkedIds.delete("passagem");
-        marcadosValores.delete("passagem");
-
-        if (valorAbaterPassagem > 0) {
-          estado.acumuladoItens["passagem"] = Math.max(
-            0,
-            Number(((Number(estado.acumuladoItens["passagem"]) || 0) - valorAbaterPassagem).toFixed(2))
-          );
-        }
+        // Remove R$ 30 do acumulado da Passagem se foram auto-aplicados nesta sessão
+        sincronizarPassagemAuto(diariaAtual);
 
         const atualReserva = Math.max(0, Number(estado.acumuladoItens["reserva"]) || 0);
         estado.acumuladoItens["reserva"] = Number((atualReserva + valorTransfer).toFixed(2));
@@ -1753,7 +1778,7 @@
         }
         atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
         render();
-        mostrarToast("R$ 30,00 da Passagem movidos p/ Reserva (acumulado atualizado).");
+        mostrarToast("R$ 30,00 saíram da Passagem e foram p/ Reserva.");
       } else {
         const valorEstornar = passagemTransferenciaAcum > 0 ? passagemTransferenciaAcum : valorTransfer;
         const atualReserva = Math.max(0, Number(estado.acumuladoItens["reserva"]) || 0);
@@ -1764,9 +1789,11 @@
           const prevReservaMarcado = marcadosValores.get("reserva") || 0;
           marcadosValores.set("reserva", Math.max(0, Number((prevReservaMarcado - valorEstornar).toFixed(2))));
         }
+        // Devolve R$ 30 para o acumulado da Passagem se ainda houver diária > 0
+        sincronizarPassagemAuto(diariaAtual);
         atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
         render();
-        mostrarToast("Passagem voltou para o valor normal.");
+        mostrarToast("R$ 30,00 voltaram da Reserva para a Passagem.");
       }
     }
 
@@ -2067,6 +2094,7 @@
 
     function render() {
       const diaria = parseMoedaBR(diariaInput.value);
+      sincronizarPassagemAuto(diaria);
       if (listaEl.children.length !== ITENS.length) {
         construirCardsItens();
       }
@@ -2393,6 +2421,7 @@
       marcadosValores.clear();
       passagemParaReserva = false;
       passagemTransferenciaAcum = 0;
+      passagemAutoAplicada = false;
       sobraParaSomarInput.value = "";
       sobraEditadaManualmente = true;
 
@@ -2412,19 +2441,27 @@
       } catch (e) {}
     }
 
+    function alternarTodosZerar(marcado) {
+      document.querySelectorAll(".chk-zerar-item").forEach((chk) => {
+        chk.checked = marcado;
+      });
+    }
+
+    function sincronizarCheckboxTodosZerar() {
+      const itens = Array.from(document.querySelectorAll(".chk-zerar-item"));
+      const todosMarcados = itens.length > 0 && itens.every((chk) => chk.checked);
+      const chkTodos = document.getElementById("chkZerarTodos");
+      if (chkTodos) chkTodos.checked = todosMarcados;
+    }
+
     function zerarValor() {
       const modal = document.getElementById("zerarModal");
       if (!modal) return;
-      document.getElementById("chkZerarDiariaAtual").checked = false;
-      document.getElementById("chkZerarAcumDiaria").checked = false;
-      document.getElementById("chkZerarCustosAcum").checked = false;
-      document.getElementById("chkZerarOutrosAcum").checked = false;
-      document.getElementById("chkZerarMarcadosHoje").checked = false;
-      document.getElementById("chkZerarAcumContas").checked = false;
-      document.getElementById("chkZerarLucroPosQuitacao").checked = false;
-      document.getElementById("chkZerarContasPagas").checked = false;
-      document.getElementById("chkZerarValoresContas").checked = false;
-      document.getElementById("chkZerarDataDiaria").checked = false;
+      const chkTodos = document.getElementById("chkZerarTodos");
+      if (chkTodos) chkTodos.checked = false;
+      document.querySelectorAll(".chk-zerar-item").forEach((chk) => {
+        chk.checked = false;
+      });
       modal.classList.add("show");
     }
 
@@ -2487,21 +2524,12 @@
         dataReferenciaInput.value = formatarDataISO(new Date());
       }
 
-      if (zAcumDiaria) {
-        snapshotDiarioSalvo.acumuladoDiaria = 0;
-      }
-      if (zCustosAcum) {
-        snapshotDiarioSalvo.acumuladoItens = criarMapaItensZerado();
-        snapshotDiarioSalvo.nubankAcumulado = 0;
-        snapshotDiarioSalvo.nubankLancamentos = [];
-      } else if (zOutrosAcum) {
-        snapshotDiarioSalvo.acumuladoItens["outros"] = 0;
-      }
+      // Rascunho apenas: snapshotDiarioSalvo é preservado até o usuário clicar em Salvar.
       fecharModalZerar();
-      salvarEstado(false);
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       render();
       renderContas();
-      mostrarToast("Campos selecionados zerados!");
+      mostrarToast("Campos zerados no rascunho (clique em Salvar para gravar).");
     }
 
     function mostrarToast(msg) {
