@@ -1547,7 +1547,8 @@
 
     const ITENS_ABA2 = [
       { id: "dizimo", nome: "Dízimo fixo", tipo: "pct", pct: 10, fixoPct: true },
-      { id: "reserva", nome: "Reserva", tipo: "pct", pct: 3, fixoPct: true },
+      { id: "passagem", nome: "Passagem", tipo: "fixed", valorFixo: 600, transfereParaSaldo: true, redirecionaReservaQuandoDesmarcada: true },
+      { id: "reserva", nome: "Reserva", tipo: "pct", pct: 3, fixoPct: true, recebePassagemDesmarcada: true },
       { id: "lazer", nome: "Lazer", tipo: "pct", pct: 5, fixoPct: true }
     ];
 
@@ -1561,7 +1562,11 @@
       "nubank_acerto"
     ]);
 
-    const IDS_REDIRECIONA_OUTROS_ABA2 = new Set([]);
+    const IDS_REDIRECIONA_OUTROS_ABA2 = new Set([
+      "dizimo",
+      "reserva",
+      "lazer"
+    ]);
 
     function getItensAtuais() {
       return abaAtiva === "aba2" ? ITENS_ABA2 : ITENS_ABA1;
@@ -1587,6 +1592,40 @@
       { id: "nubank_fatura", nome: "Nubank Fatura", dia: 8, valor: 0, paga: false, somenteMes: 0 },
       { id: "material_escolar_criancas", nome: "Material escolar das Crianças", dia: 20, valor: 0, paga: false, somenteMes: 0 }
     ];
+
+    function chaveMesAno(mesIdx = estado.mes, anoIdx = estado.ano) {
+      return `${anoIdx}-${String(mesIdx + 1).padStart(2, "0")}`;
+    }
+
+    function garantirStatusPagasDoMes(mesIdx = estado.mes, anoIdx = estado.ano) {
+      if (!estado.pagasPorMesAno || typeof estado.pagasPorMesAno !== "object") {
+        estado.pagasPorMesAno = {};
+      }
+      const chave = chaveMesAno(mesIdx, anoIdx);
+      if (!estado.pagasPorMesAno[chave] || typeof estado.pagasPorMesAno[chave] !== "object") {
+        estado.pagasPorMesAno[chave] = {};
+      }
+      return estado.pagasPorMesAno[chave];
+    }
+
+    function sincronizarContasComMesAno() {
+      const mapaPagas = garantirStatusPagasDoMes(estado.mes, estado.ano);
+      if (Array.isArray(estado.contas)) {
+        estado.contas.forEach((c) => {
+          if (c && c.id) c.paga = !!mapaPagas[c.id];
+        });
+      }
+      if (estado.contasPorMes && Array.isArray(estado.contasPorMes[estado.mes])) {
+        estado.contasPorMes[estado.mes].forEach((c) => {
+          if (c && c.id) c.paga = !!mapaPagas[c.id];
+        });
+      }
+      if (estado.contasExtrasPorMes && Array.isArray(estado.contasExtrasPorMes[estado.mes])) {
+        estado.contasExtrasPorMes[estado.mes].forEach((c) => {
+          if (c && c.id) c.paga = !!mapaPagas[c.id];
+        });
+      }
+    }
 
     function getContasExcluidasNoMes(mesIdx = estado.mes) {
       const mapa = estado.contasExcluidasPorMes && typeof estado.contasExcluidasPorMes === "object"
@@ -1956,6 +1995,11 @@
       } else {
         estado.contasPorMes = {};
       }
+      if (parsed.pagasPorMesAno && typeof parsed.pagasPorMesAno === "object") {
+        estado.pagasPorMesAno = JSON.parse(JSON.stringify(parsed.pagasPorMesAno));
+      } else {
+        estado.pagasPorMesAno = {};
+      }
       if (Array.isArray(parsed.contas) && parsed.contas.length > 0) {
         const semPassagem = parsed.contas.filter((c) => c && c.id !== "passagem" && c.id !== "formatura" && !c.fixaDiaria);
         estado.contas = ordenarContasPorVencimento(semPassagem);
@@ -1995,6 +2039,7 @@
         contasExtrasPorMes: JSON.parse(JSON.stringify(estado.contasExtrasPorMes || {})),
         contasExcluidasPorMes: JSON.parse(JSON.stringify(estado.contasExcluidasPorMes || {})),
         contasPorMes: JSON.parse(JSON.stringify(estado.contasPorMes || {})),
+        pagasPorMesAno: JSON.parse(JSON.stringify(estado.pagasPorMesAno || {})),
         acumuladoDiaria: Math.max(0, Number(estado.acumuladoDiaria) || 0),
         acumuladoItens: normalizarMapaItens(estado.acumuladoItens),
         nubankAcumulado: Math.min(927, Math.max(0, Number(estado.nubankAcumulado) || 0)),
@@ -2024,6 +2069,7 @@
         contasExtrasPorMes: snapshotDiarioSalvo.contasExtrasPorMes,
         contasExcluidasPorMes: snapshotDiarioSalvo.contasExcluidasPorMes || {},
         contasPorMes: snapshotDiarioSalvo.contasPorMes || {},
+        pagasPorMesAno: snapshotDiarioSalvo.pagasPorMesAno || {},
         limpezaSimulacaoV15: true,
         atualizadoEm: Date.now()
       };
@@ -2170,7 +2216,6 @@
     }
 
     function sincronizarPassagemAuto(diaria) {
-      if (abaAtiva === "aba2") return;
       const valorPassagem = getValorPassagemFixa();
       const deveAplicar = diaria > 0 && !passagemParaReserva;
 
@@ -2704,6 +2749,8 @@
       const valorConta = Math.max(0, Number(conta.valor) || 0);
       const vaiMarcarComoPaga = !conta.paga;
       conta.paga = vaiMarcarComoPaga;
+      const mapaPagas = garantirStatusPagasDoMes(estado.mes, estado.ano);
+      mapaPagas[id] = vaiMarcarComoPaga;
 
       if (vaiMarcarComoPaga && valorConta > 0) {
         const acumuladoAtual = Math.max(0, Number(estado.acumulado) || 0);
@@ -3256,12 +3303,14 @@
 
     mesSelect.addEventListener("change", () => {
       estado.mes = parseInt(mesSelect.value, 10);
+      sincronizarContasComMesAno();
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       renderContas();
     });
 
     anoSelect.addEventListener("change", () => {
       estado.ano = parseInt(anoSelect.value, 10);
+      sincronizarContasComMesAno();
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       renderContas();
     });
