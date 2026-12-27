@@ -36,6 +36,16 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    .app, .card, .list, .item, .item-left, .item-right, .accum-total-box, .free-box, .profit-box {
+      min-width: 0;
+      max-width: 100%;
+    }
+
     body {
       background:
         radial-gradient(circle at 8% 2%, rgba(99, 91, 255, .11), transparent 27rem),
@@ -482,7 +492,9 @@
     .item-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
 
     .check {
@@ -514,7 +526,8 @@
     }
 
     .item-rule {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
+      overflow-wrap: anywhere;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -531,6 +544,7 @@
 
     .item-accum-box {
       display: inline-flex;
+      max-width: 100%;
       align-items: center;
       gap: 2px;
       background: #f3f5fc;
@@ -587,6 +601,7 @@
 
     .item-right {
       text-align: right;
+      flex-shrink: 0;
     }
 
     .item-val {
@@ -640,6 +655,12 @@
       padding: 10px 14px;
       font-size: 0.88rem;
       white-space: nowrap;
+    }
+
+    .btn-add.somada {
+      background: linear-gradient(120deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 7px 16px rgba(16, 185, 129, .24);
     }
 
     .btn-share {
@@ -1083,6 +1104,35 @@
     .bill-stat-card.tone-red.cleared .stat-value { color: #065f46; }
     .bill-stat-card.tone-red.cleared .stat-sub { color: #059669; }
 
+    .btn-somar-diaria {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: linear-gradient(120deg, #635bff, #4f46e5);
+      color: #ffffff;
+      border: 1.5px solid #4f46e5;
+      box-shadow: 0 7px 16px rgba(99, 91, 255, .22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease, color .18s ease, transform .15s ease;
+    }
+
+    .btn-somar-diaria:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-somar-diaria.somada {
+      background: linear-gradient(120deg, #10b981, #059669);
+      border-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 7px 16px rgba(16, 185, 129, .24);
+    }
+
     .toast.show {
       opacity: 1;
     }
@@ -1255,7 +1305,7 @@
           <span id="syncText">Conectando à nuvem...</span>
         </div>
       </div>
-      <p class="subtitle">Controle financeiro da família Pereira sincronizado em tempo real entre os celulares do casal.</p>
+      
     </header>
 
     <nav class="tabs-bar" aria-label="Abas do controle financeiro">
@@ -1283,6 +1333,8 @@
         <button class="chip" type="button" onclick="setDiaria(600)">R$ 600</button>
       </div>
 
+      <button class="btn-somar-diaria" type="button" id="btnSomarDiariaHoje" onclick="somarDiariaHojeNoAcumulado()">+ Somar diária de hoje</button>
+
       <div class="ref-date-row">
         <span class="ref-date-label" id="labelDataRelatorio">Data da diária (relatório):</span>
         <div class="ref-date-controls">
@@ -1296,14 +1348,10 @@
       <div class="accum-total-box" style="margin-top: 2px; flex-wrap: wrap;">
         <div>
           <div class="free-title" id="labelTotalDiarias">Total das diárias</div>
-          <div class="stat-sub">Editável • Inclui serviços por fora quando necessário</div>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <button class="chip" type="button" id="btnSomarDiariaHoje" onclick="somarDiariaHojeNoAcumulado()" style="padding: 7px 10px; font-size: 0.78rem;">+ Somar diária de hoje</button>
-          <div class="accum-edit">
-            <span>R$</span>
-            <input id="acumuladoDiariaInput" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" value="" placeholder="0,00" />
-          </div>
+        <div class="accum-edit">
+          <span>R$</span>
+          <input id="acumuladoDiariaInput" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" value="" placeholder="0,00" />
         </div>
       </div>
     </section>
@@ -1334,7 +1382,7 @@
     <section class="card">
       <div>
         <h2>Repasse para contas</h2>
-        <p class="subtitle" id="subAcumulador">Sincronizado automaticamente na nuvem entre os dois celulares e abatido ao marcar uma conta como paga.</p>
+        <p class="subtitle" id="subAcumulador">Abatido ao marcar conta paga.</p>
       </div>
 
       <label for="sobraParaSomar" id="labelSobraSomar">Quanto vai guardar para as contas mensais hoje?</label>
@@ -1349,7 +1397,6 @@
       <div class="accum-total-box">
         <div>
           <div class="free-title">Total acumulado p/ contas</div>
-          <div class="stat-sub" id="subAcumuladoEdit">Salvo na nuvem • Abatido ao marcar conta paga</div>
         </div>
         <div class="accum-edit">
           <span>R$</span>
@@ -1362,7 +1409,7 @@
     <section class="card">
       <div>
         <h2>Contas do Mês</h2>
-        <p class="subtitle">Escolha o mês e o ano; as datas de vencimento são preenchidas automaticamente em ordem crescente.</p>
+        
       </div>
 
       <div class="month-grid">
@@ -1399,20 +1446,20 @@
         <div class="bill-stat-card tone-purple">
           <div class="stat-label">Total Guardado</div>
           <div class="stat-value" id="cardAcumuladoResumo">R$ 0,00</div>
-          <div class="stat-sub">Dinheiro reservado para as contas</div>
+          <div class="stat-sub">Reservado</div>
         </div>
 
         <div class="bill-stat-card tone-red" id="statusContasBox">
           <div class="stat-label" id="statusContasTitulo">Total que Falta para Quitar</div>
           <div class="stat-value" id="statusContasValor">R$ 0,00</div>
-          <div class="stat-sub" id="statusContasSub">O que falta cobrir das contas abertas</div>
+          <div class="stat-sub" id="statusContasSub">Em aberto</div>
         </div>
       </div>
 
       <div class="profit-box" id="lucroPosQuitacaoBox">
         <div>
           <div class="free-title">Lucro após quitação</div>
-          <div class="stat-sub" id="subLucroPosQuitacao">Começa do zero após quitar as contas</div>
+          <div class="stat-sub" id="subLucroPosQuitacao">Após quitar as dívidas</div>
         </div>
         <div class="profit-value" id="valorLucroPosQuitacao">R$ 0,00</div>
       </div>
@@ -1424,7 +1471,7 @@
       <button class="btn-secondary" type="button" onclick="zerarValor()">Zerar</button>
       <button class="btn-close-draft" type="button" onclick="fecharSimulacao()">
         <span>✕ Fechar</span>
-        <span class="btn-close-sub">Fecha sem salvar o que foi inserido</span>
+        <span class="btn-close-sub">Sem salvar</span>
       </button>
     </section>
   </main>
@@ -1432,7 +1479,7 @@
   <div class="modal-backdrop" id="zerarModal" role="dialog" aria-modal="true" aria-labelledby="zerarModalTitle">
     <div class="modal-card">
       <h3 id="zerarModalTitle">O que você deseja zerar?</h3>
-      <p class="subtitle">Marque apenas os campos que quer limpar. O que ficar desmarcado será preservado.</p>
+      <p class="subtitle">Marque o que deseja limpar.</p>
       <div class="reset-options">
         <label class="reset-option select-all">
           <input type="checkbox" id="chkZerarTodos" onchange="alternarTodosZerar(this.checked)" />
@@ -1670,6 +1717,10 @@
     let passagemParaReserva = false;
     let passagemTransferenciaAcum = 0;
     let passagemAutoAplicada = false;
+    let ultimaDiariaSomada = 0;
+    let diariaReferenciaCalculo = 0;
+    let ultimoAcumuladoSomado = 0;
+    let ultimoLucroSomado = 0;
     const diariaInput = document.getElementById("diaria");
     const listaEl = document.getElementById("listaItens");
     const sobraParaSomarInput = document.getElementById("sobraParaSomar");
@@ -1840,6 +1891,8 @@
         passagemParaReserva,
         passagemTransferenciaAcum,
         passagemAutoAplicada,
+        ultimaDiariaSomada,
+        diariaReferenciaCalculo,
         diariaVal: diariaInput.value,
         sobraVal: sobraParaSomarInput.value,
         sobraEditadaManualmente,
@@ -1876,6 +1929,8 @@
         passagemParaReserva = !!mem.passagemParaReserva;
         passagemTransferenciaAcum = Number(mem.passagemTransferenciaAcum) || 0;
         passagemAutoAplicada = !!mem.passagemAutoAplicada;
+        ultimaDiariaSomada = Number(mem.ultimaDiariaSomada) || 0;
+        diariaReferenciaCalculo = Number(mem.diariaReferenciaCalculo) || 0;
         diariaInput.value = mem.diariaVal || "";
         sobraParaSomarInput.value = mem.sobraVal || "";
         sobraEditadaManualmente = mem.sobraEditadaManualmente !== false;
@@ -1892,6 +1947,10 @@
         passagemParaReserva = false;
         passagemTransferenciaAcum = 0;
         passagemAutoAplicada = false;
+        ultimaDiariaSomada = 0;
+        diariaReferenciaCalculo = 0;
+        ultimoAcumuladoSomado = 0;
+        ultimoLucroSomado = 0;
         diariaInput.value = "";
         sobraParaSomarInput.value = "";
         sobraEditadaManualmente = true;
@@ -2109,7 +2168,7 @@
       if (document.activeElement && typeof document.activeElement.blur === "function") {
         document.activeElement.blur();
       }
-      const diariaAtual = parseMoedaBR(diariaInput.value);
+      const diariaAtual = getDiariaCalculo();
       const valorOutrosDia = calcularTotalOutrosDoDia(diariaAtual);
       if (valorOutrosDia > 0 && checkedIds.size > 0) {
         const jaSomado = marcadosValores.has("outros") ? marcadosValores.get("outros") : 0;
@@ -2236,7 +2295,7 @@
       const ativando = !passagemParaReserva;
       passagemParaReserva = ativando;
 
-      const diariaAtual = parseMoedaBR(diariaInput.value);
+      const diariaAtual = getDiariaCalculo();
       if (ativando) {
         sincronizarPassagemAuto(diariaAtual);
 
@@ -2248,6 +2307,7 @@
           const prevReservaMarcado = marcadosValores.get("reserva") || 0;
           marcadosValores.set("reserva", Number((prevReservaMarcado + valorTransfer).toFixed(2)));
         }
+        sobraEditadaManualmente = false;
         atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
         render();
         mostrarToast(`${fmtBRL(valorTransfer)} saíram da Passagem e foram p/ Reserva.`);
@@ -2262,6 +2322,7 @@
           marcadosValores.set("reserva", Math.max(0, Number((prevReservaMarcado - valorEstornar).toFixed(2))));
         }
         sincronizarPassagemAuto(diariaAtual);
+        sobraEditadaManualmente = false;
         atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
         render();
         mostrarToast(`${fmtBRL(valorEstornar)} voltaram da Reserva para a Passagem.`);
@@ -2309,44 +2370,31 @@
       if (item.id === "outros") {
         const valorOutros = calcularTotalOutrosDoDia(diaria);
         const pctEfetiva = diaria > 0 ? (valorOutros / diaria) * 100 : 0;
-        const nomesDesmarcados = itensAtuais
-          .filter((it) => idsRedir.has(it.id) && !checkedIds.has(it.id))
-          .map((it) => it.nome);
+        const qtdDesmarcados = itensAtuais.filter((it) => idsRedir.has(it.id) && !checkedIds.has(it.id)).length;
         return {
           valorCusto: valorOutros,
           valorTransferidoSaldo: 0,
           valorMarcado: 0,
           valorExibicao: valorOutros,
-          pctLabel: diaria > 0 ? `${fmtPct(pctEfetiva)} da diária` : "0,00%",
-          regra: nomesDesmarcados.length > 0
-            ? `Recebe desmarcados: ${nomesDesmarcados.join(", ")}`
-            : "Nenhum item redirecionado no momento"
+          pctLabel: diaria > 0 ? fmtPct(pctEfetiva) : "",
+          regra: qtdDesmarcados > 0 ? `${qtdDesmarcados} em Outros` : ""
         };
       }
 
       if (item.id === "nubank_acerto") {
-        const faltaMeta = Math.max(0, 927 - (Number(estado.nubankAcumulado) || 0));
         const valor = diaria > 0 ? diaria * 0.03 : 0;
-        const labelValor = fmtBRL(valor);
         return {
           valorCusto: 0,
           valorTransferidoSaldo: isChecked ? valor : 0,
           valorMarcado: 0,
           valorExibicao: isChecked ? valor : 0,
-          pctLabel: isChecked
-            ? `No repasse (+${labelValor})`
-            : (valor > 0 ? "3,00% • Em Outros" : "3,00% da diária"),
-          regra: isChecked
-            ? `3% da diária • Saiu dos custos e foi somado ao repasse`
-            : (faltaMeta > 0
-                ? `3% da diária • Meta ${fmtBRL(927)} (desmarcado vai p/ Outros)`
-                : "Meta de R$ 927,00 atingida (desmarcado vai p/ Outros)")
+          pctLabel: isChecked ? "Repasse" : (valor > 0 ? "Outros" : "3%"),
+          regra: `Meta ${fmtBRL(927)}`
         };
       }
 
       if (item.transfereParaSaldo && item.id === "passagem") {
         const valorBase = diaria > 0 ? item.valorFixo : 0;
-        const pctEfetiva = diaria > 0 ? (item.valorFixo / diaria) * 100 : 0;
         const labelValor = fmtBRL(item.valorFixo);
         if (passagemParaReserva) {
           return {
@@ -2354,8 +2402,8 @@
             valorTransferidoSaldo: 0,
             valorMarcado: 0,
             valorExibicao: 0,
-            pctLabel: `Na Reserva (+${labelValor})`,
-            regra: `Fixo ${labelValor} • Movido para a Reserva de Emergência`
+            pctLabel: "Reserva",
+            regra: labelValor
           };
         }
         return {
@@ -2363,8 +2411,8 @@
           valorTransferidoSaldo: valorBase,
           valorMarcado: 0,
           valorExibicao: valorBase,
-          pctLabel: `No repasse (+${labelValor})`,
-          regra: `Fixo ${labelValor} • Vai automaticamente p/ repasse`
+          pctLabel: "Repasse",
+          regra: labelValor
         };
       }
 
@@ -2378,12 +2426,8 @@
           valorTransferidoSaldo: 0,
           valorMarcado: isChecked ? valorFinal : 0,
           valorExibicao: isChecked ? valorFinal : 0,
-          pctLabel: isChecked
-            ? (extraPassagem > 0 ? `${fmtPct(pctEfetiva)} da diária` : fmtPct(item.pct))
-            : `${fmtPct(pctEfetiva)} • Em Outros`,
-          regra: isChecked
-            ? `${fmtPct(item.pct)} da diária`
-            : `${fmtPct(item.pct)} da diária (desmarcado vai p/ Outros)`
+          pctLabel: isChecked ? fmtPct(pctEfetiva) : "Outros",
+          regra: `${fmtPct(item.pct)}`
         };
       }
 
@@ -2397,30 +2441,21 @@
           valorTransferidoSaldo: 0,
           valorMarcado: isChecked ? valor : 0,
           valorExibicao: isChecked ? valor : 0,
-          pctLabel: isChecked
-            ? (diaria > 0
-                ? `${fmtPct(pctEfetiva)} (R$ ${valorFixo.toFixed(2).replace(".", ",")} fixos + ${fmtPct(item.pct)})`
-                : `R$ ${valorFixo.toFixed(2).replace(".", ",")} fixos + ${fmtPct(item.pct)}`)
-            : `${fmtPct(pctEfetiva)} • Em Outros`,
-          regra: isChecked
-            ? `Fixo ${fmtBRL(item.valorFixo)} + ${fmtPct(item.pct)} da diária`
-            : `Fixo ${fmtBRL(item.valorFixo)} + ${fmtPct(item.pct)} da diária (desmarcado vai p/ Outros)`
+          pctLabel: isChecked ? fmtPct(pctEfetiva) : "Outros",
+          regra: `${fmtBRL(item.valorFixo)} + ${fmtPct(item.pct)}`
         };
       }
 
       if (item.tipo === "fixed") {
         const valor = diaria > 0 ? item.valorFixo : 0;
         const pctEfetiva = diaria > 0 ? (item.valorFixo / diaria) * 100 : 0;
-        const labelValor = fmtBRL(item.valorFixo);
         return {
           valorCusto: isChecked ? valor : 0,
           valorTransferidoSaldo: 0,
           valorMarcado: isChecked ? valor : 0,
           valorExibicao: isChecked ? valor : 0,
-          pctLabel: isChecked
-            ? `${fmtPct(pctEfetiva)} (fixo ${labelValor})`
-            : (diaria > 0 ? `${fmtPct(pctEfetiva)} • Não marcada` : `Fixo ${labelValor}`),
-          regra: isChecked ? `Fixo ${labelValor} diário • Marcado como feito` : `Fixo ${labelValor} diário`
+          pctLabel: isChecked ? fmtPct(pctEfetiva) : "",
+          regra: fmtBRL(item.valorFixo)
         };
       }
 
@@ -2431,8 +2466,8 @@
           valorTransferidoSaldo: 0,
           valorMarcado: isChecked ? valor : 0,
           valorExibicao: valor,
-          pctLabel: `${fmtPct(item.pct)} do mês`,
-          regra: `Fixo ${fmtPct(item.pct)} do mês`
+          pctLabel: fmtPct(item.pct),
+          regra: fmtPct(item.pct)
         };
       }
       return {
@@ -2440,11 +2475,15 @@
         valorTransferidoSaldo: 0,
         valorMarcado: isChecked ? valor : 0,
         valorExibicao: isChecked ? valor : 0,
-        pctLabel: isChecked ? fmtPct(item.pct) : `${fmtPct(item.pct)} • Em Outros`,
-        regra: item.fixoPct
-          ? (isChecked ? `Fixo ${fmtPct(item.pct)} da diária` : `Fixo ${fmtPct(item.pct)} da diária (desmarcado vai p/ Outros)`)
-          : (isChecked ? `${fmtPct(item.pct)} da diária` : `${fmtPct(item.pct)} da diária (desmarcado vai p/ Outros)`)
+        pctLabel: isChecked ? fmtPct(item.pct) : "Outros",
+        regra: fmtPct(item.pct)
       };
+    }
+
+    function getDiariaCalculo() {
+      const valInput = parseMoedaBR(diariaInput.value);
+      if (valInput > 0) return valInput;
+      return ultimaDiariaSomada > 0 ? diariaReferenciaCalculo : 0;
     }
 
     function calcularTotaisDiaria(diaria) {
@@ -2461,7 +2500,7 @@
       });
 
       const totalSeparado = Math.max(0, somaItensCusto);
-      const saldoLivre = Math.max(0, diaria - totalSeparado);
+      const saldoLivre = Math.max(0, diaria - totalSeparado + totalTransferidoSaldo);
       const sobraParaContas = Math.max(0, saldoLivre - totalTransferidoSaldo);
 
       return {
@@ -2498,7 +2537,7 @@
           if (item.id === "outros" || item.id === "passagem") {
             return;
           }
-          const diariaAtual = parseMoedaBR(diariaInput.value);
+          const diariaAtual = getDiariaCalculo();
           const valorDoDia = Number((calcularValorBaseItem(item, diariaAtual) || 0).toFixed(2));
 
           if (checkedIds.has(item.id)) {
@@ -2510,6 +2549,7 @@
               estado.nubankAcumulado = estado.acumuladoItens["nubank_acerto"];
               estado.nubankLancamentos = [];
             }
+            sobraEditadaManualmente = false;
             atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
             render();
             return;
@@ -2523,6 +2563,7 @@
             estado.nubankAcumulado = Math.min(927, estado.acumuladoItens["nubank_acerto"]);
             estado.nubankLancamentos = [chaveDataLocal()];
           }
+          sobraEditadaManualmente = false;
           atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
           render();
         };
@@ -2581,7 +2622,7 @@
 
     function render() {
       const itensAtuais = getItensAtuais();
-      const diaria = parseMoedaBR(diariaInput.value);
+      const diaria = getDiariaCalculo();
       sincronizarPassagemAuto(diaria);
       if (listaEl.children.length !== itensAtuais.length) {
         construirCardsItens();
@@ -2596,7 +2637,17 @@
       if (lblEntrada) lblEntrada.textContent = isAba2 ? "Quanto você fez no mês?" : "Quanto você fez hoje?";
       if (lblData) lblData.textContent = isAba2 ? "Data do pagamento (relatório):" : "Data da diária (relatório):";
       if (lblTotalD) lblTotalD.textContent = isAba2 ? "Total do mês" : "Total das diárias";
-      if (btnSomarD) btnSomarD.textContent = isAba2 ? "+ Somar pagamento de hoje" : "+ Somar diária de hoje";
+      if (btnSomarD) {
+        if (ultimaDiariaSomada > 0) {
+          btnSomarD.classList.add("somada");
+          btnSomarD.textContent = isAba2
+            ? `✓ Pagamento ${fmtBRL(ultimaDiariaSomada)} somado (desfazer)`
+            : `✓ Diária ${fmtBRL(ultimaDiariaSomada)} somada (desfazer)`;
+        } else {
+          btnSomarD.classList.remove("somada");
+          btnSomarD.textContent = isAba2 ? "+ Somar pagamento mensal" : "+ Somar diária de hoje";
+        }
+      }
       const chips = document.querySelectorAll(".shortcuts .chip");
       if (chips.length === 4) {
         const vals = isAba2 ? [3000, 4500, 6000, 8000] : [300, 400, 500, 600];
@@ -2701,10 +2752,27 @@
     }
 
     function somarNoAcumulado() {
+      const totalDesfazer = Number((ultimoAcumuladoSomado + ultimoLucroSomado).toFixed(2));
+      if (totalDesfazer > 0) {
+        estado.acumulado = Math.max(0, Number(((Number(estado.acumulado) || 0) - ultimoAcumuladoSomado).toFixed(2)));
+        estado.lucroPosQuitacao = Math.max(0, Number(((Number(estado.lucroPosQuitacao) || 0) - ultimoLucroSomado).toFixed(2)));
+        sobraParaSomarInput.value = formatarValorInput(totalDesfazer, true);
+        ultimoAcumuladoSomado = 0;
+        ultimoLucroSomado = 0;
+        totalAcumuladoInput.value = formatarValorInput(estado.acumulado, true);
+        atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
+        atualizarResumoContas();
+        render();
+        mostrarToast(`${fmtBRL(totalDesfazer)} desfeito.`);
+        return;
+      }
+
       const valorBaseSomar = parseMoedaBR(sobraParaSomarInput.value);
       if (valorBaseSomar <= 0) return;
 
       const { paraAcumulado, paraLucro } = adicionarAoAcumuladoContas(valorBaseSomar);
+      ultimoAcumuladoSomado = paraAcumulado;
+      ultimoLucroSomado = paraLucro;
 
       totalAcumuladoInput.value = formatarValorInput(estado.acumulado, true);
       sobraParaSomarInput.value = "";
@@ -2944,18 +3012,20 @@
 
       const btnSomar = document.getElementById("btnSomarAcumulado");
       const labelSomar = document.getElementById("labelSobraSomar");
-      if (mesQuitado) {
-        btnSomar.textContent = "+ Somar no Lucro";
-        labelSomar.textContent = `Contas de ${nomeMes} quitadas — quanto vai para o lucro de hoje?`;
+      const totalSomadoAcum = Number((ultimoAcumuladoSomado + ultimoLucroSomado).toFixed(2));
+      if (totalSomadoAcum > 0) {
+        btnSomar.classList.add("somada");
+        btnSomar.textContent = `✓ ${fmtBRL(totalSomadoAcum)} somado (desfazer)`;
       } else {
-        btnSomar.textContent = "+ Somar no Acumulado";
-        labelSomar.textContent = "Quanto vai guardar para as contas mensais hoje?";
+        btnSomar.classList.remove("somada");
+        btnSomar.textContent = mesQuitado ? "+ Somar no Lucro" : "+ Somar no Acumulado";
       }
+      labelSomar.textContent = mesQuitado
+        ? `Contas de ${nomeMes} quitadas — quanto vai para o lucro de hoje?`
+        : "Quanto vai guardar para as contas mensais hoje?";
 
       document.getElementById("valorLucroPosQuitacao").textContent = fmtBRL(lucro);
-      document.getElementById("subLucroPosQuitacao").textContent = mesQuitado
-        ? `Contas de ${nomeMes} quitadas — tudo que entra agora sobra como lucro`
-        : "Começa do zero assim que quitar as contas do mês";
+      document.getElementById("subLucroPosQuitacao").textContent = "Após quitar as dívidas";
 
       const statusBox = document.getElementById("statusContasBox");
       const tituloEl = document.getElementById("statusContasTitulo");
@@ -2971,32 +3041,69 @@
         statusBox.className = "bill-stat-card tone-red";
         tituloEl.textContent = "Total que Falta para Quitar";
         valorEl.textContent = fmtBRL(falta);
-        subEl.textContent = "O que falta cobrir das contas abertas";
+        subEl.textContent = "Em aberto";
       }
     }
 
     function somarDiariaHojeNoAcumulado() {
+      const isAba2 = abaAtiva === "aba2";
+
+      // Se já está no estado "somada", clicar desfaz o envio e restaura o valor no campo acima
+      if (ultimaDiariaSomada > 0) {
+        const valorEstornar = ultimaDiariaSomada;
+        const atual = Math.max(0, Number(estado.acumuladoDiaria) || 0);
+        const novoTotal = Math.max(0, Number((atual - valorEstornar).toFixed(2)));
+        estado.acumuladoDiaria = novoTotal;
+        acumuladoDiariaInput.value = formatarValorInput(novoTotal, true);
+        if (isAba2) {
+          estado.acumuladoItens["dizimo"] = Math.max(0, Number(((Number(estado.acumuladoItens["dizimo"]) || 0) - valorEstornar * 0.10).toFixed(2)));
+          estado.acumuladoItens["reserva"] = Math.max(0, Number(((Number(estado.acumuladoItens["reserva"]) || 0) - valorEstornar * 0.03).toFixed(2)));
+          estado.acumuladoItens["lazer"] = Math.max(0, Number(((Number(estado.acumuladoItens["lazer"]) || 0) - valorEstornar * 0.05).toFixed(2)));
+        }
+        diariaInput.value = formatarValorInput(valorEstornar, true);
+        ultimaDiariaSomada = 0;
+        diariaReferenciaCalculo = 0;
+        ultimoAcumuladoSomado = 0;
+        ultimoLucroSomado = 0;
+        atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
+        render();
+        mostrarToast(isAba2
+          ? `Pagamento de ${fmtBRL(valorEstornar)} desfeito.`
+          : `Diária de ${fmtBRL(valorEstornar)} desfeita.`);
+        return;
+      }
+
       const diariaHoje = parseMoedaBR(diariaInput.value);
       if (diariaHoje <= 0) {
-        mostrarToast("Digite primeiro o valor da diária de hoje.");
+        mostrarToast(isAba2
+          ? "Digite primeiro o valor do pagamento mensal."
+          : "Digite primeiro o valor da diária de hoje.");
         return;
       }
       const atual = Math.max(0, Number(estado.acumuladoDiaria) || 0);
       const novoTotal = Number((atual + diariaHoje).toFixed(2));
       estado.acumuladoDiaria = novoTotal;
       acumuladoDiariaInput.value = formatarValorInput(novoTotal, true);
-      if (abaAtiva === "aba2") {
+      if (isAba2) {
         estado.acumuladoItens["dizimo"] = Number(((Number(estado.acumuladoItens["dizimo"]) || 0) + diariaHoje * 0.10).toFixed(2));
         estado.acumuladoItens["reserva"] = Number(((Number(estado.acumuladoItens["reserva"]) || 0) + diariaHoje * 0.03).toFixed(2));
         estado.acumuladoItens["lazer"] = Number(((Number(estado.acumuladoItens["lazer"]) || 0) + diariaHoje * 0.05).toFixed(2));
-        diariaInput.value = formatarValorInput(novoTotal, true);
-        render();
       }
+      ultimaDiariaSomada = diariaHoje;
+      diariaReferenciaCalculo = diariaHoje;
+      diariaInput.value = "";
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
-      mostrarToast(`+${fmtBRL(diariaHoje)} somado (clique em Salvar para gravar).`);
+      render();
+      mostrarToast(isAba2
+        ? `Pagamento de ${fmtBRL(diariaHoje)} somado! Clique em Salvar para gravar.`
+        : `Diária de ${fmtBRL(diariaHoje)} somada! Clique em Salvar para gravar.`);
     }
 
     function setDiaria(val) {
+      ultimaDiariaSomada = 0;
+      diariaReferenciaCalculo = 0;
+      ultimoAcumuladoSomado = 0;
+      ultimoLucroSomado = 0;
       diariaInput.value = formatarValorInput(val, true);
       sobraEditadaManualmente = false;
       render();
@@ -3012,6 +3119,10 @@
       passagemParaReserva = false;
       passagemTransferenciaAcum = 0;
       passagemAutoAplicada = false;
+      ultimaDiariaSomada = 0;
+      diariaReferenciaCalculo = 0;
+      ultimoAcumuladoSomado = 0;
+      ultimoLucroSomado = 0;
       sobraParaSomarInput.value = "";
       sobraEditadaManualmente = true;
 
@@ -3084,6 +3195,10 @@
 
       if (zDiariaAtual) {
         diariaInput.value = "";
+        ultimaDiariaSomada = 0;
+        diariaReferenciaCalculo = 0;
+        ultimoAcumuladoSomado = 0;
+        ultimoLucroSomado = 0;
       }
       if (zAcumDiaria) {
         estado.acumuladoDiaria = 0;
@@ -3147,7 +3262,7 @@
 
     function gerarTextoResumo() {
       const itensAtuais = getItensAtuais();
-      const diaria = parseMoedaBR(diariaInput.value);
+      const diaria = getDiariaCalculo();
       const acumDiaria = Math.max(0, Number(estado.acumuladoDiaria) || 0);
       const hoje = formatarDataBRFromISO(
         (dataReferenciaInput && dataReferenciaInput.value) || estado.dataReferenciaDiaria || formatarDataISO(new Date())
@@ -3160,14 +3275,14 @@
         const acumuladoItem = Math.max(0, Number(estado.acumuladoItens[item.id]) || 0);
         const mark = item.id === "outros" ? "🔄" : (isChecked ? "✅" : "▫️");
         const statusItem = item.id === "passagem" ? (passagemParaReserva ? " _(na reserva)_" : " _(no repasse)_") : ((item.transfereParaSaldo && isChecked) ? " _(no repasse)_" : "");
-        const labelTotal = item.id === "outros" ? "Total gastos por fora" : "Total";
+        const labelTotal = item.id === "outros" ? "Por fora" : "Total";
         return `${mark} *${item.nome}* — ${fmtBRL(valorExibicao)} (${fmtPct(pctDia)})${statusItem}
    └ ${labelTotal}: ${fmtBRL(acumuladoItem)}`;
       });
 
       const { totalSeparado, saldoLivre, sobraParaContas } = calcularTotaisDiaria(diaria);
       const valorDigitadoContas = parseMoedaBR(sobraParaSomarInput.value);
-      const valorEnviadoContas = valorDigitadoContas > 0 ? valorDigitadoContas : sobraParaContas;
+      const valorEnviadoContas = sobraEditadaManualmente ? valorDigitadoContas : sobraParaContas;
 
       const nomeMes = MESES[estado.mes];
       const {
@@ -3260,6 +3375,11 @@
     diariaInput.addEventListener("input", () => {
       const limpo = sanitizarDigitacaoMoeda(diariaInput.value);
       if (limpo !== diariaInput.value) diariaInput.value = limpo;
+      if (ultimaDiariaSomada > 0 && parseMoedaBR(diariaInput.value) > 0) {
+        ultimaDiariaSomada = 0;
+        ultimoAcumuladoSomado = 0;
+        ultimoLucroSomado = 0;
+      }
       sobraEditadaManualmente = false;
       render();
     });
@@ -3273,6 +3393,11 @@
       const limpo = sanitizarDigitacaoMoeda(sobraParaSomarInput.value);
       if (limpo !== sobraParaSomarInput.value) sobraParaSomarInput.value = limpo;
       sobraEditadaManualmente = true;
+      if (ultimoAcumuladoSomado > 0 || ultimoLucroSomado > 0) {
+        ultimoAcumuladoSomado = 0;
+        ultimoLucroSomado = 0;
+        atualizarResumoContas();
+      }
     });
     sobraParaSomarInput.addEventListener("blur", () => {
       sobraParaSomarInput.value = formatarValorInput(sobraParaSomarInput.value, true);
