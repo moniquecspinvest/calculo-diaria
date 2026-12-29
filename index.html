@@ -619,7 +619,6 @@
       cursor: default;
     }
 
-    /* Estado bloqueado por falta de saldo da diária */
     .item.insufficient {
       background: linear-gradient(135deg, #fff1f2, #ffe4e6);
       border-color: #fb7185;
@@ -724,35 +723,49 @@
       flex-wrap: wrap;
     }
 
-    .btn-mover-reserva {
-      padding: 3px 8px;
-      font-size: 0.7rem;
+    .passagem-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .passagem-btn {
+      padding: 4px 9px;
+      font-size: 0.72rem;
       font-weight: 700;
-      border-radius: 7px;
-      border: 1px solid #d6d3ff;
-      background: #f3f2ff;
-      color: #4f46e5;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
       cursor: pointer;
-      white-space: nowrap;
       line-height: 1.25;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
     }
 
-    .btn-mover-reserva:hover:not(:disabled) {
-      background: #e6e4ff;
+    .passagem-btn:hover {
+      background: #eef2ff;
+      border-color: #a5b4fc;
+      color: #3730a3;
     }
 
-    .btn-mover-reserva.ativo {
-      background: #dcf8ed;
-      border-color: #6ee7b7;
-      color: #04684d;
+    .passagem-btn.active-transfer {
+      background: #dcfce7;
+      border-color: #34d399;
+      color: #065f46;
     }
 
-    .btn-mover-reserva:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
+    .passagem-btn.active-reserva {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .passagem-status-hint {
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
     }
 
     .item-accum-box input {
@@ -1552,7 +1565,6 @@
       "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
     ];
 
-    // Todos os itens marcáveis (incluindo fixos) entram no custo diário
     const ITENS_ABA1 = [
       { id: "dizimo", nome: "Dízimo", tipo: "pct", pct: 10 },
       { id: "alimentacao", nome: "Alimentação", tipo: "pct", pct: 10 },
@@ -1668,6 +1680,7 @@
 
     let checkedIds = new Set();
     let passagemParaReserva = false;
+    let passagemDestino = null;
     let ultimaDiariaSomada = 0;
     let diariaReferenciaCalculo = 0;
     let ultimoSaldoBanner = null;
@@ -1910,7 +1923,6 @@
     function salvarNaNuvemManual() {
       if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
       const diaria = getDiariaCalculo();
-      const { totalMarcado } = calcularTotaisDiaria(diaria);
       getItensAtuais().forEach((item) => {
         if (item.id === "outros" || !checkedIds.has(item.id)) return;
         const val = calcularValorItem(item, diaria);
@@ -2003,6 +2015,7 @@
         snapshotDiarioSalvo: JSON.parse(JSON.stringify(snapshotDiarioSalvo)),
         checkedIds: Array.from(checkedIds),
         passagemParaReserva,
+        passagemDestino,
         ultimaDiariaSomada,
         diariaReferenciaCalculo,
         diariaVal: diariaInput.value,
@@ -2031,6 +2044,7 @@
         snapshotDiarioSalvo = JSON.parse(JSON.stringify(mem.snapshotDiarioSalvo));
         checkedIds = new Set(mem.checkedIds || []);
         passagemParaReserva = !!mem.passagemParaReserva;
+        passagemDestino = mem.passagemDestino || null;
         ultimaDiariaSomada = Number(mem.ultimaDiariaSomada) || 0;
         diariaReferenciaCalculo = Number(mem.diariaReferenciaCalculo) || 0;
         diariaInput.value = mem.diariaVal || "";
@@ -2044,6 +2058,7 @@
       } else {
         checkedIds = new Set();
         passagemParaReserva = false;
+        passagemDestino = null;
         ultimaDiariaSomada = 0;
         diariaReferenciaCalculo = 0;
         ultimoAcumuladoSomado = 0;
@@ -2149,14 +2164,8 @@
       totalMarcado = Number(totalMarcado.toFixed(2));
       deducaoRepasseContas = Number(deducaoRepasseContas.toFixed(2));
       const saldoRestanteParaMarcar = Number((diaria - totalMarcado).toFixed(2));
-      // Aporte para contas mensais = sobra real da diária (diária - custos marcados), sem descontar Passagem/Nubank de novo
-      const sobraParaContas = diaria <= 0
-        ? 0
-        : Math.max(0, saldoRestanteParaMarcar);
-      // Total para transferir = sobra real da diária + Passagem e Nubank Acerto marcados
-      const saldoLivre = diaria <= 0
-        ? 0
-        : Number((saldoRestanteParaMarcar + deducaoRepasseContas).toFixed(2));
+      const sobraParaContas = diaria <= 0 ? 0 : Math.max(0, saldoRestanteParaMarcar);
+      const saldoLivre = diaria <= 0 ? 0 : Number((saldoRestanteParaMarcar + deducaoRepasseContas).toFixed(2));
       const semSaldoRepasse = diaria <= 0 || saldoRestanteParaMarcar < 0;
 
       return {
@@ -2170,23 +2179,30 @@
       };
     }
 
-    function togglePassagemParaReserva(event) {
+    function selecionarDestinoPassagem(destino, event) {
       if (event) event.stopPropagation();
       const diaria = getDiariaCalculo();
       const itemPass = getItensAtuais().find((i) => i.id === "passagem");
       const valorPass = itemPass ? itemPass.valorFixo : 30;
 
-      if (!passagemParaReserva) {
+      if (passagemDestino === destino) {
+        passagemDestino = null;
+        passagemParaReserva = false;
+        checkedIds.delete("passagem");
+      } else if (destino === "reserva") {
         const { totalMarcado } = calcularTotaisDiaria(diaria);
         const semPassagem = checkedIds.has("passagem") ? Math.max(0, totalMarcado - valorPass) : totalMarcado;
         if (diaria > 0 && semPassagem + valorPass > diaria) {
           mostrarToast("Sem saldo suficiente na diária para mover para Reserva.");
           return;
         }
+        passagemDestino = "reserva";
         passagemParaReserva = true;
         checkedIds.delete("passagem");
-      } else {
+      } else if (destino === "transfer") {
+        passagemDestino = "transfer";
         passagemParaReserva = false;
+        checkedIds.add("passagem");
       }
       sobraEditadaManualmente = false;
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
@@ -2209,7 +2225,7 @@
         row.dataset.itemId = item.id;
 
         row.onclick = () => {
-          if (item.id === "outros") return;
+          if (item.id === "outros" || item.id === "passagem") return;
           const diaria = getDiariaCalculo();
           if (diaria <= 0) {
             mostrarToast("Digite primeiro o valor da diária.");
@@ -2240,10 +2256,14 @@
 
         const checkHtml = item.id === "outros"
           ? `<div class="check" style="border-color:#e99a24;color:#b7791f;">↺</div>`
-          : `<div class="check"></div>`;
+          : (item.id === "passagem" ? "" : `<div class="check"></div>`);
 
         const moverBtnHtml = item.id === "passagem"
-          ? `<button type="button" class="btn-mover-reserva" id="btnMoverPassagemReserva" onclick="togglePassagemParaReserva(event)">→ Mover p/ Reserva</button>`
+          ? `<div class="passagem-actions" onclick="event.stopPropagation()">
+               <button type="button" class="passagem-btn" id="btnPassagemTransfer" onclick="selecionarDestinoPassagem('transfer', event)">Pago → transferência</button>
+               <button type="button" class="passagem-btn" id="btnPassagemReserva" onclick="selecionarDestinoPassagem('reserva', event)">Não pago → Reserva</button>
+             </div>
+             <div class="passagem-status-hint" id="passagemStatusHint">Escolha o destino</div>`
           : "";
 
         row.innerHTML = `
@@ -2329,7 +2349,7 @@
         });
       }
 
-      const { totalPrevisto, totalMarcado, saldoRestanteParaMarcar, saldoLivre, semSaldoRepasse, sobraParaContas } = calcularTotaisDiaria(diaria);
+      const { totalPrevisto, totalMarcado, saldoRestanteParaMarcar, saldoLivre, sobraParaContas } = calcularTotaisDiaria(diaria);
 
       itensAtuais.forEach((item, idx) => {
         const row = listaEl.children[idx];
@@ -2378,12 +2398,23 @@
         }
 
         if (item.id === "passagem") {
-          const btnMover = row.querySelector("#btnMoverPassagemReserva");
-          if (btnMover) {
-            btnMover.classList.toggle("ativo", passagemParaReserva);
-            const lblValor = item.valorFixo === 600 ? "R$ 600" : "R$ 30";
-            btnMover.textContent = passagemParaReserva ? "✓ Na Reserva (desfazer)" : `→ Mover ${lblValor} p/ Reserva`;
-            btnMover.disabled = !passagemParaReserva && diaria > 0 && item.valorFixo > saldoRestanteParaMarcar + 0.009;
+          row.classList.remove("done");
+          const btnTransfer = row.querySelector("#btnPassagemTransfer");
+          const btnReserva = row.querySelector("#btnPassagemReserva");
+          const hintEl = row.querySelector("#passagemStatusHint");
+          if (btnTransfer) {
+            btnTransfer.classList.toggle("active-transfer", passagemDestino === "transfer");
+            btnTransfer.textContent = passagemDestino === "transfer" ? "✓ Pago → transferência" : "Pago → transferência";
+          }
+          if (btnReserva) {
+            btnReserva.classList.toggle("active-reserva", passagemDestino === "reserva");
+            btnReserva.textContent = passagemDestino === "reserva" ? "✓ Não pago → Reserva" : "Não pago → Reserva";
+            btnReserva.disabled = passagemDestino !== "reserva" && diaria > 0 && item.valorFixo > saldoRestanteParaMarcar + 0.009;
+          }
+          if (hintEl) {
+            if (passagemDestino === "transfer") hintEl.textContent = "Enviado para transferência";
+            else if (passagemDestino === "reserva") hintEl.textContent = "Enviado para Reserva de emergência";
+            else hintEl.textContent = "Escolha o destino";
           }
         }
 
@@ -2753,6 +2784,7 @@
       diariaInput.value = "";
       checkedIds.clear();
       passagemParaReserva = false;
+      passagemDestino = null;
       ultimaDiariaSomada = 0;
       diariaReferenciaCalculo = 0;
       ultimoAcumuladoSomado = 0;
@@ -2815,6 +2847,7 @@
       if (document.getElementById("chkZerarMarcadosHoje").checked) {
         checkedIds.clear();
         passagemParaReserva = false;
+        passagemDestino = null;
         sobraParaSomarInput.value = "";
         sobraEditadaManualmente = true;
       }
@@ -2886,16 +2919,27 @@
         `🟣 *Guardado:* ${fmtBRL(acumulado)}`,
         mesQuitado || falta === 0 ? `🟢 *Falta para quitar:* ${fmtBRL(0)}` : `🔴 *Falta para quitar:* ${fmtBRL(falta)} (${fmtBRL(totalEmAberto)} em aberto)`,
         lucro > 0 ? `🟡 *Lucro após quitação:* ${fmtBRL(lucro)}` : ""
-      ].filter(Boolean).join("\\n");
+      ].filter(Boolean).join("\n");
     }
 
     async function compartilharRelatorio() {
       const texto = gerarTextoResumo();
-      if (!navigator.share) {
-        mostrarToast("Compartilhamento indisponível neste navegador.");
-        return;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Relatório financeiro • Família Pereira", text: texto });
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
       }
-      try { await navigator.share({ title: "Relatório financeiro • Família Pereira", text: texto }); } catch (e) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(texto);
+          mostrarToast("Resumo copiado para a área de transferência!");
+          return;
+        } catch (e) {}
+      }
+      mostrarToast("Compartilhamento indisponível neste navegador.");
     }
 
     diariaInput.addEventListener("input", () => {
@@ -2906,7 +2950,6 @@
         ultimoAcumuladoSomado = 0;
         ultimoLucroSomado = 0;
       }
-      // Remove marcações que não cabem mais na nova diária
       const novaDiaria = parseMoedaBR(diariaInput.value);
       if (novaDiaria > 0) {
         let soma = 0;
