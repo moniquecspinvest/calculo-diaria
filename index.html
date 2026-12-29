@@ -427,41 +427,103 @@
     }
 
     @keyframes budgetPulse {
-      0% { transform: scale(1); box-shadow: 0 10px 26px rgba(217, 119, 6, .22); }
-      45% { transform: scale(1.016); box-shadow: 0 14px 34px rgba(234, 88, 12, .38); }
-      100% { transform: scale(1); box-shadow: 0 10px 26px rgba(217, 119, 6, .22); }
+      0% {
+        transform: scale(1);
+        background: linear-gradient(115deg, #f1f5f9 0%, #e2e8f0 55%, #f8fafc 100%);
+        border-color: #94a3b8;
+        color: #334155;
+        box-shadow: 0 10px 26px rgba(71, 85, 105, .14);
+      }
+      20%, 45% {
+        transform: scale(1.028);
+        background: linear-gradient(115deg, #fed7aa 0%, #fb923c 55%, #f97316 100%);
+        border-color: #ea580c;
+        color: #431407;
+        box-shadow: 0 14px 36px rgba(249, 115, 22, .45), 0 0 0 4px rgba(251, 146, 60, .28);
+      }
+      100% {
+        transform: scale(1);
+        background: linear-gradient(115deg, #f1f5f9 0%, #e2e8f0 55%, #f8fafc 100%);
+        border-color: #94a3b8;
+        color: #334155;
+        box-shadow: 0 10px 26px rgba(71, 85, 105, .14);
+      }
     }
 
     .budget-banner {
       grid-column: 1 / -1;
       border-radius: 18px;
       padding: 16px 20px;
-      background: linear-gradient(115deg, #fef3c7 0%, #fde68a 52%, #ffedd5 100%);
-      border: 2px solid #f59e0b;
-      box-shadow: 0 10px 26px rgba(217, 119, 6, .22);
+      background: linear-gradient(115deg, #f1f5f9 0%, #e2e8f0 55%, #f8fafc 100%);
+      border: 2px solid #94a3b8;
+      box-shadow: 0 10px 26px rgba(71, 85, 105, .14);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       font-size: 0.96rem;
       font-weight: 900;
-      color: #7c2d12;
+      color: #334155;
       letter-spacing: -0.01em;
       transition: background .2s ease, border-color .2s ease, color .2s ease;
     }
 
     .budget-banner.pulse {
-      animation: budgetPulse 0.45s ease;
+      animation: budgetPulse 1.1s ease;
+    }
+
+    .budget-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      font-weight: 900;
+      line-height: 1;
+      opacity: 0;
+      transform: scale(0.6);
+      pointer-events: none;
+      min-width: 38px;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .budget-banner.pulse.dir-down .budget-arrow {
+      animation: budgetArrowPopDown 1.35s ease;
+      color: #7f1d1d;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #991b1b;
+      box-shadow: 0 4px 12px rgba(127, 29, 29, 0.35);
+    }
+
+    .budget-banner.pulse.dir-up .budget-arrow {
+      animation: budgetArrowPopUp 1.35s ease;
+      color: #14532d;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #166534;
+      box-shadow: 0 4px 12px rgba(20, 83, 45, 0.35);
+    }
+
+    @keyframes budgetArrowPopDown {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.7); }
+      20%, 45% { opacity: 1; transform: translateY(2px) scale(1.2); }
+      100% { opacity: 0; transform: translateY(6px) scale(0.7); }
+    }
+
+    @keyframes budgetArrowPopUp {
+      0% { opacity: 0; transform: translateY(6px) scale(0.7); }
+      20%, 45% { opacity: 1; transform: translateY(-2px) scale(1.2); }
+      100% { opacity: 0; transform: translateY(-6px) scale(0.7); }
     }
 
     .budget-banner .budget-val {
       font-size: 1.38rem;
       font-weight: 900;
       white-space: nowrap;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.85);
       padding: 4px 12px;
       border-radius: 11px;
-      border: 1px solid rgba(180, 83, 9, 0.25);
+      border: 1px solid rgba(100, 116, 139, 0.28);
+      color: #1e293b;
     }
 
     .budget-banner.over {
@@ -1288,7 +1350,8 @@
     </section>
 
     <div class="budget-banner" id="budgetBanner">
-      <span id="budgetStatusText">Diária restante</span>
+      <span id="budgetStatusText">Saldo da diária</span>
+      <span class="budget-arrow" id="budgetArrow" aria-hidden="true"></span>
       <span class="budget-val" id="budgetRemainingText">R$ 0,00</span>
     </div>
 
@@ -1296,7 +1359,7 @@
 
     <section class="free-box" id="freeBox">
       <div>
-        <div class="free-title repasse-title">VALOR A SER REPASSADO</div>
+        <div class="free-title repasse-title">TOTAL PARA TRANSFERIR</div>
         <div class="stat-sub" id="freePct">0% da diária</div>
       </div>
       <div class="free-amount" id="saldoLivre">R$ 0,00</div>
@@ -1304,17 +1367,16 @@
 
     <section class="card">
       <div>
-        <h2>Repasse para contas</h2>
+        <h2>Aporte para contas mensais</h2>
       </div>
 
-      <label for="sobraParaSomar" id="labelSobraSomar">Quanto vai guardar para as contas mensais hoje?</label>
       <div class="accum-row">
         <div class="field-box" id="repasseFieldBox">
           <span id="repassePrefix">R$</span>
           <input id="sobraParaSomar" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="0,00" />
         </div>
         <div class="repasse-aviso" id="repasseAviso">Não há saldo suficiente no valor a ser repassado.</div>
-        <button class="btn-add" type="button" id="btnSomarAcumulado" onclick="somarNoAcumulado()">+ Somar no Acumulado</button>
+        <button class="btn-add" type="button" id="btnSomarAcumulado" onclick="somarNoAcumulado()">+ Somar nos aportes</button>
       </div>
 
       <div class="accum-total-box">
@@ -1608,6 +1670,8 @@
     let passagemParaReserva = false;
     let ultimaDiariaSomada = 0;
     let diariaReferenciaCalculo = 0;
+    let ultimoSaldoBanner = null;
+    let ultimaDiariaBanner = null;
     let ultimoAcumuladoSomado = 0;
     let ultimoLucroSomado = 0;
     let sobraEditadaManualmente = false;
@@ -2085,12 +2149,14 @@
       totalMarcado = Number(totalMarcado.toFixed(2));
       deducaoRepasseContas = Number(deducaoRepasseContas.toFixed(2));
       const saldoRestanteParaMarcar = Number((diaria - totalMarcado).toFixed(2));
-      // Diária restante (o que resta após os custos marcados, já descontando Passagem e Nubank Acerto)
+      // Aporte para contas mensais = sobra real da diária (diária - custos marcados), sem descontar Passagem/Nubank de novo
       const sobraParaContas = diaria <= 0
         ? 0
         : Math.max(0, saldoRestanteParaMarcar);
-      // Valor a ser repassado = Passagem e Nubank Acerto marcados + diária restante
-      const saldoLivre = Number((deducaoRepasseContas + sobraParaContas).toFixed(2));
+      // Total para transferir = sobra real da diária + Passagem e Nubank Acerto marcados
+      const saldoLivre = diaria <= 0
+        ? 0
+        : Number((saldoRestanteParaMarcar + deducaoRepasseContas).toFixed(2));
       const semSaldoRepasse = diaria <= 0 || saldoRestanteParaMarcar < 0;
 
       return {
@@ -2352,7 +2418,7 @@
 
       if (diaria <= 0) {
         banner.className = "budget-banner";
-        statusTxt.textContent = "Diária restante (repasse contas)";
+        statusTxt.textContent = "Saldo da diária";
         remTxt.textContent = fmtBRL(0);
       } else if (saldoRestanteParaMarcar < 0) {
         banner.className = "budget-banner over";
@@ -2364,14 +2430,41 @@
         remTxt.textContent = fmtBRL(0);
       } else {
         banner.className = "budget-banner";
-        statusTxt.textContent = "Diária restante (repasse contas)";
+        statusTxt.textContent = "Saldo da diária";
         remTxt.textContent = fmtBRL(sobraParaContas);
       }
 
+      const arrowEl = document.getElementById("budgetArrow");
       if (diaria > 0) {
-        banner.classList.remove("pulse");
+        const valorAtualBanner = saldoRestanteParaMarcar < 0 ? saldoRestanteParaMarcar : sobraParaContas;
+        let direcao = "";
+        if (
+          ultimaDiariaBanner !== null &&
+          Math.abs(diaria - ultimaDiariaBanner) < 0.005 &&
+          ultimoSaldoBanner !== null
+        ) {
+          if (valorAtualBanner < ultimoSaldoBanner - 0.005) {
+            direcao = "down";
+          } else if (valorAtualBanner > ultimoSaldoBanner + 0.005) {
+            direcao = "up";
+          }
+        }
+        banner.classList.remove("pulse", "dir-down", "dir-up");
+        if (arrowEl) {
+          arrowEl.textContent = direcao === "down" ? "↓" : (direcao === "up" ? "↑" : "");
+        }
         void banner.offsetWidth;
+        if (direcao === "down") banner.classList.add("dir-down");
+        else if (direcao === "up") banner.classList.add("dir-up");
         banner.classList.add("pulse");
+
+        ultimoSaldoBanner = valorAtualBanner;
+        ultimaDiariaBanner = diaria;
+      } else {
+        banner.classList.remove("pulse", "dir-down", "dir-up");
+        if (arrowEl) arrowEl.textContent = "";
+        ultimoSaldoBanner = null;
+        ultimaDiariaBanner = null;
       }
 
       const freeBox = document.getElementById("freeBox");
@@ -2595,11 +2688,8 @@
         btnSomar.textContent = `✓ ${fmtBRL(totalSomadoAcum)} somado (desfazer)`;
       } else {
         btnSomar.classList.remove("somada");
-        btnSomar.textContent = mesQuitado ? "+ Somar no Lucro" : "+ Somar no Acumulado";
+        btnSomar.textContent = mesQuitado ? "+ Somar no Lucro" : "+ Somar nos aportes";
       }
-      document.getElementById("labelSobraSomar").textContent = mesQuitado
-        ? `Contas de ${nomeMes} quitadas — valor para lucro:`
-        : "Quanto vai guardar para as contas mensais hoje?";
       document.getElementById("valorLucroPosQuitacao").textContent = fmtBRL(lucro);
 
       const statusBox = document.getElementById("statusContasBox");
@@ -2678,6 +2768,7 @@
       render();
       renderContas();
       mostrarToast("Simulação fechada! Mantido o último estado salvo.");
+      try { window.close(); } catch (e) {}
     }
 
     function alternarTodosZerar(marcado) {
@@ -2786,8 +2877,8 @@
         ...linhasDiaria,
         "",
         `📌 *${getLabelTotalCustos()}:* ${fmtBRL(totalMarcado)}`,
-        `💚 *Valor a ser repassado:* ${fmtBRL(saldoLivre)}`,
-        `🏦 *Repasse para contas:* ${fmtBRL(sobraEditadaManualmente ? parseMoedaBR(sobraParaSomarInput.value) : sobraParaContas)}`,
+        `💚 *Total para transferir:* ${fmtBRL(saldoLivre)}`,
+        `🏦 *Aporte para contas mensais:* ${fmtBRL(sobraEditadaManualmente ? parseMoedaBR(sobraParaSomarInput.value) : sobraParaContas)}`,
         "",
         `*CONTAS DE ${nomeMes.toUpperCase()}/${estado.ano}*`,
         `🔵 *Total de dívidas:* ${fmtBRL(totalDivida)}`,
