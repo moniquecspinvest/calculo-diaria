@@ -723,42 +723,84 @@
       flex-wrap: wrap;
     }
 
+    .item.passagem-card {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      cursor: default;
+    }
+
+    .passagem-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+    }
+
     .passagem-actions {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 6px;
-      margin-top: 6px;
+      width: 100%;
     }
 
     .passagem-btn {
-      padding: 4px 9px;
-      font-size: 0.72rem;
-      font-weight: 700;
+      flex: 1 1 0;
+      padding: 5px 6px;
+      font-size: 0.69rem;
+      font-weight: 600;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
-      color: #475569;
+      color: #334155;
       cursor: pointer;
-      line-height: 1.25;
-      transition: background .15s ease, border-color .15s ease, color .15s ease;
+      line-height: 1.15;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
     }
 
-    .passagem-btn:hover {
+    .passagem-btn.btn-transfer {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .passagem-btn.btn-transfer.active-transfer {
+      background: #dcfce7;
+      border-color: #16a34a;
+      border-width: 1.75px;
+      color: #065f46;
+      box-shadow: 0 1px 4px rgba(22, 163, 74, .14);
+    }
+
+    .passagem-btn.btn-reserva {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    .passagem-btn.btn-reserva.active-reserva {
+      background: #fef3c7;
+      border-color: #d97706;
+      border-width: 1.75px;
+      color: #78350f;
+      box-shadow: 0 1px 4px rgba(217, 119, 6, .14);
+    }
+
+    .passagem-btn.btn-contas {
       background: #eef2ff;
       border-color: #a5b4fc;
       color: #3730a3;
     }
-
-    .passagem-btn.active-transfer {
-      background: #dcfce7;
-      border-color: #34d399;
-      color: #065f46;
-    }
-
-    .passagem-btn.active-reserva {
-      background: #fef3c7;
-      border-color: #f59e0b;
-      color: #92400e;
+    .passagem-btn.btn-contas.active-contas {
+      background: #e0e7ff;
+      border-color: #4f46e5;
+      border-width: 1.75px;
+      color: #312e81;
+      box-shadow: 0 1px 4px rgba(79, 70, 229, .14);
     }
 
     .passagem-status-hint {
@@ -2203,6 +2245,10 @@
         passagemDestino = "transfer";
         passagemParaReserva = false;
         checkedIds.add("passagem");
+      } else if (destino === "contas") {
+        passagemDestino = "contas";
+        passagemParaReserva = false;
+        checkedIds.delete("passagem");
       }
       sobraEditadaManualmente = false;
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
@@ -2254,51 +2300,81 @@
           render();
         };
 
-        const checkHtml = item.id === "outros"
-          ? `<div class="check" style="border-color:#e99a24;color:#b7791f;">↺</div>`
-          : (item.id === "passagem" ? "" : `<div class="check"></div>`);
-
-        const moverBtnHtml = item.id === "passagem"
-          ? `<div class="passagem-actions" onclick="event.stopPropagation()">
-               <button type="button" class="passagem-btn" id="btnPassagemTransfer" onclick="selecionarDestinoPassagem('transfer', event)">Pago → transferência</button>
-               <button type="button" class="passagem-btn" id="btnPassagemReserva" onclick="selecionarDestinoPassagem('reserva', event)">Não pago → Reserva</button>
-             </div>
-             <div class="passagem-status-hint" id="passagemStatusHint">Escolha o destino</div>`
-          : "";
-
-        row.innerHTML = `
-          <div class="item-left">
-            ${checkHtml}
-            <div>
-              <div class="item-name-row">
+        if (item.id === "passagem") {
+          row.classList.add("passagem-card");
+          row.innerHTML = `
+            <div class="passagem-top">
+              <div>
                 <div class="item-name">${item.nome}</div>
-                ${moverBtnHtml}
+                <div class="passagem-status-hint" id="passagemStatusHint" style="margin-top:2px;">Escolha o destino</div>
+                <div class="item-rule"></div>
               </div>
-              <div class="item-rule"></div>
-              <div class="item-accum-row" onclick="event.stopPropagation()">
-                <span>${item.id === "outros" ? "Total gastos por fora:" : "Acumulado:"}</span>
-                <div class="item-accum-box">
-                  <span>R$</span>
-                  <input
-                    type="text"
-                    inputmode="decimal"
-                    autocomplete="off"
-                    autocorrect="off"
-                    spellcheck="false"
-                    value=""
-                    placeholder="0,00"
-                    aria-label="Acumulado de ${item.nome}"
-                    onclick="event.stopPropagation()"
-                  />
+              <div class="item-right">
+                <div class="item-val"></div>
+                <div class="item-pct"></div>
+              </div>
+            </div>
+            <div class="passagem-actions" onclick="event.stopPropagation()">
+              <button type="button" class="passagem-btn btn-transfer" id="btnPassagemTransfer" onclick="selecionarDestinoPassagem('transfer', event)">Pago → transf.</button>
+              <button type="button" class="passagem-btn btn-reserva" id="btnPassagemReserva" onclick="selecionarDestinoPassagem('reserva', event)">Enviar → Reserva</button>
+              <button type="button" class="passagem-btn btn-contas" id="btnPassagemContas" onclick="selecionarDestinoPassagem('contas', event)">Enviar → Contas</button>
+            </div>
+            <div class="item-accum-row" onclick="event.stopPropagation()">
+              <span>Acumulado:</span>
+              <div class="item-accum-box">
+                <span>R$</span>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  value=""
+                  placeholder="0,00"
+                  aria-label="Acumulado de ${item.nome}"
+                  onclick="event.stopPropagation()"
+                />
+              </div>
+            </div>
+          `;
+        } else {
+          const checkHtml = item.id === "outros"
+            ? `<div class="check" style="border-color:#e99a24;color:#b7791f;">↺</div>`
+            : `<div class="check"></div>`;
+
+          row.innerHTML = `
+            <div class="item-left">
+              ${checkHtml}
+              <div>
+                <div class="item-name-row">
+                  <div class="item-name">${item.nome}</div>
+                </div>
+                <div class="item-rule"></div>
+                <div class="item-accum-row" onclick="event.stopPropagation()">
+                  <span>${item.id === "outros" ? "Total gastos por fora:" : "Acumulado:"}</span>
+                  <div class="item-accum-box">
+                    <span>R$</span>
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      autocorrect="off"
+                      spellcheck="false"
+                      value=""
+                      placeholder="0,00"
+                      aria-label="Acumulado de ${item.nome}"
+                      onclick="event.stopPropagation()"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="item-right">
-            <div class="item-val"></div>
-            <div class="item-pct"></div>
-          </div>
-        `;
+            <div class="item-right">
+              <div class="item-val"></div>
+              <div class="item-pct"></div>
+            </div>
+          `;
+        }
 
         const inputAcum = row.querySelector("input");
         inputAcum.addEventListener("input", () => {
@@ -2361,6 +2437,7 @@
         const bloqueadoPorSaldo = item.id !== "outros" && diaria > 0 && !isChecked && !cabeNoSaldo;
 
         row.className = "item"
+          + (item.id === "passagem" ? " passagem-card" : "")
           + (item.id === "outros" ? " outros-card" : "")
           + (isChecked ? " done" : "")
           + (bloqueadoPorSaldo ? " insufficient" : "");
@@ -2374,11 +2451,14 @@
         if (ruleEl) {
           if (item.id === "outros") ruleEl.textContent = "Não marcados";
           else if (item.id === "passagem") {
-            ruleEl.textContent = `Fixo ${fmtBRL(item.valorFixo)} • Custo + sai p/ contas`;
+            ruleEl.textContent = `Fixo ${fmtBRL(item.valorFixo)}`;
+          }
+          else if (item.id === "nubank_acerto") {
+            ruleEl.textContent = `${fmtPct(item.pct)}`;
           }
           else if (itemSaiDoRepasse(item.id)) {
             const baseRule = item.tipo === "fixed" ? `Fixo ${fmtBRL(item.valorFixo)}` : `${fmtPct(item.pct)}`;
-            ruleEl.textContent = `${baseRule} • Custo + sai p/ contas`;
+            ruleEl.textContent = `${baseRule}`;
           }
           else if (item.tipo === "fixed") ruleEl.textContent = `Fixo ${fmtBRL(item.valorFixo)}`;
           else if (item.tipo === "mixed") ruleEl.textContent = `${fmtBRL(item.valorFixo)} + ${fmtPct(item.pct)}`;
@@ -2401,19 +2481,26 @@
           row.classList.remove("done");
           const btnTransfer = row.querySelector("#btnPassagemTransfer");
           const btnReserva = row.querySelector("#btnPassagemReserva");
+          const btnContas = row.querySelector("#btnPassagemContas");
           const hintEl = row.querySelector("#passagemStatusHint");
           if (btnTransfer) {
             btnTransfer.classList.toggle("active-transfer", passagemDestino === "transfer");
-            btnTransfer.textContent = passagemDestino === "transfer" ? "✓ Pago → transferência" : "Pago → transferência";
+            btnTransfer.textContent = passagemDestino === "transfer" ? "✓ Pago → transf." : "Pago → transf.";
           }
           if (btnReserva) {
             btnReserva.classList.toggle("active-reserva", passagemDestino === "reserva");
-            btnReserva.textContent = passagemDestino === "reserva" ? "✓ Não pago → Reserva" : "Não pago → Reserva";
+            btnReserva.textContent = passagemDestino === "reserva" ? "✓ Enviar → Reserva" : "Enviar → Reserva";
             btnReserva.disabled = passagemDestino !== "reserva" && diaria > 0 && item.valorFixo > saldoRestanteParaMarcar + 0.009;
           }
+          if (btnContas) {
+            const isContasActive = passagemDestino === "contas";
+            btnContas.classList.toggle("active-contas", isContasActive);
+            btnContas.textContent = isContasActive ? "✓ Enviar → Contas" : "Enviar → Contas";
+          }
           if (hintEl) {
-            if (passagemDestino === "transfer") hintEl.textContent = "Enviado para transferência";
-            else if (passagemDestino === "reserva") hintEl.textContent = "Enviado para Reserva de emergência";
+            if (passagemDestino === "transfer") hintEl.textContent = "Escolha o destino • Transferência";
+            else if (passagemDestino === "reserva") hintEl.textContent = "Escolha o destino • Reserva";
+            else if (passagemDestino === "contas") hintEl.textContent = "Escolha o destino • Contas";
             else hintEl.textContent = "Escolha o destino";
           }
         }
