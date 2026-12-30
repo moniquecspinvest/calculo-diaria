@@ -1414,7 +1414,7 @@
 
     <section class="free-box" id="freeBox">
       <div>
-        <div class="free-title repasse-title">TOTAL PARA TRANSFERIR</div>
+        <div class="free-title repasse-title">Transferir (Pix do dia)</div>
         <div class="stat-sub" id="freePct">0% da diária</div>
       </div>
       <div class="free-amount" id="saldoLivre">R$ 0,00</div>
@@ -2205,15 +2205,22 @@
 
       totalMarcado = Number(totalMarcado.toFixed(2));
       deducaoRepasseContas = Number(deducaoRepasseContas.toFixed(2));
+      const itemPass = getItensAtuais().find((i) => i.id === "passagem");
+      const valorPassagem = itemPass ? (Number(itemPass.valorFixo) || 0) : 0;
+      const passagemVaiParaContas = passagemDestino === "contas" && checkedIds.has("passagem");
+      const aportePassagemContas = passagemVaiParaContas ? valorPassagem : 0;
+
       const saldoRestanteParaMarcar = Number((diaria - totalMarcado).toFixed(2));
-      const sobraParaContas = diaria <= 0 ? 0 : Math.max(0, saldoRestanteParaMarcar);
-      const saldoLivre = diaria <= 0 ? 0 : Number((saldoRestanteParaMarcar + deducaoRepasseContas).toFixed(2));
-      const semSaldoRepasse = diaria <= 0 || saldoRestanteParaMarcar < 0;
+      const sobraBaseContas = diaria <= 0 ? 0 : Math.max(0, saldoRestanteParaMarcar);
+      const sobraParaContas = Number((sobraBaseContas + aportePassagemContas).toFixed(2));
+      const saldoLivre = diaria <= 0 ? 0 : Number((saldoRestanteParaMarcar + deducaoRepasseContas - aportePassagemContas).toFixed(2));
+      const semSaldoRepasse = diaria <= 0 || (saldoRestanteParaMarcar < 0 && !passagemVaiParaContas);
 
       return {
         totalPrevisto,
         totalMarcado,
         deducaoRepasseContas,
+        aportePassagemContas,
         saldoRestanteParaMarcar,
         saldoLivre,
         semSaldoRepasse,
@@ -2231,24 +2238,16 @@
         passagemDestino = null;
         passagemParaReserva = false;
         checkedIds.delete("passagem");
-      } else if (destino === "reserva") {
+      } else {
         const { totalMarcado } = calcularTotaisDiaria(diaria);
         const semPassagem = checkedIds.has("passagem") ? Math.max(0, totalMarcado - valorPass) : totalMarcado;
-        if (diaria > 0 && semPassagem + valorPass > diaria) {
-          mostrarToast("Sem saldo suficiente na diária para mover para Reserva.");
+        if (diaria > 0 && semPassagem + valorPass > diaria + 0.009) {
+          mostrarToast("Sem saldo suficiente na diária para marcar Passagem.");
           return;
         }
-        passagemDestino = "reserva";
-        passagemParaReserva = true;
-        checkedIds.delete("passagem");
-      } else if (destino === "transfer") {
-        passagemDestino = "transfer";
-        passagemParaReserva = false;
+        passagemDestino = destino;
+        passagemParaReserva = destino === "reserva";
         checkedIds.add("passagem");
-      } else if (destino === "contas") {
-        passagemDestino = "contas";
-        passagemParaReserva = false;
-        checkedIds.delete("passagem");
       }
       sobraEditadaManualmente = false;
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
@@ -2977,36 +2976,81 @@
     function gerarTextoResumo() {
       const itensAtuais = getItensAtuais();
       const diaria = getDiariaCalculo();
+      const isAba2 = abaAtiva === "aba2";
       const hoje = formatarDataBRFromISO((dataReferenciaInput && dataReferenciaInput.value) || formatarDataISO(new Date()));
-      const { totalMarcado, saldoLivre, sobraParaContas } = calcularTotaisDiaria(diaria);
+      const { totalPrevisto, totalMarcado, saldoLivre, sobraParaContas } = calcularTotaisDiaria(diaria);
+      const totalDiariasAcum = Math.max(0, Number(estado.acumuladoDiaria) || 0);
+      const sep = "──────────";
+
       const linhasDiaria = itensAtuais.map((item) => {
         const isChecked = checkedIds.has(item.id);
         const val = item.id === "outros" ? calcularTotalOutrosPrevistos(diaria) : calcularValorItem(item, diaria);
-        const mark = item.id === "outros" ? "🔄" : (isChecked ? "✅" : "▫️");
-        return `${mark} *${item.nome}* — ${fmtBRL(val)}`;
-      });
-      const nomeMes = MESES[estado.mes];
-      const { totalDivida, totalPagas, totalEmAberto, qtdPagas, qtdMensais, acumulado, lucro, mesQuitado, falta } = calcularTotaisContas();
-      const tituloAba = abaAtiva === "aba2" ? " • Monique ⚓️🏅📚" : " • Maicon 🎺🏍️🥁";
+        const pctTexto = diaria > 0 ? ` (${fmtPct((val / diaria) * 100)})` : "";
+        let tagStatus = "";
+        if (item.id === "passagem") {
+          if (passagemDestino === "reserva" || passagemParaReserva) tagStatus = " (na reserva)";
+          else if (passagemDestino === "transfer") tagStatus = " (na transferência)";
+          else if (passagemDestino === "contas") tagStatus = " (em contas)";
+        } else if (item.id === "nubank_acerto" && isChecked) {
+          tagStatus = " (no repasse)";
+        }
 
-      return [
-        `📊 *Resumo • Família Pereira${tituloAba} (${hoje})*`,
-        diaria > 0 ? `💵 *Diária de hoje:* ${fmtBRL(diaria)}` : "",
-        "",
-        "*CUSTOS*",
-        ...linhasDiaria,
-        "",
-        `📌 *${getLabelTotalCustos()}:* ${fmtBRL(totalMarcado)}`,
-        `💚 *Total para transferir:* ${fmtBRL(saldoLivre)}`,
-        `🏦 *Aporte para contas mensais:* ${fmtBRL(sobraEditadaManualmente ? parseMoedaBR(sobraParaSomarInput.value) : sobraParaContas)}`,
-        "",
-        `*CONTAS DE ${nomeMes.toUpperCase()}/${estado.ano}*`,
-        `🔵 *Total de dívidas:* ${fmtBRL(totalDivida)}`,
-        `🟢 *Pagas:* ${fmtBRL(totalPagas)} (${qtdPagas}/${qtdMensais})`,
-        `🟣 *Guardado:* ${fmtBRL(acumulado)}`,
-        mesQuitado || falta === 0 ? `🟢 *Falta para quitar:* ${fmtBRL(0)}` : `🔴 *Falta para quitar:* ${fmtBRL(falta)} (${fmtBRL(totalEmAberto)} em aberto)`,
-        lucro > 0 ? `🟡 *Lucro após quitação:* ${fmtBRL(lucro)}` : ""
-      ].filter(Boolean).join("\n");
+        const mark = item.id === "outros" ? "🔄" : (isChecked ? "✅" : "▫️");
+        const acumItem = Math.max(0, Number((estado.acumuladoItens && estado.acumuladoItens[item.id]) || 0));
+        const labelSub = item.id === "outros" ? "Por fora" : "Total";
+        return `${mark} *${item.nome}* — ${fmtBRL(val)}${pctTexto}${tagStatus}\n   └ ${labelSub}: ${fmtBRL(acumItem)}`;
+      });
+
+      const nomeMes = MESES[estado.mes];
+      const contasVisiveis = getContasDoMesAtuais();
+      const linhasContas = contasVisiveis.map((c) => {
+        const mark = c.paga ? "✅" : "▫️";
+        const venc = formatarDataVencimento(c.dia, estado.mes, estado.ano);
+        const status = c.paga ? " • Pago" : "";
+        return `${mark} *${c.nome}:* ${fmtBRL(c.valor)} (vence ${venc}${status})`;
+      });
+
+      const { totalDivida, totalPagas, totalEmAberto, qtdPagas, qtdMensais, acumulado, lucro, mesQuitado, falta } = calcularTotaisContas();
+      const tituloAba = isAba2 ? " • Monique ⚓️🏅📚" : " • Maicon 🎺🏍️🥁";
+      const aporteAtual = sobraEditadaManualmente ? parseMoedaBR(sobraParaSomarInput.value) : sobraParaContas;
+
+      const blocos = [
+        [
+          `📊 *Resumo • Família Pereira${tituloAba} (${hoje})*`,
+          diaria > 0 ? `💵 *${isAba2 ? "Pagamento do mês" : "Diária de hoje"}:* ${fmtBRL(diaria)}` : "",
+          totalDiariasAcum > 0 ? `🗓️ *${isAba2 ? "Total do mês" : "Total das diárias"}:* ${fmtBRL(totalDiariasAcum)}` : ""
+        ].filter(Boolean).join("\n"),
+
+        `${sep}\n*${isAba2 ? "CUSTOS MENSAIS" : "CUSTOS DIÁRIOS"}*\n\n${linhasDiaria.join("\n")}`,
+
+        [
+          sep,
+          "*FECHAMENTO DO DIA*",
+          "",
+          diaria > 0 ? `💵 *Diária base:* ${fmtBRL(diaria)}` : "",
+          `📌 *${getLabelTotalCustos()}:* ${fmtBRL(totalPrevisto > 0 ? totalPrevisto : totalMarcado)}`,
+          `✅ *Marcado como feito:* ${fmtBRL(totalMarcado)}`,
+          `📦 *Transferir (Pix do dia):* ${fmtBRL(saldoLivre)}\n   ↳ Sobra da diária + Nubank + passagem livre (exceto passagem p/ reserva ou contas)`,
+          `🏦 *Aporte para contas mensais:* ${fmtBRL(aporteAtual)}`
+        ].filter((l) => l !== undefined && l !== null).join("\n").replace(/\n{3,}/g, "\n\n"),
+
+        `${sep}\n*CONTAS DE ${nomeMes.toUpperCase()}/${estado.ano}*\n\n${linhasContas.join("\n")}`,
+
+        [
+          sep,
+          `*RESUMO DAS CONTAS • ${nomeMes.toUpperCase()}*`,
+          "",
+          `🔵 *Total de dívidas:* ${fmtBRL(totalDivida)}`,
+          `🟢 *Total de dívidas pagas:* ${fmtBRL(totalPagas)} (${qtdPagas} de ${qtdMensais})`,
+          `🟣 *Total guardado para contas:* ${fmtBRL(acumulado)}`,
+          mesQuitado || falta === 0
+            ? `🟢 *Total que falta para quitar:* ${fmtBRL(0)} (${nomeMes} quitado!)`
+            : `🔴 *Total que falta para quitar:* ${fmtBRL(falta)} (${fmtBRL(totalEmAberto)} em aberto)`,
+          lucro > 0 ? `🟡 *Lucro após quitação:* ${fmtBRL(lucro)}` : ""
+        ].filter(Boolean).join("\n")
+      ];
+
+      return blocos.join("\n\n");
     }
 
     async function compartilharRelatorio() {
