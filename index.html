@@ -981,7 +981,7 @@
 
     .month-grid {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: 0.75fr 1.35fr 0.9fr;
       gap: 8px;
     }
 
@@ -2010,7 +2010,7 @@
       .stat { padding: 13px; }
       .stat-value { font-size: 1.08rem; }
       .free-box { padding: 15px; }
-      .month-grid { grid-template-columns: 1fr 1fr; }
+      .month-grid { grid-template-columns: 0.7fr 1.3fr 0.9fr; }
       .actions { grid-template-columns: 1fr; }
     }
   </style>
@@ -2141,10 +2141,13 @@
 
       <div class="month-grid">
         <div class="select-box">
-          <select id="mesSelect"></select>
+          <select id="diaSelect" aria-label="Dia atual"></select>
         </div>
         <div class="select-box">
-          <select id="anoSelect"></select>
+          <select id="mesSelect" aria-label="Mês atual"></select>
+        </div>
+        <div class="select-box">
+          <select id="anoSelect" aria-label="Ano atual"></select>
         </div>
       </div>
 
@@ -2574,6 +2577,7 @@
     const sobraParaSomarInput = document.getElementById("sobraParaSomar");
     const totalAcumuladoInput = document.getElementById("totalAcumuladoInput");
     const acumuladoDiariaInput = document.getElementById("acumuladoDiariaInput");
+    const diaSelect = document.getElementById("diaSelect");
     const mesSelect = document.getElementById("mesSelect");
     const anoSelect = document.getElementById("anoSelect");
     const listaContasEl = document.getElementById("listaContas");
@@ -2586,6 +2590,7 @@
     };
 
     let estado = {
+      dia: hojeRef.getDate(),
       mes: hojeRef.getMonth(),
       ano: hojeRef.getFullYear(),
       acumulado: 0,
@@ -2724,8 +2729,6 @@
 
     function aplicarObjetoEstado(parsed) {
       if (!parsed || typeof parsed !== "object") return false;
-      if (typeof parsed.mes === "number") estado.mes = parsed.mes;
-      if (typeof parsed.ano === "number") estado.ano = parsed.ano;
       if (typeof parsed.acumulado === "number") estado.acumulado = Math.max(0, Number(parsed.acumulado) || 0);
       if (typeof parsed.acumuladoDiaria === "number") estado.acumuladoDiaria = Math.max(0, Number(parsed.acumuladoDiaria) || 0);
       estado.acumuladoItens = normalizarMapaItens(parsed.acumuladoItens);
@@ -3555,10 +3558,25 @@
     }
 
     function popularSeletoresData() {
+      const ultimoDiaMes = new Date(estado.ano, estado.mes + 1, 0).getDate();
+      if (!estado.dia || estado.dia < 1) estado.dia = new Date().getDate();
+      if (estado.dia > ultimoDiaMes) estado.dia = ultimoDiaMes;
+
+      if (diaSelect) {
+        const dias = [];
+        for (let d = 1; d <= ultimoDiaMes; d++) {
+          const dd = String(d).padStart(2, "0");
+          dias.push(`<option value="${d}" ${d === estado.dia ? "selected" : ""}>${dd}</option>`);
+        }
+        diaSelect.innerHTML = dias.join("");
+      }
+
       mesSelect.innerHTML = MESES.map((nome, idx) => `<option value="${idx}" ${idx === estado.mes ? "selected" : ""}>${nome}</option>`).join("");
       const anoBase = new Date().getFullYear();
       const anos = [];
-      for (let a = anoBase - 1; a <= anoBase + 4; a++) anos.push(`<option value="${a}" ${a === estado.ano ? "selected" : ""}>${a}</option>`);
+      for (let a = anoBase - 1; a <= anoBase + 4; a++) {
+        anos.push(`<option value="${a}" ${a === estado.ano ? "selected" : ""}>${a}</option>`);
+      }
       anoSelect.innerHTML = anos.join("");
     }
 
@@ -4708,6 +4726,37 @@
     render();
     renderContas();
     iniciarSincronizacaoFirebase();
+
+    if (diaSelect) {
+      diaSelect.addEventListener("change", () => {
+        estado.dia = parseInt(diaSelect.value, 10);
+        if (dataReferenciaInput) {
+          dataReferenciaInput.value = `${estado.ano}-${String(estado.mes + 1).padStart(2, "0")}-${String(estado.dia).padStart(2, "0")}`;
+        }
+        atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
+      });
+    }
+
+    function sincronizarDataComHojeAoAbrir() {
+      const agora = new Date();
+      const isoHoje = formatarDataISO(agora);
+      if (dataReferenciaInput && dataReferenciaInput.value !== isoHoje) {
+        dataReferenciaInput.value = isoHoje;
+      }
+      if (estado.dia !== agora.getDate() || estado.mes !== agora.getMonth() || estado.ano !== agora.getFullYear()) {
+        estado.dia = agora.getDate();
+        estado.mes = agora.getMonth();
+        estado.ano = agora.getFullYear();
+        sincronizarContasComMesAno();
+        popularSeletoresData();
+        renderContas();
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") sincronizarDataComHojeAoAbrir();
+    });
+    window.addEventListener("focus", sincronizarDataComHojeAoAbrir);
   </script>
 </body>
 </html>
