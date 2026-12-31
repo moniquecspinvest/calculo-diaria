@@ -1795,17 +1795,17 @@
 
     .meta-tile {
       position: relative;
-      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
-      border: 1.5px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1.5px solid #e2e8f0;
       border-radius: 13px;
-      padding: 12px 4px;
+      padding: 10px 3px 9px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       user-select: none;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
       transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease, border-color 0.14s ease;
     }
 
@@ -1820,24 +1820,25 @@
     }
 
     .meta-tile .tile-rs {
-      font-size: 0.62rem;
+      color: #6366f1;
+      font-size: 0.6rem;
       font-weight: 700;
-      color: var(--muted);
+      letter-spacing: 0.02em;
       line-height: 1;
       margin-bottom: 2px;
     }
 
     .meta-tile .tile-num {
-      font-size: 1rem;
-      font-weight: 800;
       color: #0f172a;
+      font-size: 0.98rem;
+      font-weight: 800;
       line-height: 1.1;
     }
 
     .meta-tile.done {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      border-color: #6ee7b7;
-      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
+      background: linear-gradient(145deg, #10b981 0%, #059669 100%);
+      border-color: #047857;
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     .meta-tile.done .tile-rs {
@@ -1863,7 +1864,6 @@
       display: none !important;
     }
 
-    /* ===== UPGRADE TECNOLÓGICO LUXO (MAICON, MONIQUE & QUADRADINHOS) ===== */
     body[data-aba="aba1"] {
       background:
         radial-gradient(circle at 8% 0%, rgba(56, 189, 248, .18), transparent 32rem),
@@ -1927,32 +1927,6 @@
       box-shadow: 0 8px 20px rgba(29, 78, 216, .24);
     }
 
-    /* Quadradinhos tecnológicos idênticos ao print */
-    .meta-tile {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 1.5px solid #e2e8f0;
-      border-radius: 13px;
-      padding: 10px 3px 9px;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    }
-    .meta-tile .tile-rs {
-      color: #6366f1;
-      font-size: 0.6rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-    .meta-tile .tile-num {
-      color: #0f172a;
-      font-size: 0.98rem;
-      font-weight: 800;
-    }
-    .meta-tile.done {
-      background: linear-gradient(145deg, #10b981 0%, #059669 100%);
-      border-color: #047857;
-      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-
-    /* Modal de encaminhamento da Meta */
     .share-options-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -2020,9 +1994,6 @@
       #tabBtnMeta10k {
         grid-column: auto;
       }
-    }
-
-    @media (max-width: 760px) {
       body { padding: 14px; }
       .app { grid-template-columns: 1fr; gap: 13px; }
       header, .tabs-bar, .budget-banner, .free-box, .list, .actions { grid-column: 1; }
@@ -2324,7 +2295,7 @@
     </section>
   </main>
 
-  <div class="modal-backdrop" id="zerarModal" role="dialog" aria-modal="true" aria-labelledby="zerarModalTitle">
+  <div class="modal-backdrop" id="zerarModal" role="dialog" aria-modal="true" aria-labelledby="zerarModalTitle" onclick="if(event.target.id==='zerarModal') fecharModalZerar()">
     <div class="modal-card">
       <h3 id="zerarModalTitle">O que você deseja zerar?</h3>
       <p class="subtitle">Marque o que deseja limpar.</p>
@@ -2381,7 +2352,7 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="novaContaModal" role="dialog" aria-modal="true" aria-labelledby="novaContaModalTitle">
+  <div class="modal-backdrop" id="novaContaModal" role="dialog" aria-modal="true" aria-labelledby="novaContaModalTitle" onclick="if(event.target.id==='novaContaModal') fecharModalNovaConta()">
     <div class="modal-card">
       <h3 id="novaContaModalTitle">Adicionar nova conta</h3>
       <p class="subtitle">Ela entrará automaticamente nos cálculos e no relatório.</p>
@@ -2456,8 +2427,10 @@
 
     let firebaseDb = null;
     try {
-      firebase.initializeApp(firebaseConfig);
-      firebaseDb = firebase.database();
+      if (typeof firebase !== "undefined") {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        firebaseDb = firebase.database();
+      }
     } catch (e) {}
 
     let abaAtiva = "aba1";
@@ -2594,6 +2567,7 @@
     let sobraEditadaManualmente = false;
     let aplicandoRemoto = false;
     let timerSalvarNuvem = null;
+    let itensDiariaSomadosNoSave = false;
 
     const diariaInput = document.getElementById("diaria");
     const listaEl = document.getElementById("listaItens");
@@ -2693,6 +2667,7 @@
       const base = new Date(ano, (mes || 1) - 1, dia || 1);
       base.setDate(base.getDate() + deltaDias);
       dataReferenciaInput.value = formatarDataISO(base);
+      setBotaoSalvarEstado(false);
       mostrarToast(`Data do relatório ajustada para ${formatarDataBRFromISO(dataReferenciaInput.value)}.`);
     }
 
@@ -2700,6 +2675,7 @@
       if (!dataReferenciaInput) return;
       const hojeISO = formatarDataISO(new Date());
       dataReferenciaInput.value = hojeISO;
+      setBotaoSalvarEstado(false);
       mostrarToast(`Data do relatório definida para hoje (${formatarDataBRFromISO(hojeISO)}).`);
     }
 
@@ -2723,6 +2699,9 @@
     function atualizarStatusNuvem(status, texto) {
       const badge = document.getElementById("syncBadge");
       const label = document.getElementById("syncText");
+      if (texto && texto.includes("Rascunho")) {
+        setBotaoSalvarEstado(false);
+      }
       if (!badge || !label) return;
       badge.className = "sync-badge " + (status || "");
       label.textContent = texto;
@@ -2839,30 +2818,55 @@
       }
     }
 
+    function sincronizarInputsComEstadoAntesDeSalvar() {
+      if (acumuladoDiariaInput) {
+        estado.acumuladoDiaria = parseMoedaBR(acumuladoDiariaInput.value);
+      }
+      if (totalAcumuladoInput) {
+        estado.acumulado = parseMoedaBR(totalAcumuladoInput.value);
+      }
+      if (listaEl) {
+        Array.from(listaEl.children).forEach((row) => {
+          const itemId = row.dataset ? row.dataset.itemId : null;
+          if (!itemId) return;
+          const inp = row.querySelector("input");
+          if (inp) {
+            estado.acumuladoItens[itemId] = parseMoedaBR(inp.value);
+          }
+        });
+      }
+    }
+
     function salvarNaNuvemManual() {
       if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
+      sincronizarInputsComEstadoAntesDeSalvar();
+
       const diaria = getDiariaCalculo();
-      const itemPass = getItensAtuais().find((i) => i.id === "passagem");
-      const valorPass = itemPass ? (Number(itemPass.valorFixo) || 0) : 0;
+      if (!itensDiariaSomadosNoSave && diaria > 0) {
+        const itemPass = getItensAtuais().find((i) => i.id === "passagem");
+        const valorPass = itemPass ? (Number(itemPass.valorFixo) || 0) : 0;
 
-      getItensAtuais().forEach((item) => {
-        if (item.id === "outros" || !checkedIds.has(item.id)) return;
-        if (item.id === "passagem" && passagemDestino === "reserva") return;
-        const val = calcularValorItem(item, diaria);
-        estado.acumuladoItens[item.id] = Number(((Number(estado.acumuladoItens[item.id]) || 0) + val).toFixed(2));
-      });
+        getItensAtuais().forEach((item) => {
+          if (item.id === "outros" || !checkedIds.has(item.id)) return;
+          if (item.id === "passagem" && passagemDestino === "reserva") return;
+          const val = calcularValorItem(item, diaria);
+          estado.acumuladoItens[item.id] = Number(((Number(estado.acumuladoItens[item.id]) || 0) + val).toFixed(2));
+        });
 
-      if (passagemDestino === "reserva" && valorPass > 0) {
-        estado.acumuladoItens["reserva"] = Number(((Number(estado.acumuladoItens["reserva"]) || 0) + valorPass).toFixed(2));
-      }
+        if (passagemDestino === "reserva" && valorPass > 0) {
+          estado.acumuladoItens["reserva"] = Number(((Number(estado.acumuladoItens["reserva"]) || 0) + valorPass).toFixed(2));
+        }
 
-      if (diaria > 0) {
         const valorOutros = calcularTotalOutrosPrevistos(diaria);
         if (valorOutros > 0) {
           estado.acumuladoItens["outros"] = Number(((Number(estado.acumuladoItens["outros"]) || 0) + valorOutros).toFixed(2));
         }
+
+        itensDiariaSomadosNoSave = true;
       }
+
       render();
+      renderContas();
       salvarEstado(true);
       setBotaoSalvarEstado(true);
     }
@@ -2953,11 +2957,11 @@
         dataRefVal: (dataReferenciaInput && dataReferenciaInput.value) || formatarDataISO(new Date()),
         syncClass: badge ? badge.className : "sync-badge",
         syncText: label ? label.textContent : "Pronto p/ salvar",
-        botaoSalvo: botaoSalvoAtual
+        botaoSalvo: botaoSalvoAtual,
+        itensDiariaSomadosNoSave
       };
     }
 
-    // ===== META 10K / DINÂMICA (3ª ABA) =====
     const META10K_STORAGE_KEY = "meta_10k_familia_pereira_v1";
     let metaMaxN = 141;
     let metaTotalAlvo = 10011;
@@ -3050,7 +3054,7 @@
         if (btn) btn.textContent = "✓ Criar Nova Tabela";
       } else {
         if (prefix) prefix.textContent = "Ajustar / + (R$):";
-        if (hint) hint.textContent = "Soma o valor à meta atual (ex.: 10k) e recalcula os quadros. Opção 1: mantém todos os quadros pagos que couberem no novo limite.";
+        if (hint) hint.textContent = "Soma o valor à meta atual (ex.: 10k) e recalcula os quadros. Mantém todos os quadros pagos que couberem no novo limite.";
         if (btn) btn.textContent = "✓ Confirmar alteração";
       }
     }
@@ -3520,6 +3524,7 @@
         const label = document.getElementById("syncText");
         if (badge) badge.className = mem.syncClass || "sync-badge online";
         if (label) label.textContent = mem.syncText || "Pronto p/ salvar";
+        itensDiariaSomadosNoSave = !!mem.itensDiariaSomadosNoSave;
         setBotaoSalvarEstado(!!mem.botaoSalvo);
       } else {
         checkedIds = new Set();
@@ -3532,6 +3537,7 @@
         diariaInput.value = "";
         sobraParaSomarInput.value = "";
         sobraEditadaManualmente = true;
+        itensDiariaSomadosNoSave = false;
         if (dataReferenciaInput) dataReferenciaInput.value = formatarDataISO(new Date());
         setBotaoSalvarEstado(false);
         carregarEstadoLocal();
@@ -3696,6 +3702,7 @@
         checkedIds.add("passagem");
       }
       sobraEditadaManualmente = false;
+      itensDiariaSomadosNoSave = false;
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       render();
     }
@@ -3726,6 +3733,7 @@
           if (checkedIds.has(item.id)) {
             checkedIds.delete(item.id);
             sobraEditadaManualmente = false;
+            itensDiariaSomadosNoSave = false;
             atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
             render();
             return;
@@ -3741,6 +3749,7 @@
 
           checkedIds.add(item.id);
           sobraEditadaManualmente = false;
+          itensDiariaSomadosNoSave = false;
           atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
           render();
         };
@@ -4326,6 +4335,7 @@
         diariaReferenciaCalculo = 0;
         ultimoAcumuladoSomado = 0;
         ultimoLucroSomado = 0;
+        itensDiariaSomadosNoSave = false;
         atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
         render();
         mostrarToast(`${isAba2 ? "Pagamento" : "Diária"} de ${fmtBRL(valorEstornar)} desfeita.`);
@@ -4341,6 +4351,7 @@
       ultimaDiariaSomada = diariaHoje;
       diariaReferenciaCalculo = diariaHoje;
       diariaInput.value = "";
+      itensDiariaSomadosNoSave = false;
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       render();
       mostrarToast(`${isAba2 ? "Pagamento" : "Diária"} de ${fmtBRL(diariaHoje)} somada!`);
@@ -4354,6 +4365,8 @@
       checkedIds.clear();
       diariaInput.value = formatarValorInput(val, true);
       sobraEditadaManualmente = false;
+      itensDiariaSomadosNoSave = false;
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       render();
     }
 
@@ -4369,11 +4382,13 @@
       ultimoLucroSomado = 0;
       sobraParaSomarInput.value = "";
       sobraEditadaManualmente = true;
+      itensDiariaSomadosNoSave = false;
       estado = JSON.parse(JSON.stringify(snapshotDiarioSalvo));
       popularSeletoresData();
       totalAcumuladoInput.value = formatarValorInput(estado.acumulado, true);
       acumuladoDiariaInput.value = formatarValorInput(estado.acumuladoDiaria, true);
       atualizarStatusNuvem("online", "Pronto p/ salvar");
+      setBotaoSalvarEstado(false);
       listaEl.innerHTML = "";
       render();
       renderContas();
@@ -4411,6 +4426,7 @@
         diariaReferenciaCalculo = 0;
         ultimoAcumuladoSomado = 0;
         ultimoLucroSomado = 0;
+        itensDiariaSomadosNoSave = false;
       }
       if (document.getElementById("chkZerarAcumDiaria").checked) {
         estado.acumuladoDiaria = 0;
@@ -4428,6 +4444,7 @@
         passagemDestino = null;
         sobraParaSomarInput.value = "";
         sobraEditadaManualmente = true;
+        itensDiariaSomadosNoSave = false;
       }
       if (document.getElementById("chkZerarAcumContas").checked) {
         estado.acumulado = 0;
@@ -4590,6 +4607,8 @@
         checkedIds.clear();
       }
       sobraEditadaManualmente = false;
+      itensDiariaSomadosNoSave = false;
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       render();
     });
     diariaInput.addEventListener("blur", () => {
@@ -4602,6 +4621,7 @@
       const limpo = sanitizarDigitacaoMoeda(sobraParaSomarInput.value);
       if (limpo !== sobraParaSomarInput.value) sobraParaSomarInput.value = limpo;
       sobraEditadaManualmente = true;
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
     });
     sobraParaSomarInput.addEventListener("blur", () => {
       sobraParaSomarInput.value = formatarValorInput(sobraParaSomarInput.value, true);
@@ -4612,6 +4632,7 @@
       const limpo = sanitizarDigitacaoMoeda(totalAcumuladoInput.value);
       if (limpo !== totalAcumuladoInput.value) totalAcumuladoInput.value = limpo;
       estado.acumulado = parseMoedaBR(totalAcumuladoInput.value);
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       atualizarResumoContas();
     });
     totalAcumuladoInput.addEventListener("blur", () => {
@@ -4656,6 +4677,16 @@
     });
     ativarEnterParaConfirmar(acumuladoDiariaInput);
 
+    const metaAlvoInputEl = document.getElementById("metaValorAlvoInput");
+    if (metaAlvoInputEl) {
+      metaAlvoInputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          confirmarConfiguracaoMeta();
+        }
+      });
+    }
+
     carregarEstadoLocal();
     atualizarSnapshotDiarioSalvo();
     checkedIds.clear();
@@ -4665,6 +4696,7 @@
     if (dataReferenciaInput) {
       dataReferenciaInput.value = formatarDataISO(new Date());
       dataReferenciaInput.addEventListener("change", () => {
+        setBotaoSalvarEstado(false);
         mostrarToast(`Data do relatório ajustada para ${formatarDataBRFromISO(dataReferenciaInput.value)}.`);
       });
     }
