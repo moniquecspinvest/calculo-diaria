@@ -56,6 +56,7 @@
       padding: 30px 22px;
       display: flex;
       justify-content: center;
+      transition: background 0.3s ease;
     }
 
     .app {
@@ -78,6 +79,7 @@
       border-radius: 24px;
       padding: 26px 28px;
       box-shadow: 0 18px 40px rgba(79, 70, 229, .24);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
     }
 
     header::after {
@@ -1172,6 +1174,15 @@
       font-size: 0.92rem;
     }
 
+    .btn-primary.salvo,
+    body[data-aba="aba1"] .btn-primary.salvo,
+    body[data-aba="aba2"] .btn-primary.salvo {
+      background: linear-gradient(120deg, #f59e0b, #d97706);
+      border-color: #b45309;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, .28);
+    }
+
     .btn-secondary {
       background: #ffffff;
       color: #334155;
@@ -1377,7 +1388,6 @@
       box-shadow: 0 7px 16px rgba(16, 185, 129, .24);
     }
 
-
     .meta10k-section {
       grid-column: 1 / -1;
       display: none;
@@ -1389,6 +1399,260 @@
       display: flex;
     }
 
+    .meta10k-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 48%, #064e3b 100%);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 22px;
+      padding: 20px 22px;
+      color: #ffffff;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: nowrap;
+    }
+
+    .meta10k-hero::before {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.28), transparent 70%);
+      right: -60px;
+      top: -90px;
+      pointer-events: none;
+    }
+
+    .meta10k-hero-info {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .meta10k-hero-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta10k-hero-val {
+      font-size: clamp(1.7rem, 4.5vw, 2.3rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      line-height: 1.05;
+    }
+
+    .meta10k-hero-sub {
+      font-size: 0.8rem;
+      color: rgba(226, 232, 240, 0.85);
+      font-weight: 600;
+    }
+
+    .meta10k-gear-btn {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 15px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .meta10k-gear-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 26px rgba(16, 185, 129, 0.45);
+    }
+
+    .meta10k-gear-btn svg {
+      transition: transform 0.3s ease;
+    }
+
+    .meta10k-gear-btn.open svg {
+      transform: rotate(90deg);
+    }
+
+    .meta10k-config-panel {
+      display: none;
+      background: linear-gradient(180deg, #0f172a 0%, #172036 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.42);
+      border-radius: 20px;
+      padding: 18px;
+      color: #f8fafc;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .meta10k-config-panel.open {
+      display: flex;
+    }
+
+    .meta10k-config-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meta10k-config-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #ecfdf5;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta10k-config-close {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .meta10k-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(2, 6, 23, 0.45);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .meta10k-mode-btn {
+      padding: 10px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .meta10k-mode-btn.active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border-color: #6ee7b7;
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
+    }
+
+    .meta10k-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    @media (max-width: 640px) {
+      .meta10k-quick-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .meta10k-quick-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #d1fae5;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .meta10k-quick-btn:hover {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .meta10k-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1.5px solid rgba(52, 211, 153, 0.45);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .meta10k-input-row span {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+
+    .meta10k-input-row input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .meta10k-input-row input::placeholder {
+      color: #64748b;
+    }
+
+    .meta10k-config-hint {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    .meta10k-config-actions {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 10px;
+    }
+
+    .meta10k-confirm-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: 1px solid #6ee7b7;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(16, 185, 129, 0.3);
+    }
+
     .meta10k-stats {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1396,11 +1660,11 @@
     }
 
     .meta10k-progress-wrap {
-      background: #ffffff;
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 1px solid rgba(99, 91, 255, 0.35);
       border-radius: 18px;
       padding: 16px 18px;
-      box-shadow: var(--shadow);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1414,24 +1678,30 @@
       flex-wrap: wrap;
       font-size: 0.9rem;
       font-weight: 700;
-      color: var(--text);
+      color: #f8fafc;
+    }
+
+    .meta10k-progress-top span:last-child {
+      color: #6ee7b7;
+      font-weight: 800;
     }
 
     .meta10k-bar-bg {
       width: 100%;
-      height: 14px;
-      background: #eef2ff;
+      height: 15px;
+      background: rgba(255, 255, 255, 0.1);
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid #dbeafe;
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .meta10k-bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #635bff 0%, #10b981 100%);
+      background: linear-gradient(90deg, #635bff 0%, #06b6d4 50%, #10b981 100%);
       border-radius: 999px;
-      transition: width 0.25s ease;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.55);
+      transition: width 0.3s ease;
     }
 
     .meta10k-toolbar {
@@ -1466,9 +1736,9 @@
     }
 
     .meta10k-filter-btn.active {
-      background: #ffffff;
-      color: var(--accent-dark);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: #6ee7b7;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
     }
 
     .meta10k-bottom-actions {
@@ -1525,8 +1795,8 @@
 
     .meta-tile {
       position: relative;
-      background: #f8faff;
-      border: 1.5px solid #dbe4f3;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1.5px solid #cbd5e1;
       border-radius: 13px;
       padding: 12px 4px;
       display: flex;
@@ -1535,13 +1805,14 @@
       justify-content: center;
       cursor: pointer;
       user-select: none;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
       transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease, border-color 0.14s ease;
     }
 
     .meta-tile:hover {
       transform: translateY(-2px);
-      border-color: #a5b4fc;
-      box-shadow: 0 6px 14px rgba(99, 91, 255, 0.12);
+      border-color: #10b981;
+      box-shadow: 0 8px 16px rgba(16, 185, 129, 0.16);
     }
 
     .meta-tile:active {
@@ -1559,22 +1830,22 @@
     .meta-tile .tile-num {
       font-size: 1rem;
       font-weight: 800;
-      color: var(--text);
+      color: #0f172a;
       line-height: 1.1;
     }
 
     .meta-tile.done {
-      background: linear-gradient(135deg, #d1fae5, #ecfdf5);
-      border-color: #34d399;
-      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.16);
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-color: #6ee7b7;
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
     }
 
     .meta-tile.done .tile-rs {
-      color: #059669;
+      color: rgba(236, 253, 245, 0.9);
     }
 
     .meta-tile.done .tile-num {
-      color: #065f46;
+      color: #ffffff;
       text-decoration: line-through;
     }
 
@@ -1583,13 +1854,143 @@
       position: absolute;
       top: 4px;
       right: 5px;
-      font-size: 0.65rem;
+      font-size: 0.66rem;
       font-weight: 900;
-      color: #047857;
+      color: #ffffff;
     }
 
     .main-finance-hidden {
       display: none !important;
+    }
+
+    /* ===== UPGRADE TECNOLÓGICO LUXO (MAICON, MONIQUE & QUADRADINHOS) ===== */
+    body[data-aba="aba1"] {
+      background:
+        radial-gradient(circle at 8% 0%, rgba(56, 189, 248, .18), transparent 32rem),
+        radial-gradient(circle at 92% 8%, rgba(79, 70, 229, .18), transparent 30rem),
+        radial-gradient(circle at 50% 100%, rgba(13, 148, 136, .12), transparent 36rem),
+        #eef3fb;
+    }
+
+    body[data-aba="aba1"] header {
+      background: linear-gradient(125deg, #090e1a 0%, #1e1b4b 52%, #0f766e 100%);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, .28), inset 0 1px 0 rgba(255, 255, 255, .14);
+    }
+
+    body[data-aba="aba2"] {
+      background:
+        radial-gradient(circle at 8% 0%, rgba(168, 85, 247, .16), transparent 32rem),
+        radial-gradient(circle at 92% 8%, rgba(219, 39, 119, .14), transparent 30rem),
+        radial-gradient(circle at 50% 100%, rgba(79, 70, 229, .1), transparent 36rem),
+        #f5f2fa;
+    }
+
+    body[data-aba="aba2"] header {
+      background: linear-gradient(125deg, #130b24 0%, #3b0764 52%, #831843 100%);
+      border: 1px solid rgba(232, 121, 249, 0.3);
+      box-shadow: 0 20px 44px rgba(59, 7, 100, .28), inset 0 1px 0 rgba(255, 255, 255, .14);
+    }
+
+    body[data-aba="aba1"] .card,
+    body[data-aba="aba2"] .card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, .07), inset 0 1px 0 rgba(255, 255, 255, .9);
+    }
+
+    body[data-aba="aba2"] .tab-btn.active {
+      background: linear-gradient(120deg, #6d28d9, #be185d);
+      box-shadow: 0 8px 18px rgba(109, 40, 217, .28);
+    }
+
+    body[data-aba="aba1"] .tab-btn.active {
+      background: linear-gradient(120deg, #0f172a, #1d4ed8 65%, #0d9488);
+      box-shadow: 0 8px 18px rgba(29, 78, 216, .28);
+    }
+
+    body[data-aba="aba2"] .btn-primary,
+    body[data-aba="aba2"] .btn-somar-diaria:not(.somada),
+    body[data-aba="aba2"] .btn-add:not(.somada) {
+      background: linear-gradient(120deg, #4c1d95, #be185d);
+      border-color: #6d28d9;
+      box-shadow: 0 8px 20px rgba(131, 24, 67, .24);
+    }
+
+    body[data-aba="aba1"] .btn-primary,
+    body[data-aba="aba1"] .btn-somar-diaria:not(.somada),
+    body[data-aba="aba1"] .btn-add:not(.somada) {
+      background: linear-gradient(120deg, #0f172a, #1d4ed8 65%, #0d9488);
+      border-color: #1e3a8a;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, .24);
+    }
+
+    /* Quadradinhos tecnológicos idênticos ao print */
+    .meta-tile {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 10px 3px 9px;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .meta-tile .tile-rs {
+      color: #6366f1;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .meta-tile .tile-num {
+      color: #0f172a;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+    .meta-tile.done {
+      background: linear-gradient(145deg, #10b981 0%, #059669 100%);
+      border-color: #047857;
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* Modal de encaminhamento da Meta */
+    .share-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 4px;
+    }
+    .share-opt-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .share-opt-btn.whatsapp { background: #dcfce7; color: #166534; }
+    .share-opt-btn.email { background: #dbeafe; color: #1e40af; }
+    .share-opt-btn.copy { background: #f1f5f9; color: #0f172a; }
+    .share-opt-btn.img { background: #fef3c7; color: #92400e; }
+    .share-opt-btn.native {
+      grid-column: 1 / -1;
+      background: linear-gradient(120deg, #4f46e5, #6366f1);
+      color: #ffffff;
+    }
+    .meta-report-preview {
+      width: 100%;
+      height: 125px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      padding: 10px;
+      font-size: 0.8rem;
+      color: #1e293b;
+      resize: none;
+      outline: none;
     }
 
     @media (max-width: 760px) {
@@ -1643,7 +2044,7 @@
     }
   </style>
 </head>
-<body>
+<body data-aba="aba1">
   <main class="app">
     <header>
       <div class="header-top">
@@ -1812,7 +2213,7 @@
 
     <section class="actions">
       <button class="btn-share" type="button" onclick="compartilharRelatorio()">↗ Compartilhar relatório</button>
-      <button class="btn-primary" type="button" onclick="salvarNaNuvemManual()">☁ Salvar</button>
+      <button class="btn-primary" type="button" id="btnSalvarManual" onclick="salvarNaNuvemManual()">☁ Salvar</button>
       <button class="btn-secondary" type="button" onclick="zerarValor()">Zerar</button>
       <button class="btn-close-draft" type="button" onclick="fecharSimulacao()">
         <span>✕ Fechar</span>
@@ -1820,7 +2221,56 @@
       </button>
     </section>
 
-    <section class="meta10k-section" id="meta10kSection" aria-label="Desafio Meta 10 Mil">
+    <section class="meta10k-section" id="meta10kSection" aria-label="Desafio Meta">
+      <div class="meta10k-hero">
+        <div class="meta10k-hero-info">
+          <div class="meta10k-hero-tag">🏆 META ATUAL</div>
+          <div class="meta10k-hero-val" id="metaHeroValor">R$ 10.011,00</div>
+          <div class="meta10k-hero-sub" id="metaHeroSub">Álbum sequencial • 1 a 141 quadros</div>
+        </div>
+        <button type="button" class="meta10k-gear-btn" id="btnToggleMetaConfig" onclick="toggleMetaConfigPanel()" aria-label="Configurar Meta" title="Configurar Meta">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.68.3 1.15.96 1.2 1.71H21a2 2 0 1 1 0 4h-.09c-.75.05-1.41.52-1.51 1.29z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="meta10k-config-panel" id="meta10kConfigPanel">
+        <div class="meta10k-config-header">
+          <div class="meta10k-config-title">⚙️ Configurar Tabela de Metas</div>
+          <button type="button" class="meta10k-config-close" onclick="toggleMetaConfigPanel(false)">Fechar</button>
+        </div>
+
+        <div class="meta10k-mode-tabs">
+          <button type="button" class="meta10k-mode-btn" id="metaModeNova" onclick="setMetaConfigModo('nova')">Nova Tabela (Do Zero)</button>
+          <button type="button" class="meta10k-mode-btn active" id="metaModeAcrescentar" onclick="setMetaConfigModo('acrescentar')">Acrescentar à Atual</button>
+        </div>
+
+        <div class="meta10k-quick-grid">
+          <button type="button" class="meta10k-quick-btn" onclick="selecionarAtalhoMeta(10000)">10k</button>
+          <button type="button" class="meta10k-quick-btn" onclick="selecionarAtalhoMeta(20000)">20k</button>
+          <button type="button" class="meta10k-quick-btn" onclick="selecionarAtalhoMeta(30000)">30k</button>
+          <button type="button" class="meta10k-quick-btn" onclick="selecionarAtalhoMeta(50000)">50k</button>
+          <button type="button" class="meta10k-quick-btn" onclick="selecionarAtalhoMeta(100000)">100k</button>
+          <button type="button" class="meta10k-quick-btn" onclick="selecionarAtalhoMeta(1000000)">1 Milhão</button>
+        </div>
+
+        <div class="meta10k-input-row">
+          <span id="metaInputPrefix">Alvo (R$):</span>
+          <input type="text" id="metaValorAlvoInput" inputmode="decimal" autocomplete="off" placeholder="Ex: 10000 ou 10k" />
+        </div>
+
+        <div class="meta10k-config-hint" id="metaConfigHint">
+          Digite um valor (ex.: 10000 ou 10k) ou toque em um atalho. Os quadros pagos que couberem no novo limite serão preservados.
+        </div>
+
+        <div class="meta10k-config-actions">
+          <button type="button" class="meta10k-confirm-btn" id="metaConfirmarBtn" onclick="confirmarConfiguracaoMeta()">✓ Confirmar alteração</button>
+          <button type="button" class="meta10k-config-close" onclick="toggleMetaConfigPanel(false)" style="padding:12px 14px;font-size:0.86rem;">Cancelar</button>
+        </div>
+      </div>
+
       <div class="meta10k-stats">
         <div class="bill-stat-card tone-green">
           <div class="stat-label">Total acumulado</div>
@@ -1830,7 +2280,7 @@
         <div class="bill-stat-card tone-red" id="metaFaltaCard">
           <div class="stat-label">Falta para a meta</div>
           <div class="stat-value" id="metaFalta">R$ 10.011,00</div>
-          <div class="stat-sub">Meta total: R$ 10.011,00</div>
+          <div class="stat-sub" id="metaFaltaSub">Meta total: R$ 10.011,00</div>
         </div>
         <div class="bill-stat-card tone-blue">
           <div class="stat-label">Quadros pagos</div>
@@ -1840,13 +2290,13 @@
         <div class="bill-stat-card tone-purple">
           <div class="stat-label">Progresso</div>
           <div class="stat-value" id="metaPercentual">0,00%</div>
-          <div class="stat-sub">Álbum 1 a 141</div>
+          <div class="stat-sub" id="metaAlbumSub">Álbum 1 a 141</div>
         </div>
       </div>
 
       <div class="meta10k-progress-wrap">
         <div class="meta10k-progress-top">
-          <span>🎯 Desafio Meta 10 Mil — Escolha um valor, deposite e risque!</span>
+          <span>🎯 Desafio Contínuo — Escolha um valor, deposite e risque!</span>
           <span id="metaBarLabel">R$ 0,00 de R$ 10.011,00</span>
         </div>
         <div class="meta10k-bar-bg">
@@ -1952,6 +2402,23 @@
       <div class="modal-actions">
         <button class="btn-secondary" type="button" onclick="fecharModalNovaConta()">Cancelar</button>
         <button class="btn-primary" type="button" onclick="confirmarNovaConta()">Adicionar conta</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="metaReportModal" role="dialog" aria-modal="true" onclick="if(event.target.id==='metaReportModal') fecharModalRelatorioMeta()">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <h3>📤 Enviar Relatório da Meta</h3>
+        <button type="button" class="btn-delete-bill" onclick="fecharModalRelatorioMeta()" aria-label="Fechar">×</button>
+      </div>
+      <textarea id="metaReportPreview" class="meta-report-preview" readonly></textarea>
+      <div class="share-options-grid">
+        <button type="button" class="share-opt-btn whatsapp" onclick="enviarMetaWhatsApp()">💬 WhatsApp</button>
+        <button type="button" class="share-opt-btn email" onclick="enviarMetaEmail()">✉️ E-mail</button>
+        <button type="button" class="share-opt-btn copy" onclick="copiarMetaRelatorio()">📋 Copiar texto</button>
+        <button type="button" class="share-opt-btn img" onclick="baixarImagemMetaRelatorio()">🖼️ Baixar imagem</button>
+        <button type="button" class="share-opt-btn native" onclick="enviarMetaNativo()">🚀 Escolher aplicativo para enviar...</button>
       </div>
     </div>
   </div>
@@ -2261,6 +2728,21 @@
       label.textContent = texto;
     }
 
+    let botaoSalvoAtual = false;
+
+    function setBotaoSalvarEstado(salvo) {
+      botaoSalvoAtual = !!salvo;
+      const btn = document.getElementById("btnSalvarManual");
+      if (!btn) return;
+      if (salvo) {
+        btn.classList.add("salvo");
+        btn.textContent = "✓ Salvo";
+      } else {
+        btn.classList.remove("salvo");
+        btn.textContent = "☁ Salvar";
+      }
+    }
+
     function aplicarObjetoEstado(parsed) {
       if (!parsed || typeof parsed !== "object") return false;
       if (typeof parsed.mes === "number") estado.mes = parsed.mes;
@@ -2360,11 +2842,20 @@
     function salvarNaNuvemManual() {
       if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
       const diaria = getDiariaCalculo();
+      const itemPass = getItensAtuais().find((i) => i.id === "passagem");
+      const valorPass = itemPass ? (Number(itemPass.valorFixo) || 0) : 0;
+
       getItensAtuais().forEach((item) => {
         if (item.id === "outros" || !checkedIds.has(item.id)) return;
+        if (item.id === "passagem" && passagemDestino === "reserva") return;
         const val = calcularValorItem(item, diaria);
         estado.acumuladoItens[item.id] = Number(((Number(estado.acumuladoItens[item.id]) || 0) + val).toFixed(2));
       });
+
+      if (passagemDestino === "reserva" && valorPass > 0) {
+        estado.acumuladoItens["reserva"] = Number(((Number(estado.acumuladoItens["reserva"]) || 0) + valorPass).toFixed(2));
+      }
+
       if (diaria > 0) {
         const valorOutros = calcularTotalOutrosPrevistos(diaria);
         if (valorOutros > 0) {
@@ -2373,6 +2864,7 @@
       }
       render();
       salvarEstado(true);
+      setBotaoSalvarEstado(true);
     }
 
     function iniciarSincronizacaoFirebase() {
@@ -2460,24 +2952,63 @@
         sobraEditadaManualmente,
         dataRefVal: (dataReferenciaInput && dataReferenciaInput.value) || formatarDataISO(new Date()),
         syncClass: badge ? badge.className : "sync-badge",
-        syncText: label ? label.textContent : "Pronto p/ salvar"
+        syncText: label ? label.textContent : "Pronto p/ salvar",
+        botaoSalvo: botaoSalvoAtual
       };
     }
 
-    // ===== META 10K (3ª ABA DE TESTE) =====
+    // ===== META 10K / DINÂMICA (3ª ABA) =====
     const META10K_STORAGE_KEY = "meta_10k_familia_pereira_v1";
-    const META10K_TOTAL = 10011;
+    let metaMaxN = 141;
+    let metaTotalAlvo = 10011;
     let meta10kPagos = new Set();
     let meta10kHistorico = [];
     let meta10kFiltro = "todos";
+    let metaConfigModo = "acrescentar";
+
+    function calcularNParaMeta(valorAlvo) {
+      const alvo = Math.max(1, Number(valorAlvo) || 10011);
+      let n = Math.ceil((-1 + Math.sqrt(1 + 8 * alvo)) / 2);
+      if (n < 1) n = 1;
+      return n;
+    }
+
+    function calcularTotalSequencial(n) {
+      return (n * (n + 1)) / 2;
+    }
+
+    function parseValorMetaInput(raw) {
+      if (!raw) return 0;
+      let s = String(raw).trim().toLowerCase().replace(/r\$/g, "").replace(/\s+/g, "");
+      let mult = 1;
+      if (s.endsWith("milhao") || s.endsWith("milhão") || s.endsWith("m")) {
+        mult = 1000000;
+        s = s.replace(/(milhao|milhão|m)$/g, "");
+      } else if (s.endsWith("k")) {
+        mult = 1000;
+        s = s.replace(/k$/g, "");
+      }
+      if (s.includes(",") && s.includes(".")) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else if (s.includes(",")) {
+        s = s.replace(",", ".");
+      }
+      const num = parseFloat(s);
+      if (!Number.isFinite(num) || num <= 0) return 0;
+      return num * mult;
+    }
 
     function carregarMeta10k() {
       try {
         const salvo = localStorage.getItem(META10K_STORAGE_KEY);
         if (salvo) {
           const parsed = JSON.parse(salvo);
-          if (Array.isArray(parsed.pagos)) meta10kPagos = new Set(parsed.pagos);
-          if (Array.isArray(parsed.historico)) meta10kHistorico = parsed.historico;
+          if (typeof parsed.maxN === "number" && parsed.maxN >= 1) {
+            metaMaxN = Math.floor(parsed.maxN);
+            metaTotalAlvo = calcularTotalSequencial(metaMaxN);
+          }
+          if (Array.isArray(parsed.pagos)) meta10kPagos = new Set(parsed.pagos.filter((n) => n >= 1 && n <= metaMaxN));
+          if (Array.isArray(parsed.historico)) meta10kHistorico = parsed.historico.filter((n) => n >= 1 && n <= metaMaxN);
         }
       } catch (e) {}
     }
@@ -2485,10 +3016,80 @@
     function salvarMeta10k() {
       try {
         localStorage.setItem(META10K_STORAGE_KEY, JSON.stringify({
+          maxN: metaMaxN,
+          totalAlvo: metaTotalAlvo,
           pagos: Array.from(meta10kPagos),
           historico: meta10kHistorico.slice(-50)
         }));
       } catch (e) {}
+    }
+
+    function toggleMetaConfigPanel(forceState) {
+      const panel = document.getElementById("meta10kConfigPanel");
+      const btn = document.getElementById("btnToggleMetaConfig");
+      if (!panel || !btn) return;
+      const vaiAbrir = typeof forceState === "boolean" ? forceState : !panel.classList.contains("open");
+      panel.classList.toggle("open", vaiAbrir);
+      btn.classList.toggle("open", vaiAbrir);
+      if (vaiAbrir) {
+        const inp = document.getElementById("metaValorAlvoInput");
+        if (inp) setTimeout(() => inp.focus(), 80);
+      }
+    }
+
+    function setMetaConfigModo(modo) {
+      metaConfigModo = modo === "nova" ? "nova" : "acrescentar";
+      document.getElementById("metaModeNova").classList.toggle("active", metaConfigModo === "nova");
+      document.getElementById("metaModeAcrescentar").classList.toggle("active", metaConfigModo === "acrescentar");
+      const prefix = document.getElementById("metaInputPrefix");
+      const hint = document.getElementById("metaConfigHint");
+      const btn = document.getElementById("metaConfirmarBtn");
+      if (metaConfigModo === "nova") {
+        if (prefix) prefix.textContent = "Nova meta (R$):";
+        if (hint) hint.textContent = "Cria uma nova tabela do zero para o valor informado (os quadros pagos serão zerados).";
+        if (btn) btn.textContent = "✓ Criar Nova Tabela";
+      } else {
+        if (prefix) prefix.textContent = "Ajustar / + (R$):";
+        if (hint) hint.textContent = "Soma o valor à meta atual (ex.: 10k) e recalcula os quadros. Opção 1: mantém todos os quadros pagos que couberem no novo limite.";
+        if (btn) btn.textContent = "✓ Confirmar alteração";
+      }
+    }
+
+    function selecionarAtalhoMeta(valor) {
+      const inp = document.getElementById("metaValorAlvoInput");
+      if (inp) inp.value = String(valor);
+    }
+
+    function confirmarConfiguracaoMeta() {
+      const inp = document.getElementById("metaValorAlvoInput");
+      const valorDigitado = parseValorMetaInput(inp ? inp.value : "");
+      if (valorDigitado <= 0) {
+        mostrarToast("Informe um valor válido (ex: 10000 ou 10k).");
+        if (inp) inp.focus();
+        return;
+      }
+
+      if (metaConfigModo === "nova") {
+        const novoN = calcularNParaMeta(valorDigitado);
+        metaMaxN = novoN;
+        metaTotalAlvo = calcularTotalSequencial(metaMaxN);
+        meta10kPagos.clear();
+        meta10kHistorico = [];
+        mostrarToast(`Nova tabela criada: ${fmtBRL(metaTotalAlvo)} (1 a ${metaMaxN}).`);
+      } else {
+        const novoAlvo = metaTotalAlvo + valorDigitado;
+        const novoN = calcularNParaMeta(novoAlvo);
+        metaMaxN = novoN;
+        metaTotalAlvo = calcularTotalSequencial(metaMaxN);
+        meta10kPagos = new Set(Array.from(meta10kPagos).filter((n) => n >= 1 && n <= metaMaxN));
+        meta10kHistorico = meta10kHistorico.filter((n) => n >= 1 && n <= metaMaxN);
+        mostrarToast(`Meta atualizada: ${fmtBRL(metaTotalAlvo)} (1 a ${metaMaxN}).`);
+      }
+
+      if (inp) inp.value = "";
+      salvarMeta10k();
+      renderMeta10k();
+      toggleMetaConfigPanel(false);
     }
 
     function toggleQuadroMeta(num) {
@@ -2530,28 +3131,40 @@
         mostrarToast("A tabela já está zerada.");
         return;
       }
-      if (!confirm("Deseja zerar todos os quadros marcados da Meta 10k?")) return;
+      if (!confirm("Deseja zerar todos os quadros marcados da Meta?")) return;
       meta10kPagos.clear();
       meta10kHistorico = [];
       salvarMeta10k();
       renderMeta10k();
-      mostrarToast("Tabela Meta 10k zerada!");
+      mostrarToast("Tabela Meta zerada!");
     }
 
     function renderMeta10k() {
       let soma = 0;
       meta10kPagos.forEach((n) => { soma += Number(n) || 0; });
       const qtd = meta10kPagos.size;
-      const falta = Math.max(0, META10K_TOTAL - soma);
-      const pct = Math.min(100, (soma / META10K_TOTAL) * 100);
+      const falta = Math.max(0, metaTotalAlvo - soma);
+      const pct = metaTotalAlvo > 0 ? Math.min(100, (soma / metaTotalAlvo) * 100) : 0;
+
+      const heroVal = document.getElementById("metaHeroValor");
+      const heroSub = document.getElementById("metaHeroSub");
+      if (heroVal) heroVal.textContent = fmtBRL(metaTotalAlvo);
+      if (heroSub) heroSub.textContent = `Álbum sequencial • 1 a ${metaMaxN} quadros`;
 
       document.getElementById("metaAcumulado").textContent = fmtBRL(soma);
       document.getElementById("metaFalta").textContent = fmtBRL(falta);
-      document.getElementById("metaQtdPagos").textContent = `${qtd} / 141`;
-      document.getElementById("metaQtdRestantes").textContent = `${141 - qtd} pendentes`;
+      const faltaSub = document.getElementById("metaFaltaSub");
+      if (faltaSub) faltaSub.textContent = `Meta total: ${fmtBRL(metaTotalAlvo)}`;
+      document.getElementById("metaQtdPagos").textContent = `${qtd} / ${metaMaxN}`;
+      document.getElementById("metaQtdRestantes").textContent = `${metaMaxN - qtd} pendentes`;
       document.getElementById("metaPercentual").textContent = fmtPct(pct);
-      document.getElementById("metaBarLabel").textContent = `${fmtBRL(soma)} de ${fmtBRL(META10K_TOTAL)}`;
+      const albumSub = document.getElementById("metaAlbumSub");
+      if (albumSub) albumSub.textContent = `Álbum 1 a ${metaMaxN}`;
+      document.getElementById("metaBarLabel").textContent = `${fmtBRL(soma)} de ${fmtBRL(metaTotalAlvo)}`;
       document.getElementById("metaBarFill").style.width = `${pct.toFixed(2)}%`;
+
+      const fTodos = document.getElementById("metaFilterTodos");
+      if (fTodos) fTodos.textContent = `Todos (${metaMaxN})`;
 
       const faltaCard = document.getElementById("metaFaltaCard");
       if (faltaCard) faltaCard.classList.toggle("cleared", falta === 0);
@@ -2559,7 +3172,8 @@
       const grid = document.getElementById("meta10kGrid");
       if (!grid) return;
       grid.innerHTML = "";
-      for (let i = 1; i <= 141; i++) {
+      const limitRender = Math.min(metaMaxN, 2000);
+      for (let i = 1; i <= limitRender; i++) {
         const isDone = meta10kPagos.has(i);
         if (meta10kFiltro === "pendentes" && isDone) continue;
         if (meta10kFiltro === "feitos" && !isDone) continue;
@@ -2587,9 +3201,9 @@
       let soma = 0;
       meta10kPagos.forEach((n) => { soma += Number(n) || 0; });
       const qtd = meta10kPagos.size;
-      const pendentes = 141 - qtd;
-      const falta = Math.max(0, META10K_TOTAL - soma);
-      const pct = Math.min(100, (soma / META10K_TOTAL) * 100);
+      const pendentes = Math.max(0, metaMaxN - qtd);
+      const falta = Math.max(0, metaTotalAlvo - soma);
+      const pct = metaTotalAlvo > 0 ? Math.min(100, (soma / metaTotalAlvo) * 100) : 0;
       const agora = new Date();
       const dataStr = agora.toLocaleDateString("pt-BR");
 
@@ -2606,10 +3220,10 @@
       ctx.fillStyle = "#0f172a";
       ctx.textAlign = "center";
       ctx.font = "800 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      ctx.fillText("RELATÓRIO OFICIAL • DESAFIO META 10K", W / 2, 58);
+      ctx.fillText("RELATÓRIO OFICIAL • DESAFIO META", W / 2, 58);
       ctx.fillStyle = "#64748b";
       ctx.font = "500 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      ctx.fillText("Família Pereira • Desafio 141 Quadros (Meta: R$ 10.011,00)", W / 2, 88);
+      ctx.fillText("Família Pereira • Desafio " + metaMaxN + " Quadros (Meta: " + fmtBRL(metaTotalAlvo) + ")", W / 2, 88);
 
       const bx = 42, by = 114, bw = W - 84, bh = 186;
       const grad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
@@ -2637,8 +3251,8 @@
       const cardW = (W - 84 - gap * 3) / 4;
       const stats = [
         { label: "TOTAL ACUMULADO", val: fmtBRL(soma), sub: "Soma de " + qtd + " quadros pagos", color: "#059669" },
-        { label: "FALTA PARA A META", val: fmtBRL(falta), sub: "Meta total: R$ 10.011,00", color: falta === 0 ? "#059669" : "#dc2626" },
-        { label: "QUADROS PAGOS", val: qtd + " / 141", sub: pendentes + " quadros pendentes", color: "#0f172a" },
+        { label: "FALTA PARA A META", val: fmtBRL(falta), sub: "Meta total: " + fmtBRL(metaTotalAlvo), color: falta === 0 ? "#059669" : "#dc2626" },
+        { label: "QUADROS PAGOS", val: qtd + " / " + metaMaxN, sub: pendentes + " quadros pendentes", color: "#0f172a" },
         { label: "PROGRESSO GERAL", val: fmtPct(pct), sub: "", color: "#4f46e5", isBar: true }
       ];
 
@@ -2673,7 +3287,7 @@
           }
           ctx.fillStyle = "#64748b";
           ctx.font = "500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-          ctx.fillText("Meta: R$ 10.011,00", cx + 18, cardY + 132);
+          ctx.fillText("Meta: " + fmtBRL(metaTotalAlvo), cx + 18, cardY + 132);
         } else {
           ctx.fillStyle = "#64748b";
           ctx.font = "500 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
@@ -2684,7 +3298,7 @@
       ctx.textAlign = "center";
       ctx.fillStyle = "#0f172a";
       ctx.font = "800 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      ctx.fillText("ÁLBUM DE CONQUISTAS (1 a 141)", W / 2, 536);
+      ctx.fillText("ÁLBUM DE CONQUISTAS (1 a " + metaMaxN + ")", W / 2, 536);
       ctx.fillStyle = "#64748b";
       ctx.font = "500 19px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.fillText("Quadradinhos verdes (✓) já foram pagos e depositados", W / 2, 568);
@@ -2694,7 +3308,7 @@
       const tileW = (gridW - tileGap * (cols - 1)) / cols;
       const tileH = 58;
 
-      for (let i = 1; i <= 141; i++) {
+      for (let i = 1; i <= Math.min(metaMaxN, 143); i++) {
         const idx = i - 1;
         const r = Math.floor(idx / cols);
         const c = idx % cols;
@@ -2726,7 +3340,7 @@
       ctx.textAlign = "center";
       ctx.fillStyle = "#1e1b4b";
       ctx.font = "700 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      ctx.fillText("A cada depósito, um passo mais perto dos R$ 10.011,00! 🚀", W / 2, 1368);
+      ctx.fillText("A cada depósito, um passo mais perto de " + fmtBRL(metaTotalAlvo) + "! 🚀", W / 2, 1368);
       ctx.fillStyle = "#64748b";
       ctx.font = "500 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.fillText("Gerado diretamente pelo app Finanças Família Pereira • " + agora.getFullYear(), W / 2, 1402);
@@ -2734,24 +3348,95 @@
       return { canvas, soma, qtd, falta, pct, dataStr };
     }
 
+    let ultimoRelatorioMetaTexto = "";
+    let ultimoRelatorioMetaBlob = null;
+
     async function compartilharRelatorioMeta10k() {
       const { canvas, soma, qtd, falta, pct, dataStr } = gerarCanvasRelatorioMeta10k();
       const textoResumo = [
-        `🏆 *Relatório • Desafio Meta 10k (${dataStr})*`,
+        `🏆 *Relatório • Desafio Meta (${dataStr})*`,
         `Família Pereira`,
         `✅ *Total acumulado:* ${fmtBRL(soma)}`,
         `🎯 *Falta para a meta:* ${fmtBRL(falta)}`,
-        `🧩 *Quadros pagos:* ${qtd} / 141 (${fmtPct(pct)})`
+        `🧩 *Quadros pagos:* ${qtd} / ${metaMaxN} (${fmtPct(pct)})`
       ].join("\n");
 
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (blob) {
-        const file = new File([blob], "relatorio-meta-10k.png", { type: "image/png" });
+      ultimoRelatorioMetaTexto = textoResumo;
+      const previewEl = document.getElementById("metaReportPreview");
+      if (previewEl) previewEl.value = textoResumo;
+
+      try {
+        ultimoRelatorioMetaBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      } catch (e) {
+        ultimoRelatorioMetaBlob = null;
+      }
+
+      const modal = document.getElementById("metaReportModal");
+      if (modal) {
+        modal.classList.add("show");
+      } else {
+        enviarMetaNativo();
+      }
+    }
+
+    function fecharModalRelatorioMeta() {
+      const modal = document.getElementById("metaReportModal");
+      if (modal) modal.classList.remove("show");
+    }
+
+    function enviarMetaWhatsApp() {
+      const url = "https://api.whatsapp.com/send?text=" + encodeURIComponent(ultimoRelatorioMetaTexto);
+      window.open(url, "_blank");
+    }
+
+    function enviarMetaEmail() {
+      const subject = encodeURIComponent("Relatório • Desafio Meta — Família Pereira");
+      const body = encodeURIComponent(ultimoRelatorioMetaTexto);
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+
+    function copiarMetaRelatorio() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ultimoRelatorioMetaTexto)
+          .then(() => mostrarToast("Relatório copiado!"))
+          .catch(() => fallbackCopyMeta());
+      } else {
+        fallbackCopyMeta();
+      }
+    }
+
+    function fallbackCopyMeta() {
+      const el = document.getElementById("metaReportPreview");
+      if (!el) return;
+      el.select();
+      document.execCommand("copy");
+      mostrarToast("Relatório copiado!");
+    }
+
+    function baixarImagemMetaRelatorio() {
+      if (!ultimoRelatorioMetaBlob) {
+        mostrarToast("Não foi possível gerar a imagem.");
+        return;
+      }
+      const url = URL.createObjectURL(ultimoRelatorioMetaBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "relatorio-meta-familia-pereira.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      mostrarToast("Imagem do relatório baixada!");
+    }
+
+    async function enviarMetaNativo() {
+      if (ultimoRelatorioMetaBlob) {
+        const file = new File([ultimoRelatorioMetaBlob], "relatorio-meta-familia-pereira.png", { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
-              title: "Relatório • Desafio Meta 10k",
-              text: textoResumo,
+              title: "Relatório • Desafio Meta",
+              text: ultimoRelatorioMetaTexto,
               files: [file]
             });
             return;
@@ -2759,31 +3444,24 @@
             if (e && e.name === "AbortError") return;
           }
         }
-        if (navigator.share) {
-          try {
-            await navigator.share({
-              title: "Relatório • Desafio Meta 10k",
-              text: textoResumo
-            });
-            return;
-          } catch (e) {
-            if (e && e.name === "AbortError") return;
-          }
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "relatorio-meta-10k.png";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-        mostrarToast("Imagem do relatório baixada!");
       }
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Relatório • Desafio Meta",
+            text: ultimoRelatorioMetaTexto
+          });
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      copiarMetaRelatorio();
     }
 
     function atualizarVisibilidadeAbas() {
       const isMeta = abaAtiva === "meta10k";
+      document.body.setAttribute("data-aba", abaAtiva);
       const mainEl = document.querySelector("main.app");
       if (mainEl) {
         Array.from(mainEl.children).forEach((el) => {
@@ -2842,6 +3520,7 @@
         const label = document.getElementById("syncText");
         if (badge) badge.className = mem.syncClass || "sync-badge online";
         if (label) label.textContent = mem.syncText || "Pronto p/ salvar";
+        setBotaoSalvarEstado(!!mem.botaoSalvo);
       } else {
         checkedIds = new Set();
         passagemParaReserva = false;
@@ -2854,6 +3533,7 @@
         sobraParaSomarInput.value = "";
         sobraEditadaManualmente = true;
         if (dataReferenciaInput) dataReferenciaInput.value = formatarDataISO(new Date());
+        setBotaoSalvarEstado(false);
         carregarEstadoLocal();
         atualizarSnapshotDiarioSalvo();
         iniciarSincronizacaoFirebase();
@@ -2929,7 +3609,7 @@
     }
 
     function itemSaiDoRepasse(itemId) {
-      return itemId === "nubank_acerto" || itemId === "passagem";
+      return itemId === "nubank_acerto";
     }
 
     function calcularTotaisDiaria(diaria) {
@@ -2950,15 +3630,28 @@
 
       totalMarcado = Number(totalMarcado.toFixed(2));
       deducaoRepasseContas = Number(deducaoRepasseContas.toFixed(2));
+
       const itemPass = getItensAtuais().find((i) => i.id === "passagem");
       const valorPassagem = itemPass ? (Number(itemPass.valorFixo) || 0) : 0;
-      const passagemVaiParaContas = passagemDestino === "contas" && checkedIds.has("passagem");
+      const passagemMarcada = checkedIds.has("passagem");
+      const passagemVaiParaTransfer = passagemMarcada && passagemDestino === "transfer";
+      const passagemVaiParaReserva = passagemMarcada && passagemDestino === "reserva";
+      const passagemVaiParaContas = passagemMarcada && passagemDestino === "contas";
+
       const aportePassagemContas = passagemVaiParaContas ? valorPassagem : 0;
+      const creditoPassagemTransfer = (passagemVaiParaTransfer || passagemVaiParaContas) ? valorPassagem : 0;
 
       const saldoRestanteParaMarcar = Number((diaria - totalMarcado).toFixed(2));
       const sobraBaseContas = diaria <= 0 ? 0 : Math.max(0, saldoRestanteParaMarcar);
-      const sobraParaContas = Number((sobraBaseContas + aportePassagemContas).toFixed(2));
-      const saldoLivre = diaria <= 0 ? 0 : Number((saldoRestanteParaMarcar + deducaoRepasseContas - aportePassagemContas).toFixed(2));
+
+      const deducaoPassagemSemDestino = !passagemMarcada ? valorPassagem : 0;
+      const sobraParaContas = Number(Math.max(0, sobraBaseContas - deducaoPassagemSemDestino + aportePassagemContas).toFixed(2));
+
+      const baseTransfer = Math.max(0, saldoRestanteParaMarcar - deducaoPassagemSemDestino);
+      const saldoLivre = diaria <= 0
+        ? 0
+        : Number((baseTransfer + deducaoRepasseContas + creditoPassagemTransfer).toFixed(2));
+
       const semSaldoRepasse = diaria <= 0 || (saldoRestanteParaMarcar < 0 && !passagemVaiParaContas);
 
       return {
@@ -2969,7 +3662,11 @@
         saldoRestanteParaMarcar,
         saldoLivre,
         semSaldoRepasse,
-        sobraParaContas
+        sobraParaContas,
+        passagemVaiParaTransfer,
+        passagemVaiParaReserva,
+        passagemVaiParaContas,
+        valorPassagem
       };
     }
 
@@ -2977,18 +3674,22 @@
       if (event) event.stopPropagation();
       const diaria = getDiariaCalculo();
       const itemPass = getItensAtuais().find((i) => i.id === "passagem");
-      const valorPass = itemPass ? itemPass.valorFixo : 30;
+      const valorPass = itemPass ? (Number(itemPass.valorFixo) || 30) : 30;
 
       if (passagemDestino === destino) {
         passagemDestino = null;
         passagemParaReserva = false;
         checkedIds.delete("passagem");
       } else {
-        const { totalMarcado } = calcularTotaisDiaria(diaria);
-        const semPassagem = checkedIds.has("passagem") ? Math.max(0, totalMarcado - valorPass) : totalMarcado;
-        if (diaria > 0 && semPassagem + valorPass > diaria + 0.009) {
-          mostrarToast("Sem saldo suficiente na diária para marcar Passagem.");
-          return;
+        if (destino === "reserva") {
+          const totaisAtual = calcularTotaisDiaria(diaria);
+          const semPassagem = checkedIds.has("passagem") && !passagemParaReserva
+            ? Math.max(0, totaisAtual.totalMarcado - valorPass)
+            : totaisAtual.totalMarcado;
+          if (diaria > 0 && semPassagem + valorPass > diaria + 0.009) {
+            mostrarToast("Sem saldo suficiente na diária para enviar Passagem à Reserva.");
+            return;
+          }
         }
         passagemDestino = destino;
         passagemParaReserva = destino === "reserva";
@@ -3059,7 +3760,7 @@
               </div>
             </div>
             <div class="passagem-actions" onclick="event.stopPropagation()">
-              <button type="button" class="passagem-btn btn-transfer" id="btnPassagemTransfer" onclick="selecionarDestinoPassagem('transfer', event)">Pago → transf.</button>
+              <button type="button" class="passagem-btn btn-transfer" id="btnPassagemTransfer" onclick="selecionarDestinoPassagem('transfer', event)">Transferir</button>
               <button type="button" class="passagem-btn btn-reserva" id="btnPassagemReserva" onclick="selecionarDestinoPassagem('reserva', event)">Enviar → Reserva</button>
               <button type="button" class="passagem-btn btn-contas" id="btnPassagemContas" onclick="selecionarDestinoPassagem('contas', event)">Enviar → Contas</button>
             </div>
@@ -3194,12 +3895,8 @@
         const ruleEl = row.querySelector(".item-rule");
         if (ruleEl) {
           if (item.id === "outros") ruleEl.textContent = "Não marcados";
-          else if (item.id === "passagem") {
-            ruleEl.textContent = `Fixo ${fmtBRL(item.valorFixo)}`;
-          }
-          else if (item.id === "nubank_acerto") {
-            ruleEl.textContent = `${fmtPct(item.pct)}`;
-          }
+          else if (item.id === "passagem") ruleEl.textContent = `Fixo ${fmtBRL(item.valorFixo)}`;
+          else if (item.id === "nubank_acerto") ruleEl.textContent = `${fmtPct(item.pct)}`;
           else if (itemSaiDoRepasse(item.id)) {
             const baseRule = item.tipo === "fixed" ? `Fixo ${fmtBRL(item.valorFixo)}` : `${fmtPct(item.pct)}`;
             ruleEl.textContent = `${baseRule}`;
@@ -3217,7 +3914,9 @@
         const pctEl = row.querySelector(".item-pct");
         if (pctEl) {
           if (bloqueadoPorSaldo) pctEl.textContent = "Sem saldo";
-          else if (item.id === "passagem" && passagemParaReserva) pctEl.textContent = "Na reserva";
+          else if (item.id === "passagem" && passagemDestino === "reserva") pctEl.textContent = "Na reserva";
+          else if (item.id === "passagem" && passagemDestino === "transfer") pctEl.textContent = "No Pix do dia";
+          else if (item.id === "passagem" && passagemDestino === "contas") pctEl.textContent = "Contas + Pix";
           else pctEl.textContent = diaria > 0 ? fmtPct((valorItem / diaria) * 100) : "";
         }
 
@@ -3229,7 +3928,7 @@
           const hintEl = row.querySelector("#passagemStatusHint");
           if (btnTransfer) {
             btnTransfer.classList.toggle("active-transfer", passagemDestino === "transfer");
-            btnTransfer.textContent = passagemDestino === "transfer" ? "✓ Pago → transf." : "Pago → transf.";
+            btnTransfer.textContent = passagemDestino === "transfer" ? "✓ Transferir" : "Transferir";
           }
           if (btnReserva) {
             btnReserva.classList.toggle("active-reserva", passagemDestino === "reserva");
@@ -3242,9 +3941,9 @@
             btnContas.textContent = isContasActive ? "✓ Enviar → Contas" : "Enviar → Contas";
           }
           if (hintEl) {
-            if (passagemDestino === "transfer") hintEl.textContent = "Escolha o destino • Transferência";
-            else if (passagemDestino === "reserva") hintEl.textContent = "Escolha o destino • Reserva";
-            else if (passagemDestino === "contas") hintEl.textContent = "Escolha o destino • Contas";
+            if (passagemDestino === "transfer") hintEl.textContent = "Destino • Somente Transferir (Pix do dia)";
+            else if (passagemDestino === "reserva") hintEl.textContent = "Destino • Somente Reserva de Emergência";
+            else if (passagemDestino === "contas") hintEl.textContent = "Destino • Contas + Transferir (Pix do dia)";
             else hintEl.textContent = "Escolha o destino";
           }
         }
@@ -3286,19 +3985,19 @@
         banner.className = "budget-banner over";
         statusTxt.textContent = "Diária excedida";
         remTxt.textContent = fmtBRL(saldoRestanteParaMarcar);
-      } else if (sobraParaContas <= 0.009) {
+      } else if (saldoRestanteParaMarcar <= 0.009) {
         banner.className = "budget-banner depleted";
-        statusTxt.textContent = "Diária esgotada p/ contas";
+        statusTxt.textContent = "Diária esgotada";
         remTxt.textContent = fmtBRL(0);
       } else {
         banner.className = "budget-banner";
         statusTxt.textContent = "Saldo da diária";
-        remTxt.textContent = fmtBRL(sobraParaContas);
+        remTxt.textContent = fmtBRL(saldoRestanteParaMarcar);
       }
 
       const arrowEl = document.getElementById("budgetArrow");
       if (diaria > 0) {
-        const valorAtualBanner = saldoRestanteParaMarcar < 0 ? saldoRestanteParaMarcar : sobraParaContas;
+        const valorAtualBanner = saldoRestanteParaMarcar;
         let direcao = "";
         if (
           ultimaDiariaBanner !== null &&
@@ -3783,7 +4482,7 @@
         if (item.id === "passagem") {
           if (passagemDestino === "reserva" || passagemParaReserva) tagStatus = " (na reserva)";
           else if (passagemDestino === "transfer") tagStatus = " (na transferência)";
-          else if (passagemDestino === "contas") tagStatus = " (em contas)";
+          else if (passagemDestino === "contas") tagStatus = " (em contas + transferência)";
         } else if (item.id === "nubank_acerto" && isChecked) {
           tagStatus = " (no repasse)";
         }
@@ -3823,7 +4522,7 @@
           diaria > 0 ? `💵 *Diária base:* ${fmtBRL(diaria)}` : "",
           `📌 *${getLabelTotalCustos()}:* ${fmtBRL(totalPrevisto > 0 ? totalPrevisto : totalMarcado)}`,
           `✅ *Marcado como feito:* ${fmtBRL(totalMarcado)}`,
-          `📦 *Transferir (Pix do dia):* ${fmtBRL(saldoLivre)}\n   ↳ Sobra da diária + Nubank + passagem livre (exceto passagem p/ reserva ou contas)`,
+          `📦 *Transferir (Pix do dia):* ${fmtBRL(saldoLivre)}\n   ↳ Sobra da diária + Nubank + passagem Transferir/Contas (exceto passagem p/ reserva)`,
           `🏦 *Aporte para contas mensais:* ${fmtBRL(aporteAtual)}`
         ].filter((l) => l !== undefined && l !== null).join("\n").replace(/\n{3,}/g, "\n\n"),
 
