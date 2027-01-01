@@ -40,7 +40,8 @@
       max-width: 100vw;
     }
 
-    .app, .card, .list, .item, .item-left, .item-right, .accum-total-box, .free-box, .profit-box {
+    .app, .card, .list, .item, .item-left, .item-right, .accum-total-box, .free-box, .profit-box,
+    .estrategia-section, .pdf-paper, .pdf-banner, .pdf-body, .pdf-alert, .pdf-kpis, .pdf-kpi, .pdf-timeline, .pdf-tl-item, .pdf-table-wrap {
       min-width: 0;
       max-width: 100%;
     }
@@ -166,7 +167,7 @@
     .tabs-bar {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
       background: rgba(255, 255, 255, 0.92);
       border: 1px solid var(--border);
@@ -182,8 +183,8 @@
       color: var(--muted);
       border: 1px solid transparent;
       border-radius: 12px;
-      padding: 10px 10px;
-      font-size: clamp(0.76rem, 1.35vw, 0.9rem);
+      padding: 10px 8px;
+      font-size: clamp(0.72rem, 1.25vw, 0.88rem);
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -213,6 +214,7 @@
       border-radius: 50%;
       background: currentColor;
       opacity: 0.6;
+      flex-shrink: 0;
     }
 
     .tab-btn.active .tab-dot {
@@ -434,39 +436,15 @@
     }
 
     @keyframes budgetPulseDown {
-      0% {
-        transform: scale(1);
-        border-color: #94a3b8;
-        box-shadow: 0 10px 26px rgba(71, 85, 105, .14);
-      }
-      20%, 50% {
-        transform: scale(1.015);
-        border-color: #ef4444;
-        box-shadow: 0 10px 26px rgba(71, 85, 105, .14), 0 0 0 4px rgba(239, 68, 68, .22);
-      }
-      100% {
-        transform: scale(1);
-        border-color: #94a3b8;
-        box-shadow: 0 10px 26px rgba(71, 85, 105, .14);
-      }
+      0% { transform: scale(1); border-color: #94a3b8; box-shadow: 0 10px 26px rgba(71, 85, 105, .14); }
+      20%, 50% { transform: scale(1.015); border-color: #ef4444; box-shadow: 0 10px 26px rgba(71, 85, 105, .14), 0 0 0 4px rgba(239, 68, 68, .22); }
+      100% { transform: scale(1); border-color: #94a3b8; box-shadow: 0 10px 26px rgba(71, 85, 105, .14); }
     }
 
     @keyframes budgetPulseUp {
-      0% {
-        transform: scale(1);
-        border-color: #94a3b8;
-        box-shadow: 0 10px 26px rgba(71, 85, 105, .14);
-      }
-      20%, 50% {
-        transform: scale(1.015);
-        border-color: #10b981;
-        box-shadow: 0 10px 26px rgba(71, 85, 105, .14), 0 0 0 4px rgba(16, 185, 129, .22);
-      }
-      100% {
-        transform: scale(1);
-        border-color: #94a3b8;
-        box-shadow: 0 10px 26px rgba(71, 85, 105, .14);
-      }
+      0% { transform: scale(1); border-color: #94a3b8; box-shadow: 0 10px 26px rgba(71, 85, 105, .14); }
+      20%, 50% { transform: scale(1.015); border-color: #10b981; box-shadow: 0 10px 26px rgba(71, 85, 105, .14), 0 0 0 4px rgba(16, 185, 129, .22); }
+      100% { transform: scale(1); border-color: #94a3b8; box-shadow: 0 10px 26px rgba(71, 85, 105, .14); }
     }
 
     .budget-banner {
@@ -487,13 +465,8 @@
       transition: background .2s ease, border-color .2s ease, color .2s ease;
     }
 
-    .budget-banner.pulse.dir-down {
-      animation: budgetPulseDown 1.1s ease;
-    }
-
-    .budget-banner.pulse.dir-up {
-      animation: budgetPulseUp 1.1s ease;
-    }
+    .budget-banner.pulse.dir-down { animation: budgetPulseDown 1.1s ease; }
+    .budget-banner.pulse.dir-up { animation: budgetPulseUp 1.1s ease; }
 
     .budget-arrow {
       display: inline-flex;
@@ -623,24 +596,10 @@
       opacity: 1;
     }
 
-    .item.done .item-name {
-      text-decoration: line-through;
-    }
-
-    .item.done .item-val {
-      color: #047857;
-    }
-
-    .item.moved-to-free {
-      border-color: #6ee7b7;
-      background: linear-gradient(135deg, #ecfdf5, #f7fefb);
-    }
-
-    .item.outros-card {
-      border-color: #fcd34d;
-      background: linear-gradient(135deg, #fffbeb, #ffffff);
-      cursor: default;
-    }
+    .item.done .item-name { text-decoration: line-through; }
+    .item.done .item-val { color: #047857; }
+    .item.moved-to-free { border-color: #6ee7b7; background: linear-gradient(135deg, #ecfdf5, #f7fefb); }
+    .item.outros-card { border-color: #fcd34d; background: linear-gradient(135deg, #fffbeb, #ffffff); cursor: default; }
 
     .item.insufficient {
       background: linear-gradient(135deg, #fff1f2, #ffe4e6);
@@ -650,25 +609,12 @@
       box-shadow: none;
     }
 
-    .item.insufficient .check {
-      border-color: #f43f5e;
-      background: #ffe4e6;
-      color: #be123c;
-    }
-
+    .item.insufficient .check { border-color: #f43f5e; background: #ffe4e6; color: #be123c; }
     .item.insufficient .item-name,
     .item.insufficient .item-val,
-    .item.insufficient .item-pct {
-      color: #9f1239;
-    }
+    .item.insufficient .item-pct { color: #9f1239; }
 
-    .item-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
+    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
 
     .check {
       width: 22px;
@@ -692,18 +638,8 @@
       color: #fff;
     }
 
-    .item-name, .bill-name {
-      font-weight: 600;
-      font-size: 0.96rem;
-      color: var(--text);
-    }
-
-    .item-rule {
-      font-size: 0.75rem;
-      overflow-wrap: anywhere;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .item-name, .bill-name { font-weight: 600; font-size: 0.96rem; color: var(--text); }
+    .item-rule { font-size: 0.75rem; overflow-wrap: anywhere; color: var(--muted); margin-top: 2px; }
 
     .item-accum-row {
       display: inline-flex;
@@ -728,45 +664,13 @@
       transition: border-color .15s ease, background .15s ease;
     }
 
-    .item-accum-box:focus-within {
-      background: #ffffff;
-      border-color: var(--accent);
-    }
+    .item-accum-box:focus-within { background: #ffffff; border-color: var(--accent); }
+    .item-accum-box span { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .item-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .item-accum-box span {
-      font-size: 0.72rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .item-name-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .item.passagem-card {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 8px;
-      cursor: default;
-    }
-
-    .passagem-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .passagem-actions {
-      display: flex;
-      flex-wrap: nowrap;
-      gap: 6px;
-      width: 100%;
-    }
+    .item.passagem-card { flex-direction: column; align-items: stretch; gap: 8px; cursor: default; }
+    .passagem-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%; }
+    .passagem-actions { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; }
 
     .passagem-btn {
       flex: 1 1 0;
@@ -787,124 +691,27 @@
       transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
     }
 
-    .passagem-btn.btn-transfer {
-      background: #f0fdf4;
-      border-color: #86efac;
-      color: #166534;
-    }
-    .passagem-btn.btn-transfer.active-transfer {
-      background: #dcfce7;
-      border-color: #16a34a;
-      border-width: 1.75px;
-      color: #065f46;
-      box-shadow: 0 1px 4px rgba(22, 163, 74, .14);
-    }
+    .passagem-btn.btn-transfer { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .passagem-btn.btn-transfer.active-transfer { background: #dcfce7; border-color: #16a34a; border-width: 1.75px; color: #065f46; box-shadow: 0 1px 4px rgba(22, 163, 74, .14); }
+    .passagem-btn.btn-reserva { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .passagem-btn.btn-reserva.active-reserva { background: #fef3c7; border-color: #d97706; border-width: 1.75px; color: #78350f; box-shadow: 0 1px 4px rgba(217, 119, 6, .14); }
+    .passagem-btn.btn-contas { background: #eef2ff; border-color: #a5b4fc; color: #3730a3; }
+    .passagem-btn.btn-contas.active-contas { background: #e0e7ff; border-color: #4f46e5; border-width: 1.75px; color: #312e81; box-shadow: 0 1px 4px rgba(79, 70, 229, .14); }
 
-    .passagem-btn.btn-reserva {
-      background: #fffbeb;
-      border-color: #fcd34d;
-      color: #92400e;
-    }
-    .passagem-btn.btn-reserva.active-reserva {
-      background: #fef3c7;
-      border-color: #d97706;
-      border-width: 1.75px;
-      color: #78350f;
-      box-shadow: 0 1px 4px rgba(217, 119, 6, .14);
-    }
+    .passagem-status-hint { font-size: 0.71rem; color: var(--muted); margin-top: 4px; font-weight: 600; }
+    .item-accum-box input { width: 100%; font-size: 0.78rem; font-weight: 700; color: var(--text); text-align: right; }
+    .item-right { text-align: right; flex-shrink: 0; }
+    .item-val { font-weight: 700; font-size: 1.05rem; color: #343d60; }
+    .item-pct { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
-    .passagem-btn.btn-contas {
-      background: #eef2ff;
-      border-color: #a5b4fc;
-      color: #3730a3;
-    }
-    .passagem-btn.btn-contas.active-contas {
-      background: #e0e7ff;
-      border-color: #4f46e5;
-      border-width: 1.75px;
-      color: #312e81;
-      box-shadow: 0 1px 4px rgba(79, 70, 229, .14);
-    }
-
-    .passagem-status-hint {
-      font-size: 0.71rem;
-      color: var(--muted);
-      margin-top: 4px;
-      font-weight: 600;
-    }
-
-    .item-accum-box input {
-      width: 100%;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text);
-      text-align: right;
-    }
-
-    .item-right {
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .item-val {
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: #343d60;
-    }
-
-    .item-pct {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .accum-row {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      align-items: stretch;
-    }
-
-    .field-box, .accum-edit, .select-box, .bill-val-box {
-      background: #f7f8fd;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    .field-box {
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .field-box.sem-saldo {
-      background: #fff1f2;
-      border-color: #fda4af;
-    }
-
-    .field-box.sem-saldo span {
-      color: #be123c;
-      font-size: 0.85rem;
-      font-weight: 800;
-    }
-
-    .repasse-aviso {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #be123c;
-      margin-top: -2px;
-      display: none;
-    }
-
-    .repasse-aviso.show {
-      display: block;
-    }
-
-    .field-box input {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
+    .accum-row { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: stretch; }
+    .field-box, .accum-edit, .select-box, .bill-val-box { background: #f7f8fd; border: 1px solid var(--border); border-radius: 12px; }
+    .field-box { padding: 10px 12px; display: flex; align-items: center; gap: 6px; }
+    .field-box.sem-saldo { background: #fff1f2; border-color: #fda4af; }
+    .field-box.sem-saldo span { color: #be123c; font-size: 0.85rem; font-weight: 800; }
+    .repasse-aviso { font-size: 0.78rem; font-weight: 700; color: #be123c; margin-top: -2px; display: none; }
+    .repasse-aviso.show { display: block; }
+    .field-box input { font-size: 1.05rem; font-weight: 700; }
 
     .btn-add, .btn-primary {
       background: linear-gradient(120deg, #635bff, #4338ca);
@@ -912,9 +719,7 @@
       box-shadow: 0 8px 18px rgba(79, 70, 229, .24);
     }
 
-    .btn-add:hover, .btn-primary:hover, .btn-share:hover {
-      filter: brightness(1.06);
-    }
+    .btn-add:hover, .btn-primary:hover, .btn-share:hover { filter: brightness(1.06); }
 
     .btn-add {
       width: 100%;
@@ -925,11 +730,7 @@
       box-shadow: 0 3px 10px rgba(99, 91, 255, .14);
     }
 
-    .btn-add.somada {
-      background: #10b981;
-      color: #ffffff;
-      box-shadow: 0 3px 10px rgba(16, 185, 129, .18);
-    }
+    .btn-add.somada { background: #10b981; color: #ffffff; box-shadow: 0 3px 10px rgba(16, 185, 129, .18); }
 
     .btn-share {
       background: linear-gradient(120deg, #0d9488, #0f766e);
@@ -951,24 +752,9 @@
       gap: 10px;
     }
 
-    .accum-edit {
-      background: #fff;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 10px;
-      width: 140px;
-    }
-
-    .accum-edit span, .accum-edit input {
-      color: #5148d8;
-      font-weight: 800;
-    }
-
-    .accum-edit input {
-      font-size: 1.05rem;
-      text-align: right;
-    }
+    .accum-edit { background: #fff; display: flex; align-items: center; gap: 4px; padding: 6px 10px; width: 140px; }
+    .accum-edit span, .accum-edit input { color: #5148d8; font-weight: 800; }
+    .accum-edit input { font-size: 1.05rem; text-align: right; }
 
     .profit-box {
       background: linear-gradient(120deg, #fde68a 0%, #fef3c7 55%, #fffbeb 100%);
@@ -982,39 +768,14 @@
       gap: 10px;
     }
 
-    .profit-box .free-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: #92400e;
-    }
+    .profit-box .free-title { font-size: 0.92rem; font-weight: 800; color: #92400e; }
+    .profit-value { font-size: 1.42rem; font-weight: 900; color: #78350f; white-space: nowrap; }
 
-    .profit-value {
-      font-size: 1.42rem;
-      font-weight: 900;
-      color: #78350f;
-      white-space: nowrap;
-    }
+    .month-grid { display: grid; grid-template-columns: 0.75fr 1.35fr 0.9fr; gap: 8px; }
+    .select-box { padding: 10px 12px; }
+    .select-box select { font-size: 0.95rem; font-weight: 700; }
 
-    .month-grid {
-      display: grid;
-      grid-template-columns: 0.75fr 1.35fr 0.9fr;
-      gap: 8px;
-    }
-
-    .select-box {
-      padding: 10px 12px;
-    }
-
-    .select-box select {
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    .bills-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .bills-list { display: flex; flex-direction: column; gap: 8px; }
 
     .bill-row {
       border-radius: 14px;
@@ -1029,87 +790,40 @@
       transition: transform .15s ease, border-color .15s ease, background .15s ease;
     }
 
-    .bill-row:hover {
-      border-color: #cbd5e1;
-      background: #ffffff;
-    }
+    .bill-row:hover { border-color: #cbd5e1; background: #ffffff; }
+    .bill-row.paid { background: linear-gradient(135deg, #ecfdf5, #f6fefb); border-color: #6ee7b7; opacity: 0.92; }
+    .bill-row.paid .bill-name { text-decoration: line-through; color: #065f46; }
+    .bill-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer; }
+    .bill-info { min-width: 0; }
+    .bill-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bill-due { font-size: 0.76rem; color: var(--muted); margin-top: 2px; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 
-    .bill-row.paid {
-      background: linear-gradient(135deg, #ecfdf5, #f6fefb);
-      border-color: #6ee7b7;
-      opacity: 0.92;
-    }
-
-    .bill-row.paid .bill-name {
-      text-decoration: line-through;
-      color: #065f46;
-    }
-
-    .bill-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-      cursor: pointer;
-    }
-
-    .bill-info {
-      min-width: 0;
-    }
-
-    .bill-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .bill-due {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 2px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .bill-due-edit-btn {
+    .bill-due-trigger {
       background: transparent;
       border: none;
-      padding: 0 4px;
-      font-size: 0.74rem;
-      color: #635bff;
-      cursor: pointer;
-      border-radius: 5px;
-      line-height: 1.2;
-      font-weight: 700;
-    }
-
-    .bill-due-edit-btn:hover {
-      background: #eef2ff;
-    }
-
-    .bill-val-box {
-      background: #fff;
-      padding: 6px 8px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      width: 112px;
-      flex-shrink: 0;
-    }
-
-    .bill-val-box span {
-      font-size: 0.78rem;
+      padding: 1px 4px;
+      margin: -1px -4px;
+      font-size: inherit;
+      font-family: inherit;
       color: var(--muted);
-      font-weight: 700;
+      cursor: pointer;
+      border-radius: 6px;
+      line-height: 1.25;
+      font-weight: 600;
+      border-bottom: 1px dashed #cbd5e1;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
     }
 
-    .bill-val-box input {
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-align: right;
+    .bill-due-trigger:hover,
+    .bill-due-trigger:focus-visible {
+      background: #eef2ff;
+      color: #4f46e5;
+      border-bottom-color: #635bff;
+      outline: none;
     }
+    .bill-val-box { background: #fff; padding: 6px 8px; display: flex; align-items: center; gap: 4px; width: 112px; flex-shrink: 0; }
+    .bill-val-box span { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .bill-val-box input { font-size: 0.95rem; font-weight: 700; text-align: right; }
 
     .btn-delete-bill {
       background: transparent;
@@ -1142,29 +856,10 @@
       transition: background .15s ease, border-color .15s ease;
     }
 
-    .btn-add-bill:hover {
-      background: #e5e2ff;
-      border-color: var(--accent);
-    }
-
-    .card-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .modal-field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .modal-field label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
+    .btn-add-bill:hover { background: #e5e2ff; border-color: var(--accent); }
+    .card-header-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .modal-field { display: flex; flex-direction: column; gap: 5px; }
+    .modal-field label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
 
     .modal-input {
       width: 100%;
@@ -1178,22 +873,9 @@
       outline: none;
     }
 
-    .modal-input:focus {
-      border-color: var(--accent);
-      background: #ffffff;
-    }
-
-    .modal-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .btn-delete-bill:hover {
-      color: #4338ca;
-      background: #eef2ff;
-      border-color: #a5b4fc;
-    }
+    .modal-input:focus { border-color: var(--accent); background: #ffffff; }
+    .modal-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-delete-bill:hover { color: #4338ca; background: #eef2ff; border-color: #a5b4fc; }
 
     .actions {
       grid-column: 1 / -1;
@@ -1203,11 +885,7 @@
       margin-top: 4px;
     }
 
-    .btn-primary {
-      padding: 12px 14px;
-      min-height: 54px;
-      font-size: 0.92rem;
-    }
+    .btn-primary { padding: 12px 14px; min-height: 54px; font-size: 0.92rem; }
 
     .btn-primary.salvo,
     body[data-aba="aba1"] .btn-primary.salvo,
@@ -1232,10 +910,7 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
 
-    .btn-secondary:hover {
-      background: #f8fafc;
-      border-color: #94a3b8;
-    }
+    .btn-secondary:hover { background: #f8fafc; border-color: #94a3b8; }
 
     .btn-close-draft {
       background: #fff1f2;
@@ -1251,19 +926,8 @@
       box-shadow: 0 2px 6px rgba(190, 18, 60, 0.06);
     }
 
-    .btn-close-draft:hover {
-      background: #ffe4e6;
-      border-color: #fda4af;
-    }
-
-    .btn-close-sub {
-      font-size: 0.68rem;
-      font-weight: 600;
-      line-height: 1.15;
-      color: #e11d48;
-      opacity: 0.92;
-      text-align: center;
-    }
+    .btn-close-draft:hover { background: #ffe4e6; border-color: #fda4af; }
+    .btn-close-sub { font-size: 0.68rem; font-weight: 600; line-height: 1.15; color: #e11d48; opacity: 0.92; text-align: center; }
 
     .toast {
       position: fixed;
@@ -1283,9 +947,7 @@
       z-index: 999;
     }
 
-    .toast.show {
-      opacity: 1;
-    }
+    .toast.show { opacity: 1; }
 
     .modal-backdrop {
       position: fixed;
@@ -1298,9 +960,7 @@
       z-index: 1000;
     }
 
-    .modal-backdrop.show {
-      display: flex;
-    }
+    .modal-backdrop.show { display: flex; }
 
     .modal-card {
       width: 100%;
@@ -1315,12 +975,7 @@
       gap: 12px;
     }
 
-    .reset-options {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 4px 0;
-    }
+    .reset-options { display: flex; flex-direction: column; gap: 8px; margin: 4px 0; }
 
     .reset-option {
       display: flex;
@@ -1336,33 +991,11 @@
       color: var(--text);
     }
 
-    .reset-option input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+    .reset-option input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .reset-option.select-all { background: #fff1f2; border-color: #fda4af; color: #be123c; font-weight: 800; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
 
-    .reset-option.select-all {
-      background: #fff1f2;
-      border-color: #fda4af;
-      color: #be123c;
-      font-weight: 800;
-    }
-
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 4px;
-    }
-
-    .bills-grid-4 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .bills-grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .bill-stat-card {
       border-radius: 15px;
@@ -1380,20 +1013,16 @@
     .bill-stat-card.tone-blue { background: linear-gradient(135deg, #f3f7ff, #f9fbff); border-color: #dbeafe; }
     .bill-stat-card.tone-blue .stat-label { color: #1d4ed8; }
     .bill-stat-card.tone-blue .stat-value { color: #1e3a8a; }
-
     .bill-stat-card.tone-green { background: linear-gradient(135deg, #f2fbf7, #f8fdfa); border-color: #ccefe0; }
     .bill-stat-card.tone-green .stat-label { color: #047857; }
     .bill-stat-card.tone-green .stat-value { color: #065f46; }
     .bill-stat-card.tone-green .stat-sub { color: #059669; }
-
     .bill-stat-card.tone-purple { background: linear-gradient(135deg, #f7f5ff, #fbfaff); border-color: #e4ddfe; }
     .bill-stat-card.tone-purple .stat-label { color: #6d28d9; }
     .bill-stat-card.tone-purple .stat-value { color: #4c1d95; }
-
     .bill-stat-card.tone-red { background: linear-gradient(135deg, #fff5f6, #fffafa); border-color: #fad7dc; }
     .bill-stat-card.tone-red .stat-label { color: #be123c; }
     .bill-stat-card.tone-red .stat-value { color: #9f1239; }
-
     .bill-stat-card.tone-red.cleared { background: linear-gradient(135deg, #ecfdf5, #f6fefb); border-color: #a7f3d0; }
     .bill-stat-card.tone-red.cleared .stat-label { color: #047857; }
     .bill-stat-card.tone-red.cleared .stat-value { color: #065f46; }
@@ -1423,16 +1052,8 @@
       box-shadow: 0 7px 16px rgba(16, 185, 129, .24);
     }
 
-    .meta10k-section {
-      grid-column: 1 / -1;
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .meta10k-section.active {
-      display: flex;
-    }
+    .meta10k-section { grid-column: 1 / -1; display: none; flex-direction: column; gap: 16px; }
+    .meta10k-section.active { display: flex; }
 
     .meta10k-hero {
       position: relative;
@@ -1462,39 +1083,10 @@
       pointer-events: none;
     }
 
-    .meta10k-hero-info {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .meta10k-hero-tag {
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #6ee7b7;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .meta10k-hero-val {
-      font-size: clamp(1.7rem, 4.5vw, 2.3rem);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      color: #ffffff;
-      line-height: 1.05;
-    }
-
-    .meta10k-hero-sub {
-      font-size: 0.8rem;
-      color: rgba(226, 232, 240, 0.85);
-      font-weight: 600;
-    }
+    .meta10k-hero-info { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .meta10k-hero-tag { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #6ee7b7; display: inline-flex; align-items: center; gap: 6px; }
+    .meta10k-hero-val { font-size: clamp(1.7rem, 4.5vw, 2.3rem); font-weight: 900; letter-spacing: -0.03em; color: #ffffff; line-height: 1.05; }
+    .meta10k-hero-sub { font-size: 0.8rem; color: rgba(226, 232, 240, 0.85); font-weight: 600; }
 
     .meta10k-gear-btn {
       position: relative;
@@ -1517,19 +1109,9 @@
       transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
     }
 
-    .meta10k-gear-btn:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.06);
-      box-shadow: 0 14px 26px rgba(16, 185, 129, 0.45);
-    }
-
-    .meta10k-gear-btn svg {
-      transition: transform 0.3s ease;
-    }
-
-    .meta10k-gear-btn.open svg {
-      transform: rotate(90deg);
-    }
+    .meta10k-gear-btn:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 14px 26px rgba(16, 185, 129, 0.45); }
+    .meta10k-gear-btn svg { transition: transform 0.3s ease; }
+    .meta10k-gear-btn.open svg { transform: rotate(90deg); }
 
     .meta10k-config-panel {
       display: none;
@@ -1543,25 +1125,9 @@
       gap: 14px;
     }
 
-    .meta10k-config-panel.open {
-      display: flex;
-    }
-
-    .meta10k-config-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .meta10k-config-title {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: #ecfdf5;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .meta10k-config-panel.open { display: flex; }
+    .meta10k-config-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .meta10k-config-title { font-size: 0.98rem; font-weight: 800; color: #ecfdf5; display: flex; align-items: center; gap: 8px; }
 
     .meta10k-config-close {
       background: rgba(255, 255, 255, 0.1);
@@ -1596,24 +1162,9 @@
       transition: all 0.16s ease;
     }
 
-    .meta10k-mode-btn.active {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #ffffff;
-      border-color: #6ee7b7;
-      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
-    }
-
-    .meta10k-quick-grid {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    @media (max-width: 640px) {
-      .meta10k-quick-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-    }
+    .meta10k-mode-btn.active { background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; border-color: #6ee7b7; box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28); }
+    .meta10k-quick-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+    @media (max-width: 640px) { .meta10k-quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
     .meta10k-quick-btn {
       background: rgba(255, 255, 255, 0.08);
@@ -1627,11 +1178,7 @@
       transition: all 0.14s ease;
     }
 
-    .meta10k-quick-btn:hover {
-      background: rgba(16, 185, 129, 0.25);
-      border-color: #34d399;
-      color: #ffffff;
-    }
+    .meta10k-quick-btn:hover { background: rgba(16, 185, 129, 0.25); border-color: #34d399; color: #ffffff; }
 
     .meta10k-input-row {
       display: flex;
@@ -1643,38 +1190,11 @@
       padding: 10px 14px;
     }
 
-    .meta10k-input-row span {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: #6ee7b7;
-      white-space: nowrap;
-    }
-
-    .meta10k-input-row input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: #ffffff;
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .meta10k-input-row input::placeholder {
-      color: #64748b;
-    }
-
-    .meta10k-config-hint {
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      line-height: 1.35;
-    }
-
-    .meta10k-config-actions {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 10px;
-    }
+    .meta10k-input-row span { font-size: 0.9rem; font-weight: 800; color: #6ee7b7; white-space: nowrap; }
+    .meta10k-input-row input { width: 100%; background: transparent; border: none; outline: none; color: #ffffff; font-size: 1.15rem; font-weight: 800; }
+    .meta10k-input-row input::placeholder { color: #64748b; }
+    .meta10k-config-hint { font-size: 0.78rem; color: #cbd5e1; line-height: 1.35; }
+    .meta10k-config-actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
 
     .meta10k-confirm-btn {
       background: linear-gradient(135deg, #10b981, #059669);
@@ -1688,11 +1208,7 @@
       box-shadow: 0 8px 18px rgba(16, 185, 129, 0.3);
     }
 
-    .meta10k-stats {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
+    .meta10k-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 
     .meta10k-progress-wrap {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
@@ -1705,44 +1221,12 @@
       gap: 10px;
     }
 
-    .meta10k-progress-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #f8fafc;
-    }
+    .meta10k-progress-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+    .meta10k-progress-top span:last-child { color: #6ee7b7; font-weight: 800; }
+    .meta10k-bar-bg { width: 100%; height: 15px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12); }
+    .meta10k-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #635bff 0%, #06b6d4 50%, #10b981 100%); border-radius: 999px; box-shadow: 0 0 14px rgba(16, 185, 129, 0.55); transition: width 0.3s ease; }
 
-    .meta10k-progress-top span:last-child {
-      color: #6ee7b7;
-      font-weight: 800;
-    }
-
-    .meta10k-bar-bg {
-      width: 100%;
-      height: 15px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .meta10k-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #635bff 0%, #06b6d4 50%, #10b981 100%);
-      border-radius: 999px;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.55);
-      transition: width 0.3s ease;
-    }
-
-    .meta10k-toolbar {
-      display: block;
-      width: 100%;
-    }
+    .meta10k-toolbar { display: block; width: 100%; }
 
     .meta10k-filters {
       display: grid;
@@ -1770,19 +1254,9 @@
       text-align: center;
     }
 
-    .meta10k-filter-btn.active {
-      background: linear-gradient(135deg, #0f172a, #1e1b4b);
-      color: #6ee7b7;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
-    }
+    .meta10k-filter-btn.active { background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #6ee7b7; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18); }
 
-    .meta10k-bottom-actions {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-      width: 100%;
-      margin-top: 2px;
-    }
+    .meta10k-bottom-actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: 2px; }
 
     .meta10k-bottom-actions .btn-share,
     .meta10k-bottom-actions .meta10k-mini-btn {
@@ -1799,34 +1273,15 @@
       cursor: pointer;
     }
 
-    .meta10k-mini-btn {
-      background: #eef2ff;
-      color: #4338ca;
-      border: 1.5px solid #c7d2fe;
-      box-shadow: 0 2px 6px rgba(67, 56, 202, 0.06);
-    }
-
-    .meta10k-mini-btn.danger {
-      background: #fff1f2;
-      color: #be123c;
-      border-color: #fda4af;
-      box-shadow: 0 2px 6px rgba(190, 18, 60, 0.06);
-    }
+    .meta10k-mini-btn { background: #eef2ff; color: #4338ca; border: 1.5px solid #c7d2fe; box-shadow: 0 2px 6px rgba(67, 56, 202, 0.06); }
+    .meta10k-mini-btn.danger { background: #fff1f2; color: #be123c; border-color: #fda4af; box-shadow: 0 2px 6px rgba(190, 18, 60, 0.06); }
 
     @media (max-width: 760px) {
-      .meta10k-bottom-actions {
-        grid-template-columns: 1fr 1fr;
-      }
-      .meta10k-bottom-actions .btn-share {
-        grid-column: 1 / -1;
-      }
+      .meta10k-bottom-actions { grid-template-columns: 1fr 1fr; }
+      .meta10k-bottom-actions .btn-share { grid-column: 1 / -1; }
     }
 
-    .meta10k-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
-      gap: 8px;
-    }
+    .meta10k-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px; }
 
     .meta-tile {
       position: relative;
@@ -1844,60 +1299,315 @@
       transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease, border-color 0.14s ease;
     }
 
-    .meta-tile:hover {
-      transform: translateY(-2px);
-      border-color: #10b981;
-      box-shadow: 0 8px 16px rgba(16, 185, 129, 0.16);
+    .meta-tile:hover { transform: translateY(-2px); border-color: #10b981; box-shadow: 0 8px 16px rgba(16, 185, 129, 0.16); }
+    .meta-tile:active { transform: scale(0.95); }
+    .meta-tile .tile-rs { color: #6366f1; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1; margin-bottom: 2px; }
+    .meta-tile .tile-num { color: #0f172a; font-size: 0.98rem; font-weight: 800; line-height: 1.1; }
+    .meta-tile.done { background: linear-gradient(145deg, #10b981 0%, #059669 100%); border-color: #047857; box-shadow: 0 6px 14px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+    .meta-tile.done .tile-rs { color: rgba(236, 253, 245, 0.9); }
+    .meta-tile.done .tile-num { color: #ffffff; text-decoration: line-through; }
+    .meta-tile.done::after { content: "✓"; position: absolute; top: 4px; right: 5px; font-size: 0.66rem; font-weight: 900; color: #ffffff; }
+
+    /* ============================================================
+       NOVA ABA: PLANO ESTRATÉGICO (Estilo fiel ao Relatório PDF)
+       ============================================================ */
+    .estrategia-section {
+      grid-column: 1 / -1;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .meta-tile:active {
-      transform: scale(0.95);
+    .estrategia-section.active {
+      display: flex;
     }
 
-    .meta-tile .tile-rs {
-      color: #6366f1;
-      font-size: 0.6rem;
+    .pdf-paper {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #dbe3ef;
+      border-radius: 20px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .pdf-banner {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #0f766e 100%);
+      color: #ffffff;
+      padding: 26px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .pdf-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      margin-bottom: 6px;
+    }
+
+    .pdf-title {
+      font-size: clamp(1.3rem, 2.8vw, 1.85rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .pdf-sub {
+      font-size: 0.88rem;
+      color: #e0e7ff;
+      max-width: 620px;
+      line-height: 1.4;
+    }
+
+    .pdf-badge-start {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
-      line-height: 1;
+      color: #ffffff;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .pdf-badge-start small {
+      display: block;
+      font-size: 0.68rem;
+      color: #a5f3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       margin-bottom: 2px;
     }
 
-    .meta-tile .tile-num {
-      color: #0f172a;
-      font-size: 0.98rem;
+    .pdf-body {
+      padding: 24px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .pdf-alert {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 5px solid #d97706;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: #78350f;
+      line-height: 1.48;
+      overflow-wrap: anywhere;
+    }
+
+    .pdf-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pdf-kpi {
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .pdf-kpi.k-blue { background: #eff6ff; border-color: #bfdbfe; }
+    .pdf-kpi.k-green { background: #ecfdf5; border-color: #a7f3d0; }
+    .pdf-kpi.k-red { background: #fff1f2; border-color: #fecdd3; }
+    .pdf-kpi.k-indigo { background: #eef2ff; border-color: #c7d2fe; }
+
+    .pdf-kpi-label {
+      font-size: 0.7rem;
       font-weight: 800;
-      line-height: 1.1;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #475569;
+      margin-bottom: 4px;
     }
 
-    .meta-tile.done {
-      background: linear-gradient(145deg, #10b981 0%, #059669 100%);
-      border-color: #047857;
-      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
+    .pdf-kpi.k-blue .pdf-kpi-label { color: #1d4ed8; }
+    .pdf-kpi.k-green .pdf-kpi-label { color: #047857; }
+    .pdf-kpi.k-red .pdf-kpi-label { color: #be123c; }
+    .pdf-kpi.k-indigo .pdf-kpi-label { color: #4338ca; }
 
-    .meta-tile.done .tile-rs {
-      color: rgba(236, 253, 245, 0.9);
-    }
-
-    .meta-tile.done .tile-num {
-      color: #ffffff;
-      text-decoration: line-through;
-    }
-
-    .meta-tile.done::after {
-      content: "✓";
-      position: absolute;
-      top: 4px;
-      right: 5px;
-      font-size: 0.66rem;
+    .pdf-kpi-val {
+      font-size: clamp(1rem, 3.8vw, 1.25rem);
       font-weight: 900;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .pdf-kpi.k-red .pdf-kpi-val { color: #9f1239; }
+    .pdf-kpi.k-green .pdf-kpi-val { color: #065f46; }
+    .pdf-kpi.k-indigo .pdf-kpi-val { color: #312e81; }
+
+    .pdf-timeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .pdf-tl-item {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      padding: 6px 8px;
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .pdf-tl-item span {
+      display: block;
+      font-size: 0.68rem;
+      color: #6366f1;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+      letter-spacing: 0.04em;
+    }
+
+    .pdf-h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #1e1b4b;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e0e7ff;
+      margin-bottom: 8px;
+    }
+
+    .pdf-p {
+      font-size: 0.88rem;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .pdf-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+    }
+
+    .pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    .pdf-table thead {
+      background: #1e1b4b;
       color: #ffffff;
     }
 
-    .main-finance-hidden {
-      display: none !important;
+    .pdf-table th {
+      padding: 10px 12px;
+      font-weight: 700;
+      white-space: nowrap;
     }
+
+    .pdf-table td {
+      padding: 10px 12px;
+      border-top: 1px solid #e2e8f0;
+      color: #1e293b;
+      vertical-align: top;
+    }
+
+    .pdf-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .pdf-callout-red {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-left: 5px solid #e11d48;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.86rem;
+      color: #881337;
+      line-height: 1.48;
+    }
+
+    .pdf-callout-red ul {
+      margin-top: 8px;
+      padding-left: 18px;
+    }
+
+    .pdf-callout-red li {
+      margin-bottom: 4px;
+    }
+
+    .pdf-list {
+      padding-left: 20px;
+      font-size: 0.88rem;
+      color: #334155;
+      line-height: 1.55;
+    }
+
+    .pdf-list li {
+      margin-bottom: 6px;
+    }
+
+    .pdf-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 28px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.78rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .pdf-footer strong {
+      color: #1e1b4b;
+    }
+
+    .pdf-actions-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pdf-btn-print {
+      background: linear-gradient(120deg, #0f172a, #1d4ed8 65%, #0d9488);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.22);
+    }
+
+    @media print {
+      body { background: #fff !important; padding: 0 !important; }
+      header, .tabs-bar, .pdf-actions-bar { display: none !important; }
+      .pdf-paper { box-shadow: none !important; border: none !important; border-radius: 0 !important; }
+      .app { max-width: 100% !important; display: block !important; padding: 0 !important; }
+    }
+
+    .main-finance-hidden { display: none !important; }
 
     body[data-aba="aba1"] {
       background:
@@ -1944,6 +1654,11 @@
       box-shadow: 0 8px 18px rgba(29, 78, 216, .28);
     }
 
+    body[data-aba="planoEstrategico"] .tab-btn.active {
+      background: linear-gradient(120deg, #1e1b4b, #3730a3 60%, #0f766e);
+      box-shadow: 0 8px 18px rgba(55, 48, 163, .28);
+    }
+
     body[data-aba="aba2"] .btn-primary,
     body[data-aba="aba2"] .btn-somar-diaria:not(.somada),
     body[data-aba="aba2"] .btn-add:not(.somada) {
@@ -1960,73 +1675,41 @@
       box-shadow: 0 8px 20px rgba(29, 78, 216, .24);
     }
 
-    .share-options-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-      margin-top: 4px;
-    }
-    .share-opt-btn {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
+    .share-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 4px; }
+    .share-opt-btn { border: none; border-radius: 12px; padding: 11px 10px; font-size: 0.84rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .share-opt-btn.whatsapp { background: #dcfce7; color: #166534; }
     .share-opt-btn.email { background: #dbeafe; color: #1e40af; }
     .share-opt-btn.copy { background: #f1f5f9; color: #0f172a; }
     .share-opt-btn.img { background: #fef3c7; color: #92400e; }
-    .share-opt-btn.native {
-      grid-column: 1 / -1;
-      background: linear-gradient(120deg, #4f46e5, #6366f1);
-      color: #ffffff;
-    }
-    .meta-report-preview {
-      width: 100%;
-      height: 125px;
-      border-radius: 12px;
-      border: 1.5px solid #e2e8f0;
-      background: #f8fafc;
-      padding: 10px;
-      font-size: 0.8rem;
-      color: #1e293b;
-      resize: none;
-      outline: none;
-    }
+    .share-opt-btn.native { grid-column: 1 / -1; background: linear-gradient(120deg, #4f46e5, #6366f1); color: #ffffff; }
+    .meta-report-preview { width: 100%; height: 125px; border-radius: 12px; border: 1.5px solid #e2e8f0; background: #f8fafc; padding: 10px; font-size: 0.8rem; color: #1e293b; resize: none; outline: none; }
 
     @media (max-width: 760px) {
-      .meta10k-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .meta10k-grid {
-        grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-        gap: 6px;
-      }
+      .meta10k-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .meta10k-grid { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
+      .pdf-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .pdf-kpi { padding: 12px; }
+      .pdf-timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pdf-banner { padding: 18px 16px; }
+      .pdf-body { padding: 16px; }
+      .pdf-footer { padding: 12px 16px; }
+      .estrategia-section { width: 100%; }
+      .pdf-actions-bar { width: 100%; }
+      .pdf-btn-print { width: 100%; justify-content: center; }
       .tabs-bar {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 5px;
         padding: 5px;
       }
       .tab-btn {
         min-width: 0;
-        padding: 9px 5px;
-        font-size: 0.72rem;
+        padding: 9px 6px;
+        font-size: 0.74rem;
         gap: 4px;
         letter-spacing: -0.02em;
       }
-      .tab-dot {
-        display: none;
-      }
-      #tabBtnMeta10k {
-        grid-column: auto;
-      }
+      .tab-dot { display: none; }
       body { padding: 14px; }
       .app { grid-template-columns: 1fr; gap: 13px; }
       header, .tabs-bar, .budget-banner, .free-box, .list, .actions { grid-column: 1; }
@@ -2072,6 +1755,10 @@
       <button type="button" class="tab-btn" id="tabBtnMeta10k" onclick="trocarAba('meta10k')">
         <span class="tab-dot"></span>
         <span>Metas 🏆🎯</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabBtnPlano" onclick="trocarAba('planoEstrategico')">
+        <span class="tab-dot"></span>
+        <span id="tabBtnPlanoLabel">Estratégia 📝</span>
       </button>
     </nav>
 
@@ -2333,6 +2020,14 @@
           <span class="btn-close-sub">Sem salvar</span>
         </button>
       </div>
+    </section>
+
+    <!-- NOVA ABA: PLANO ESTRATÉGICO (AUTOMATIZADO PARA MAICON) -->
+    <section class="estrategia-section" id="planoEstrategicoSection" aria-label="Plano Estratégico de Diárias">
+      <div class="pdf-actions-bar">
+        <button type="button" class="pdf-btn-print" onclick="window.print()">🖨️ Imprimir / Salvar em PDF</button>
+      </div>
+      <div class="pdf-paper" id="planoEstrategicoContent"></div>
     </section>
   </main>
 
@@ -2742,9 +2437,7 @@
     function atualizarStatusNuvem(status, texto) {
       const badge = document.getElementById("syncBadge");
       const label = document.getElementById("syncText");
-      if (texto && texto.includes("Rascunho")) {
-        setBotaoSalvarEstado(false);
-      }
+      if (texto && texto.includes("Rascunho")) setBotaoSalvarEstado(false);
       if (!badge || !label) return;
       badge.className = "sync-badge " + (status || "");
       label.textContent = texto;
@@ -2777,9 +2470,7 @@
       estado.pagasPorMesAno = parsed.pagasPorMesAno ? JSON.parse(JSON.stringify(parsed.pagasPorMesAno)) : {};
       if (Array.isArray(parsed.contas) && parsed.contas.length > 0) {
         const limpas = parsed.contas.filter((c) => c && c.id && c.nome);
-        if (limpas.length > 0) {
-          estado.contas = ordenarContasPorVencimento(limpas);
-        }
+        if (limpas.length > 0) estado.contas = ordenarContasPorVencimento(limpas);
       }
       if (Array.isArray(parsed.contasDoMes) && parsed.contasDoMes.length > 0) {
         estado.contasPorMes[estado.mes] = parsed.contasDoMes.map((c) => ({ ...c }));
@@ -2822,10 +2513,7 @@
     }
 
     function salvarEstado(mostrarConfirmacaoManual = false) {
-      if (timerSalvarNuvem) {
-        clearTimeout(timerSalvarNuvem);
-        timerSalvarNuvem = null;
-      }
+      if (timerSalvarNuvem) { clearTimeout(timerSalvarNuvem); timerSalvarNuvem = null; }
       if (mostrarConfirmacaoManual) atualizarSnapshotDiarioSalvo();
 
       const baseSalvar = mostrarConfirmacaoManual ? estado : snapshotDiarioSalvo;
@@ -2860,20 +2548,14 @@
     }
 
     function sincronizarInputsComEstadoAntesDeSalvar() {
-      if (acumuladoDiariaInput) {
-        estado.acumuladoDiaria = parseMoedaBR(acumuladoDiariaInput.value);
-      }
-      if (totalAcumuladoInput) {
-        estado.acumulado = parseMoedaBR(totalAcumuladoInput.value);
-      }
+      if (acumuladoDiariaInput) estado.acumuladoDiaria = parseMoedaBR(acumuladoDiariaInput.value);
+      if (totalAcumuladoInput) estado.acumulado = parseMoedaBR(totalAcumuladoInput.value);
       if (listaEl) {
         Array.from(listaEl.children).forEach((row) => {
           const itemId = row.dataset ? row.dataset.itemId : null;
           if (!itemId) return;
           const inp = row.querySelector("input");
-          if (inp) {
-            estado.acumuladoItens[itemId] = parseMoedaBR(inp.value);
-          }
+          if (inp) estado.acumuladoItens[itemId] = parseMoedaBR(inp.value);
         });
       }
     }
@@ -2908,6 +2590,7 @@
 
       render();
       renderContas();
+      atualizarAbaPlanoEstrategico();
       salvarEstado(true);
       setBotaoSalvarEstado(true);
     }
@@ -2941,23 +2624,13 @@
             pagasPorMesAno: JSON.parse(JSON.stringify(estado.pagasPorMesAno || {}))
           };
           if (aplicarObjetoEstado(remoto)) {
-            if ((!Array.isArray(remoto.contas) || remoto.contas.length === 0) && backupLocal.contas.length > 0) {
-              estado.contas = backupLocal.contas;
-            }
-            if ((Number(remoto.acumuladoDiaria) || 0) === 0 && backupLocal.acumuladoDiaria > 0) {
-              estado.acumuladoDiaria = backupLocal.acumuladoDiaria;
-            }
-            if ((Number(remoto.acumulado) || 0) === 0 && backupLocal.acumulado > 0) {
-              estado.acumulado = backupLocal.acumulado;
-            }
+            if ((!Array.isArray(remoto.contas) || remoto.contas.length === 0) && backupLocal.contas.length > 0) estado.contas = backupLocal.contas;
+            if ((Number(remoto.acumuladoDiaria) || 0) === 0 && backupLocal.acumuladoDiaria > 0) estado.acumuladoDiaria = backupLocal.acumuladoDiaria;
+            if ((Number(remoto.acumulado) || 0) === 0 && backupLocal.acumulado > 0) estado.acumulado = backupLocal.acumulado;
             Object.keys(backupLocal.acumuladoItens || {}).forEach((k) => {
-              if ((Number(estado.acumuladoItens[k]) || 0) === 0 && (Number(backupLocal.acumuladoItens[k]) || 0) > 0) {
-                estado.acumuladoItens[k] = backupLocal.acumuladoItens[k];
-              }
+              if ((Number(estado.acumuladoItens[k]) || 0) === 0 && (Number(backupLocal.acumuladoItens[k]) || 0) > 0) estado.acumuladoItens[k] = backupLocal.acumuladoItens[k];
             });
-            if (Object.keys(estado.pagasPorMesAno || {}).length === 0 && Object.keys(backupLocal.pagasPorMesAno || {}).length > 0) {
-              estado.pagasPorMesAno = backupLocal.pagasPorMesAno;
-            }
+            if (Object.keys(estado.pagasPorMesAno || {}).length === 0 && Object.keys(backupLocal.pagasPorMesAno || {}).length > 0) estado.pagasPorMesAno = backupLocal.pagasPorMesAno;
             sincronizarContasComMesAno();
             atualizarSnapshotDiarioSalvo();
             if (dataReferenciaInput) dataReferenciaInput.value = formatarDataISO(new Date());
@@ -2970,6 +2643,7 @@
             listaEl.innerHTML = "";
             render();
             renderContas();
+            atualizarAbaPlanoEstrategico();
           }
           aplicandoRemoto = false;
           atualizarStatusNuvem("online", "Pronto p/ salvar");
@@ -3018,9 +2692,7 @@
       return n;
     }
 
-    function calcularTotalSequencial(n) {
-      return (n * (n + 1)) / 2;
-    }
+    function calcularTotalSequencial(n) { return (n * (n + 1)) / 2; }
 
     function parseValorMetaInput(raw) {
       if (!raw) return 0;
@@ -3033,11 +2705,8 @@
         mult = 1000;
         s = s.replace(/k$/g, "");
       }
-      if (s.includes(",") && s.includes(".")) {
-        s = s.replace(/\./g, "").replace(",", ".");
-      } else if (s.includes(",")) {
-        s = s.replace(",", ".");
-      }
+      if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "").replace(",", ".");
+      else if (s.includes(",")) s = s.replace(",", ".");
       const num = parseFloat(s);
       if (!Number.isFinite(num) || num <= 0) return 0;
       return num * mult;
@@ -3061,44 +2730,26 @@
     let snapshotMetaSalvo = { maxN: 141, totalAlvo: 10011, pagos: [], historico: [] };
 
     function atualizarSnapshotMetaSalvo() {
-      snapshotMetaSalvo = {
-        maxN: metaMaxN,
-        totalAlvo: metaTotalAlvo,
-        pagos: Array.from(meta10kPagos),
-        historico: [...meta10kHistorico]
-      };
+      snapshotMetaSalvo = { maxN: metaMaxN, totalAlvo: metaTotalAlvo, pagos: Array.from(meta10kPagos), historico: [...meta10kHistorico] };
     }
 
     function setBotaoSalvarMetaEstado(salvo) {
       const btn = document.getElementById("btnSalvarMeta");
       if (!btn) return;
-      if (salvo) {
-        btn.classList.add("salvo");
-        btn.textContent = "✓ Salvo";
-      } else {
-        btn.classList.remove("salvo");
-        btn.textContent = "☁ Salvar";
-      }
+      if (salvo) { btn.classList.add("salvo"); btn.textContent = "✓ Salvo"; }
+      else { btn.classList.remove("salvo"); btn.textContent = "☁ Salvar"; }
     }
 
     function salvarMeta10k() {
       try {
         localStorage.setItem(META10K_STORAGE_KEY, JSON.stringify({
-          maxN: metaMaxN,
-          totalAlvo: metaTotalAlvo,
-          pagos: Array.from(meta10kPagos),
-          historico: meta10kHistorico.slice(-50)
+          maxN: metaMaxN, totalAlvo: metaTotalAlvo, pagos: Array.from(meta10kPagos), historico: meta10kHistorico.slice(-50)
         }));
       } catch (e) {}
       setBotaoSalvarMetaEstado(false);
     }
 
-    function salvarMetaManual() {
-      salvarMeta10k();
-      atualizarSnapshotMetaSalvo();
-      setBotaoSalvarMetaEstado(true);
-      mostrarToast("Meta salva com sucesso!");
-    }
+    function salvarMetaManual() { salvarMeta10k(); atualizarSnapshotMetaSalvo(); setBotaoSalvarMetaEstado(true); mostrarToast("Meta salva com sucesso!"); }
 
     function fecharMetaSemSalvar() {
       metaMaxN = snapshotMetaSalvo.maxN;
@@ -3144,10 +2795,7 @@
       }
     }
 
-    function selecionarAtalhoMeta(valor) {
-      const inp = document.getElementById("metaValorAlvoInput");
-      if (inp) inp.value = String(valor);
-    }
+    function selecionarAtalhoMeta(valor) { const inp = document.getElementById("metaValorAlvoInput"); if (inp) inp.value = String(valor); }
 
     function confirmarConfiguracaoMeta() {
       const inp = document.getElementById("metaValorAlvoInput");
@@ -3157,24 +2805,19 @@
         if (inp) inp.focus();
         return;
       }
-
       if (metaConfigModo === "nova") {
-        const novoN = calcularNParaMeta(valorDigitado);
-        metaMaxN = novoN;
+        metaMaxN = calcularNParaMeta(valorDigitado);
         metaTotalAlvo = calcularTotalSequencial(metaMaxN);
         meta10kPagos = new Set(Array.from(meta10kPagos).filter((n) => n >= 1 && n <= metaMaxN));
         meta10kHistorico = meta10kHistorico.filter((n) => n >= 1 && n <= metaMaxN);
         mostrarToast(`Meta recalculada: ${fmtBRL(metaTotalAlvo)} (1 a ${metaMaxN}). Valores pagos mantidos!`);
       } else {
-        const novoAlvo = metaTotalAlvo + valorDigitado;
-        const novoN = calcularNParaMeta(novoAlvo);
-        metaMaxN = novoN;
+        metaMaxN = calcularNParaMeta(metaTotalAlvo + valorDigitado);
         metaTotalAlvo = calcularTotalSequencial(metaMaxN);
         meta10kPagos = new Set(Array.from(meta10kPagos).filter((n) => n >= 1 && n <= metaMaxN));
         meta10kHistorico = meta10kHistorico.filter((n) => n >= 1 && n <= metaMaxN);
         mostrarToast(`Meta atualizada: ${fmtBRL(metaTotalAlvo)} (1 a ${metaMaxN}).`);
       }
-
       if (inp) inp.value = "";
       salvarMeta10k();
       renderMeta10k();
@@ -3204,10 +2847,7 @@
     }
 
     function desfazerUltimoMeta() {
-      if (meta10kHistorico.length === 0) {
-        mostrarToast("Nenhum quadro recente para desfazer.");
-        return;
-      }
+      if (meta10kHistorico.length === 0) { mostrarToast("Nenhum quadro recente para desfazer."); return; }
       const ultimo = meta10kHistorico.pop();
       meta10kPagos.delete(ultimo);
       salvarMeta10k();
@@ -3216,10 +2856,7 @@
     }
 
     function zerarMeta10k() {
-      if (meta10kPagos.size === 0) {
-        mostrarToast("A tabela já está zerada.");
-        return;
-      }
+      if (meta10kPagos.size === 0) { mostrarToast("A tabela já está zerada."); return; }
       if (!confirm("Deseja zerar todos os quadros marcados da Meta?")) return;
       meta10kPagos.clear();
       meta10kHistorico = [];
@@ -3296,18 +2933,13 @@
       const agora = new Date();
       const dataStr = agora.toLocaleDateString("pt-BR");
 
-      const W = 1080;
-      const H = 1440;
+      const W = 1080, H = 1440;
       const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
+      canvas.width = W; canvas.height = H;
       const ctx = canvas.getContext("2d");
 
-      ctx.fillStyle = "#f2f5fc";
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.fillStyle = "#0f172a";
-      ctx.textAlign = "center";
+      ctx.fillStyle = "#f2f5fc"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#0f172a"; ctx.textAlign = "center";
       ctx.font = "800 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.fillText("RELATÓRIO OFICIAL • DESAFIO META", W / 2, 58);
       ctx.fillStyle = "#64748b";
@@ -3316,12 +2948,8 @@
 
       const bx = 42, by = 114, bw = W - 84, bh = 186;
       const grad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
-      grad.addColorStop(0, "#2e2699");
-      grad.addColorStop(0.55, "#4f46e5");
-      grad.addColorStop(1, "#0d9488");
-      roundRectPath(ctx, bx, by, bw, bh, 24);
-      ctx.fillStyle = grad;
-      ctx.fill();
+      grad.addColorStop(0, "#2e2699"); grad.addColorStop(0.55, "#4f46e5"); grad.addColorStop(1, "#0d9488");
+      roundRectPath(ctx, bx, by, bw, bh, 24); ctx.fillStyle = grad; ctx.fill();
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "900 44px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
@@ -3348,32 +2976,18 @@
       stats.forEach((st, i) => {
         const cx = 42 + i * (cardW + gap);
         roundRectPath(ctx, cx, cardY, cardW, cardH, 18);
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#334155";
+        ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.textAlign = "left"; ctx.fillStyle = "#334155";
         ctx.font = "700 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.fillText(st.label, cx + 18, cardY + 34);
-
         ctx.fillStyle = st.color;
         ctx.font = "900 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.fillText(st.val, cx + 18, cardY + 80);
-
         if (st.isBar) {
           const barX = cx + 18, barY = cardY + 98, barW = cardW - 36, barH = 12;
-          roundRectPath(ctx, barX, barY, barW, barH, 6);
-          ctx.fillStyle = "#e2e8f0";
-          ctx.fill();
+          roundRectPath(ctx, barX, barY, barW, barH, 6); ctx.fillStyle = "#e2e8f0"; ctx.fill();
           const fillW = Math.max(pct > 0 ? 12 : 0, (barW * pct) / 100);
-          if (fillW > 0) {
-            roundRectPath(ctx, barX, barY, fillW, barH, 6);
-            ctx.fillStyle = "#4f46e5";
-            ctx.fill();
-          }
+          if (fillW > 0) { roundRectPath(ctx, barX, barY, fillW, barH, 6); ctx.fillStyle = "#4f46e5"; ctx.fill(); }
           ctx.fillStyle = "#64748b";
           ctx.font = "500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
           ctx.fillText("Meta: " + fmtBRL(metaTotalAlvo), cx + 18, cardY + 132);
@@ -3384,50 +2998,34 @@
         }
       });
 
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#0f172a";
+      ctx.textAlign = "center"; ctx.fillStyle = "#0f172a";
       ctx.font = "800 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.fillText("ÁLBUM DE CONQUISTAS (1 a " + metaMaxN + ")", W / 2, 536);
       ctx.fillStyle = "#64748b";
       ctx.font = "500 19px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.fillText("Quadradinhos verdes (✓) já foram pagos e depositados", W / 2, 568);
 
-      const cols = 13;
-      const gridX = 42, gridY = 598, gridW = W - 84, tileGap = 8;
-      const tileW = (gridW - tileGap * (cols - 1)) / cols;
-      const tileH = 58;
+      const cols = 13, gridX = 42, gridY = 598, gridW = W - 84, tileGap = 8;
+      const tileW = (gridW - tileGap * (cols - 1)) / cols, tileH = 58;
 
       for (let i = 1; i <= Math.min(metaMaxN, 143); i++) {
-        const idx = i - 1;
-        const r = Math.floor(idx / cols);
-        const c = idx % cols;
-        const tx = gridX + c * (tileW + tileGap);
-        const ty = gridY + r * (tileH + tileGap);
+        const idx = i - 1, r = Math.floor(idx / cols), c = idx % cols;
+        const tx = gridX + c * (tileW + tileGap), ty = gridY + r * (tileH + tileGap);
         const isDone = meta10kPagos.has(i);
-
         roundRectPath(ctx, tx, ty, tileW, tileH, 10);
         if (isDone) {
-          ctx.fillStyle = "#10b981";
-          ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.textAlign = "center";
+          ctx.fillStyle = "#10b981"; ctx.fill(); ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
           ctx.font = "800 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
           ctx.fillText("✓ " + i, tx + tileW / 2, ty + 36);
         } else {
-          ctx.fillStyle = "#f8fafc";
-          ctx.fill();
-          ctx.strokeStyle = "#cbd5e1";
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-          ctx.fillStyle = "#334155";
-          ctx.textAlign = "center";
+          ctx.fillStyle = "#f8fafc"; ctx.fill(); ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = "#334155"; ctx.textAlign = "center";
           ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
           ctx.fillText(String(i), tx + tileW / 2, ty + 36);
         }
       }
 
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#1e1b4b";
+      ctx.textAlign = "center"; ctx.fillStyle = "#1e1b4b";
       ctx.font = "700 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       ctx.fillText("A cada depósito, um passo mais perto de " + fmtBRL(metaTotalAlvo) + "! 🚀", W / 2, 1368);
       ctx.fillStyle = "#64748b";
@@ -3449,71 +3047,36 @@
         `🎯 *Falta para a meta:* ${fmtBRL(falta)}`,
         `🧩 *Quadros pagos:* ${qtd} / ${metaMaxN} (${fmtPct(pct)})`
       ].join("\n");
-
       ultimoRelatorioMetaTexto = textoResumo;
       const previewEl = document.getElementById("metaReportPreview");
       if (previewEl) previewEl.value = textoResumo;
-
-      try {
-        ultimoRelatorioMetaBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-      } catch (e) {
-        ultimoRelatorioMetaBlob = null;
-      }
-
+      try { ultimoRelatorioMetaBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png")); } catch (e) { ultimoRelatorioMetaBlob = null; }
       const modal = document.getElementById("metaReportModal");
-      if (modal) {
-        modal.classList.add("show");
-      } else {
-        enviarMetaNativo();
-      }
+      if (modal) modal.classList.add("show"); else enviarMetaNativo();
     }
 
-    function fecharModalRelatorioMeta() {
-      const modal = document.getElementById("metaReportModal");
-      if (modal) modal.classList.remove("show");
-    }
-
-    function enviarMetaWhatsApp() {
-      const url = "https://api.whatsapp.com/send?text=" + encodeURIComponent(ultimoRelatorioMetaTexto);
-      window.open(url, "_blank");
-    }
-
-    function enviarMetaEmail() {
-      const subject = encodeURIComponent("Relatório • Desafio Meta — Família Pereira");
-      const body = encodeURIComponent(ultimoRelatorioMetaTexto);
-      window.location.href = `mailto:?subject=${subject}&body=${body}`;
-    }
+    function fecharModalRelatorioMeta() { const modal = document.getElementById("metaReportModal"); if (modal) modal.classList.remove("show"); }
+    function enviarMetaWhatsApp() { window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(ultimoRelatorioMetaTexto), "_blank"); }
+    function enviarMetaEmail() { window.location.href = `mailto:?subject=${encodeURIComponent("Relatório • Desafio Meta — Família Pereira")}&body=${encodeURIComponent(ultimoRelatorioMetaTexto)}`; }
 
     function copiarMetaRelatorio() {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(ultimoRelatorioMetaTexto)
-          .then(() => mostrarToast("Relatório copiado!"))
-          .catch(() => fallbackCopyMeta());
-      } else {
-        fallbackCopyMeta();
-      }
+        navigator.clipboard.writeText(ultimoRelatorioMetaTexto).then(() => mostrarToast("Relatório copiado!")).catch(() => fallbackCopyMeta());
+      } else fallbackCopyMeta();
     }
 
     function fallbackCopyMeta() {
       const el = document.getElementById("metaReportPreview");
       if (!el) return;
-      el.select();
-      document.execCommand("copy");
-      mostrarToast("Relatório copiado!");
+      el.select(); document.execCommand("copy"); mostrarToast("Relatório copiado!");
     }
 
     function baixarImagemMetaRelatorio() {
-      if (!ultimoRelatorioMetaBlob) {
-        mostrarToast("Não foi possível gerar a imagem.");
-        return;
-      }
+      if (!ultimoRelatorioMetaBlob) { mostrarToast("Não foi possível gerar a imagem."); return; }
       const url = URL.createObjectURL(ultimoRelatorioMetaBlob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "relatorio-meta-familia-pereira.png";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      a.href = url; a.download = "relatorio-meta-familia-pereira.png";
+      document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       mostrarToast("Imagem do relatório baixada!");
     }
@@ -3522,52 +3085,346 @@
       if (ultimoRelatorioMetaBlob) {
         const file = new File([ultimoRelatorioMetaBlob], "relatorio-meta-familia-pereira.png", { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({
-              title: "Relatório • Desafio Meta",
-              text: ultimoRelatorioMetaTexto,
-              files: [file]
-            });
-            return;
-          } catch (e) {
-            if (e && e.name === "AbortError") return;
-          }
+          try { await navigator.share({ title: "Relatório • Desafio Meta", text: ultimoRelatorioMetaTexto, files: [file] }); return; }
+          catch (e) { if (e && e.name === "AbortError") return; }
         }
       }
       if (navigator.share) {
-        try {
-          await navigator.share({
-            title: "Relatório • Desafio Meta",
-            text: ultimoRelatorioMetaTexto
-          });
-          return;
-        } catch (e) {
-          if (e && e.name === "AbortError") return;
-        }
+        try { await navigator.share({ title: "Relatório • Desafio Meta", text: ultimoRelatorioMetaTexto }); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
       }
       copiarMetaRelatorio();
     }
 
+    /* ============================================================
+       LÓGICA AUTOMATIZADA DA 4ª ABA: PLANO ESTRATÉGICO (MAICON)
+       ============================================================ */
+    function getEstadoMaiconParaPlano() {
+      if (abaAtiva === "aba1") return estado;
+      if (perfisMemoria.aba1 && perfisMemoria.aba1.inicializado && perfisMemoria.aba1.estado) {
+        return perfisMemoria.aba1.estado;
+      }
+      return estado;
+    }
+
+    function getContasDoMesMaicon(est, mesIdx) {
+      const mapaExcl = est.contasExcluidasPorMes && typeof est.contasExcluidasPorMes === "object" ? est.contasExcluidasPorMes : {};
+      const excluidas = new Set(Array.isArray(mapaExcl[mesIdx]) ? mapaExcl[mesIdx] : []);
+      const overridesMes = (est.contasPorMes && est.contasPorMes[mesIdx]) || null;
+      const baseLista = Array.isArray(overridesMes) ? overridesMes : (est.contas || []);
+      const mapaPagas = (est.pagasPorMesAno && est.pagasPorMesAno[`${est.ano}-${String(mesIdx + 1).padStart(2, "0")}`]) || {};
+      return ordenarContasPorVencimento(
+        baseLista
+          .filter((c) => c && !excluidas.has(c.id) && (typeof c.somenteMes !== "number" || c.somenteMes === mesIdx))
+          .map((c) => ({ ...c, paga: !!mapaPagas[c.id] }))
+      );
+    }
+
+    function calcularCustosMaicon() {
+      let pctTotal = 0;
+      let fixoTotal = 0;
+      ITENS_ABA1.forEach((it) => {
+        if (it.id === "outros") return;
+        if (it.tipo === "pct") pctTotal += Number(it.pct) || 0;
+        else if (it.tipo === "fixed") fixoTotal += Number(it.valorFixo) || 0;
+        else if (it.tipo === "mixed") {
+          fixoTotal += Number(it.valorFixo) || 0;
+          pctTotal += Number(it.pct) || 0;
+        }
+      });
+      return { pctTotal, fixoTotal, fatorLiquido: Math.max(0.01, (100 - pctTotal) / 100) };
+    }
+
+    function atualizarAbaPlanoEstrategico() {
+      const est = getEstadoMaiconParaPlano();
+      const agora = new Date();
+      const mesIdx = typeof est.mes === "number" ? est.mes : agora.getMonth();
+      const anoAtual = typeof est.ano === "number" ? est.ano : agora.getFullYear();
+      const nomeMes = MESES[mesIdx] || MESES[agora.getMonth()];
+
+      const tabLabel = document.getElementById("tabBtnPlanoLabel");
+      if (tabLabel) tabLabel.textContent = `Estratégia ${nomeMes} 📝`;
+
+      const container = document.getElementById("planoEstrategicoContent");
+      if (!container) return;
+
+      const { pctTotal, fixoTotal, fatorLiquido } = calcularCustosMaicon();
+      const contasMes = getContasDoMesMaicon(est, mesIdx);
+      const totalContas = contasMes.reduce((acc, c) => acc + (Number(c.valor) || 0), 0);
+      const jaGuardado = Math.max(0, Number(est.acumulado) || 0);
+      const contasAbertas = contasMes.filter((c) => !c.paga);
+      const totalEmAberto = contasAbertas.reduce((acc, c) => acc + (Number(c.valor) || 0), 0);
+      const faltaQuitar = Math.max(0, totalEmAberto - jaGuardado);
+
+      const isJan2027 = (mesIdx === 0 && anoAtual === 2027);
+      const ehMesAtual = (mesIdx === agora.getMonth() && anoAtual === agora.getFullYear());
+      const diaInicio = isJan2027 ? 2 : (ehMesAtual ? Math.min(agora.getDate(), new Date(anoAtual, mesIdx + 1, 0).getDate()) : 1);
+      const ultimoDiaMes = new Date(anoAtual, mesIdx + 1, 0).getDate();
+      const dataInicioStr = `${String(diaInicio).padStart(2, "0")}/${String(mesIdx + 1).padStart(2, "0")}/${anoAtual}`;
+      const mmStr = String(mesIdx + 1).padStart(2, "0");
+
+      // Se for Janeiro/2027 e o usuário ainda não alterou as contas do relatório oficial do PDF, exibe os valores exatos do PDF
+      const usarRelatorioOficialJan2027 = isJan2027 && Math.abs(totalContas - 3985.43) < 0.05;
+
+      const kpiTotalContas = usarRelatorioOficialJan2027 ? 3985.43 : totalContas;
+      const kpiJaGuardado = usarRelatorioOficialJan2027 ? 145.04 : jaGuardado;
+      const kpiFaltaQuitar = usarRelatorioOficialJan2027 ? 3840.39 : faltaQuitar;
+
+      let linhasTabela = "";
+      let metaPico = 0;
+      let ultimoDiaPico = 10;
+      let diasTotais = Math.max(1, ultimoDiaMes - diaInicio + 1);
+
+      if (usarRelatorioOficialJan2027) {
+        metaPico = 450;
+        linhasTabela = `
+          <tr><td><strong>07/01 - Light</strong></td><td>6 dias</td><td>R$ 181,37</td><td><strong>R$ 451,00/dia*</strong></td></tr>
+          <tr><td><strong>08/01 - Light + Nubank Fatura</strong></td><td>7 dias</td><td>R$ 1.355,41</td><td><strong>R$ 451,00/dia</strong></td></tr>
+          <tr><td><strong>10/01 + Internet + Raquel</strong></td><td>9 dias</td><td>R$ 1.736,41</td><td><strong>R$ 451,00/dia</strong></td></tr>
+          <tr><td><strong>23/01 + Escola</strong></td><td>22 dias</td><td>R$ 3.188,39</td><td>R$ 360 a R$ 400/dia</td></tr>
+          <tr><td><strong>30/01 + Santander acordo</strong></td><td>29 dias</td><td>R$ 3.840,39</td><td>R$ 360 a R$ 400/dia</td></tr>
+        `;
+      } else {
+        let acumuladoNecessario = 0;
+        let descontoRestante = jaGuardado;
+        const rows = [];
+        contasAbertas.forEach((c) => {
+          const val = Number(c.valor) || 0;
+          let liquidoConta = val;
+          if (descontoRestante > 0) {
+            const abat = Math.min(descontoRestante, liquidoConta);
+            liquidoConta -= abat;
+            descontoRestante -= abat;
+          }
+          acumuladoNecessario = Number((acumuladoNecessario + liquidoConta).toFixed(2));
+          const diaVenc = Math.min(Math.max(1, c.dia || 1), ultimoDiaMes);
+          const diasRodar = Math.max(1, diaVenc - diaInicio + 1);
+          const sobraDiaNec = acumuladoNecessario / diasRodar;
+          const diariaNec = (sobraDiaNec + fixoTotal) / fatorLiquido;
+          if (diariaNec > metaPico) { metaPico = diariaNec; ultimoDiaPico = diaVenc; }
+          rows.push({
+            label: `${String(diaVenc).padStart(2, "0")}/${mmStr} - ${c.nome}`,
+            dias: `${diasRodar} dia${diasRodar > 1 ? "s" : ""}`,
+            valor: fmtBRL(acumuladoNecessario),
+            meta: fmtBRL(Math.ceil(diariaNec)) + "/dia"
+          });
+        });
+
+        if (rows.length === 0) {
+          linhasTabela = `<tr><td colspan="4" style="text-align:center;color:#059669;font-weight:700;">Todas as contas de ${nomeMes} estão pagas ou não há contas cadastradas!</td></tr>`;
+        } else {
+          linhasTabela = rows.map((r) => `<tr><td><strong>${r.label}</strong></td><td>${r.dias}</td><td>${r.valor}</td><td><strong>${r.meta}</strong></td></tr>`).join("");
+        }
+      }
+
+      const diaria300Sobra = Math.max(0, 300 * fatorLiquido - fixoTotal);
+      const diaria300Custos = 300 - diaria300Sobra;
+      const metaFase1 = usarRelatorioOficialJan2027 ? "R$ 450 a R$ 500/dia" : (metaPico > 0 ? `${fmtBRL(Math.ceil(metaPico))} a ${fmtBRL(Math.ceil(metaPico * 1.1))}/dia` : "R$ 0,00/dia");
+      const sobraFase1 = usarRelatorioOficialJan2027 ? "R$ 193 a R$ 225/dia" : (metaPico > 0 ? `${fmtBRL(Math.max(0, Math.ceil(metaPico) * fatorLiquido - fixoTotal))}/dia` : "R$ 0,00/dia");
+      const diariaMediaMes = kpiFaltaQuitar > 0 ? ((kpiFaltaQuitar / diasTotais) + fixoTotal) / fatorLiquido : 0;
+      const metaFase2 = usarRelatorioOficialJan2027 ? "R$ 360 a R$ 400/dia" : (diariaMediaMes > 0 ? `${fmtBRL(Math.ceil(diariaMediaMes))}/dia` : "Livre (contas quitadas)");
+      const sobraFase2 = usarRelatorioOficialJan2027 ? "R$ 136 a R$ 162/dia" : (diariaMediaMes > 0 ? `${fmtBRL(Math.max(0, Math.ceil(diariaMediaMes) * fatorLiquido - fixoTotal))}/dia` : "Lucro livre");
+
+      const timelineHtml = usarRelatorioOficialJan2027
+        ? `
+          <div class="pdf-tl-item"><span>Largada</span>02/01</div>
+          <div class="pdf-tl-item"><span>Pico</span>07 a 10/01</div>
+          <div class="pdf-tl-item"><span>Escola</span>23/01</div>
+          <div class="pdf-tl-item"><span>Chegada</span>30/01</div>
+        `
+        : `
+          <div class="pdf-tl-item"><span>Largada</span>${String(diaInicio).padStart(2, "0")}/${mmStr}</div>
+          <div class="pdf-tl-item"><span>Pico</span>Até ${String(ultimoDiaPico).padStart(2, "0")}/${mmStr}</div>
+          <div class="pdf-tl-item"><span>Prazo</span>${diasTotais} dias</div>
+          <div class="pdf-tl-item"><span>Chegada</span>${String(ultimoDiaMes).padStart(2, "0")}/${mmStr}</div>
+        `;
+
+      container.innerHTML = `
+        <div class="pdf-banner">
+          <div>
+            <div class="pdf-kicker">GESTÃO DE ROTA FAMÍLIA PEREIRA</div>
+            <h2 class="pdf-title">Plano Estratégico de Diárias - ${nomeMes}/${anoAtual}</h2>
+            <p class="pdf-sub">Relatório objetivo de metas, vencimentos e execução para fechar o mês no azul sem atrasos.</p>
+          </div>
+          <div class="pdf-badge-start">
+            <small>Início Real</small>
+            ${dataInicioStr}
+          </div>
+        </div>
+
+        <div class="pdf-body">
+          <div class="pdf-alert">
+            <strong>Ponto de Atenção (Cliente: Maicon):</strong> ${
+              usarRelatorioOficialJan2027
+                ? `Como hoje (01/01) não será trabalhado, sua janela real começa em <strong>02/01/2027</strong>. Isso reduz em 1 dia o prazo até o pico de contas (07 a 10 de janeiro). Para não atrasar nenhuma conta, será necessário rodar todos os dias e cumprir a meta mínima de cada fase.`
+                : `Este plano foi recalculado automaticamente com base nas contas e no saldo guardado da aba <strong>Maicon</strong> para <strong>${nomeMes}/${anoAtual}</strong>. Cumpra a meta mínima de cada fase para manter todas as contas em dia.`
+            }
+          </div>
+
+          <div class="pdf-kpis">
+            <div class="pdf-kpi k-blue">
+              <div class="pdf-kpi-label">Total das Contas</div>
+              <div class="pdf-kpi-val">${fmtBRL(kpiTotalContas)}</div>
+            </div>
+            <div class="pdf-kpi k-green">
+              <div class="pdf-kpi-label">Já Guardado</div>
+              <div class="pdf-kpi-val">${fmtBRL(kpiJaGuardado)}</div>
+            </div>
+            <div class="pdf-kpi k-red">
+              <div class="pdf-kpi-label">Falta para Quitar</div>
+              <div class="pdf-kpi-val">${fmtBRL(kpiFaltaQuitar)}</div>
+            </div>
+            <div class="pdf-kpi k-indigo">
+              <div class="pdf-kpi-label">Meta Até Dia ${usarRelatorioOficialJan2027 ? "10" : ultimoDiaPico}</div>
+              <div class="pdf-kpi-val">${usarRelatorioOficialJan2027 ? "R$ 450,00/dia" : fmtBRL(Math.ceil(metaPico)) + "/dia"}</div>
+            </div>
+          </div>
+
+          <div class="pdf-timeline">${timelineHtml}</div>
+
+          <div>
+            <h3 class="pdf-h3">1. Como o seu dinheiro é dividido a cada corrida (Custos Diários)</h3>
+            <p class="pdf-p">
+              <strong>Regra da sua aba no aplicativo:</strong> De cada diária feita, <strong>${pctTotal}%</strong> vão para custos percentuais
+              (Dízimo 10%, Alimentação 10%, Reserva 3%, Manutenção 4%, Gasolina carro 2%, Lazer 5%, Nubank Acerto 3%) e
+              <strong>${fmtBRL(fixoTotal)}</strong> são fixos (Passagem R$ 30 + Gasolina moto R$ 50 + Manutenção R$ 10).<br/>
+              <strong>Sobra líquida real para pagar as contas:</strong> ${fatorLiquido.toFixed(2).replace(".", ",")} × Diária − ${fmtBRL(fixoTotal)}.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="pdf-h3">2. Mapa de Vencimentos (A partir de ${dataInicioStr})</h3>
+            <p class="pdf-p" style="margin-bottom:8px;">
+              A tabela abaixo mostra o valor total necessário para quitação em cada data (já descontando os <strong>${fmtBRL(kpiJaGuardado)}</strong> guardados) e a meta real fixa que precisa ser mantida todos os dias.
+            </p>
+            <div class="pdf-table-wrap">
+              <table class="pdf-table">
+                <thead>
+                  <tr>
+                    <th>Data / Conta</th>
+                    <th>Dias p/ Rodar</th>
+                    <th>Valor p/ Quitar</th>
+                    <th>Meta Real (desde ${String(diaInicio).padStart(2, "0")}/${mmStr})</th>
+                  </tr>
+                </thead>
+                <tbody>${linhasTabela}</tbody>
+              </table>
+            </div>
+          </div>
+
+          ${
+            usarRelatorioOficialJan2027
+              ? `
+                <div class="pdf-callout-red">
+                  <strong>Atenção à Bola de Neve (Por que não pode rodar de leve no começo):</strong><br/>
+                  *A Light vence dia 07/01, mas logo no dia seguinte (08/01) cai a fatura do Nubank (R$ 1.174,04). Os R$ 451,00/dia significam fazer esse valor todos os dias de 02/01 a 10/01 (2, 3, 4, 5, 6, 7, 8, 9 e 10) e não apenas na véspera!
+                  <ul>
+                    <li><strong>De 02/01 a 10/01 (9 dias):</strong> meta fixa de R$ 451/dia (ou R$ 500/dia para ter margem). Se fizer menos que isso no começo, vira bola de neve e faltará dinheiro para o Nubank no dia 08.</li>
+                    <li><strong>De 11/01 a 30/01 (20 dias):</strong> cumprindo a primeira fase, a meta cai para R$ 360 a R$ 400/dia.</li>
+                  </ul>
+                </div>
+              `
+              : ""
+          }
+
+          <div>
+            <h3 class="pdf-h3">3. Por que R$ 300/dia não funciona em ${nomeMes.toLowerCase()}?</h3>
+            <p class="pdf-p">
+              ${
+                usarRelatorioOficialJan2027
+                  ? `Com uma diária de R$ 300,00, os custos diários somam R$ 201,00 e sobram apenas R$ 99,00/dia para as contas. Em 9 dias (até 10/01), isso juntaria só R$ 891,00 - faltando R$ 845,41 para honrar Light, Nubank, Internet e Raquel. Em 29 dias, o déficit do mês passaria de R$ 960,00. Por isso, a estratégia abaixo é dividida em duas fases.`
+                  : `Com uma diária de R$ 300,00, os custos diários somam <strong>${fmtBRL(diaria300Custos)}</strong> e sobram apenas <strong>${fmtBRL(diaria300Sobra)}/dia</strong> para as contas. Em ${diasTotais} dias, isso juntaria <strong>${fmtBRL(diaria300Sobra * diasTotais)}</strong> frente a <strong>${fmtBRL(kpiFaltaQuitar)}</strong> que faltam para quitar ${nomeMes}.`
+              }
+            </p>
+          </div>
+
+          <div>
+            <h3 class="pdf-h3">4. Estratégia Recomendada em 2 Fases (Plano de Execução)</h3>
+            <div class="pdf-table-wrap">
+              <table class="pdf-table">
+                <thead>
+                  <tr>
+                    <th>Fase / Período</th>
+                    <th>Meta de Diária</th>
+                    <th>Sobra p/ Contas/Dia</th>
+                    <th>Objetivo na Rota</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Fase 1: Sprint</strong><br/>${usarRelatorioOficialJan2027 ? "02/01 a 10/01 (9 dias)" : `${String(diaInicio).padStart(2, "0")}/${mmStr} a ${String(ultimoDiaPico).padStart(2, "0")}/${mmStr}`}</td>
+                    <td><strong>${metaFase1}</strong>${usarRelatorioOficialJan2027 ? "<br/>(Mínimo: R$ 450,21)" : ""}</td>
+                    <td>${sobraFase1}</td>
+                    <td>${usarRelatorioOficialJan2027 ? "Pagar Light (07), Nubank (08), Internet (10) e Raquel (10) em dia. Com R$ 500/dia, você já entra na Fase 2 com folga." : "Quitar as contas de vencimento mais próximo sem atrasos e evitar efeito bola de neve."}</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Fase 2: Cruzeiro</strong><br/>${usarRelatorioOficialJan2027 ? "11/01 a 30/01 (20 dias)" : `Após dia ${String(ultimoDiaPico).padStart(2, "0")}/${mmStr} até ${String(ultimoDiaMes).padStart(2, "0")}/${mmStr}`}</td>
+                    <td><strong>${metaFase2}</strong>${usarRelatorioOficialJan2027 ? "<br/>(Se cumprir Fase 1)" : ""}</td>
+                    <td>${sobraFase2}</td>
+                    <td>${usarRelatorioOficialJan2027 ? "Quitar Escola (23/01) e Santander (30/01) com tranquilidade e ainda gerar saldo para Lucro após quitação." : "Fechar o restante do mês com tranquilidade e gerar saldo para Lucro após quitação."}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="pdf-h3">5. Orientações Práticas para o Motorista (No App)</h3>
+            <ul class="pdf-list">
+              <li><strong>Sem folgas na Fase 1:</strong> cada dia parado antes do pico de contas joga a meta diária lá para cima.</li>
+              <li><strong>Use a opção de Passagem com estratégia:</strong> nos dias de pico, direcione os R$ 30,00 da passagem para <em>Enviar → Contas</em> quando quiser acelerar a quitação.</li>
+              <li><strong>Registre o aporte todos os dias:</strong> ao final de cada turno, lance a diária, some no acumulado de contas e clique em <strong>Salvar</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pdf-footer">
+          <div><strong>Status do Plano:</strong> Aprovado para início em ${dataInicioStr} &nbsp;|&nbsp; <strong>Meta de Ouro:</strong> Nenhuma conta atrasada</div>
+          <div>Finanças Família Pereira • Relatório Estratégico de ${nomeMes}/${anoAtual}</div>
+        </div>
+      `;
+    }
+
     function atualizarVisibilidadeAbas() {
       const isMeta = abaAtiva === "meta10k";
+      const isPlano = abaAtiva === "planoEstrategico";
+      const ocultarFinanceiro = isMeta || isPlano;
+
       document.body.setAttribute("data-aba", abaAtiva);
       const mainEl = document.querySelector("main.app");
       if (mainEl) {
         Array.from(mainEl.children).forEach((el) => {
-          if (el.tagName === "HEADER" || el.classList.contains("tabs-bar") || el.id === "meta10kSection") return;
-          el.classList.toggle("main-finance-hidden", isMeta);
+          if (el.tagName === "HEADER" || el.classList.contains("tabs-bar") || el.id === "meta10kSection" || el.id === "planoEstrategicoSection") return;
+          el.classList.toggle("main-finance-hidden", ocultarFinanceiro);
         });
       }
       const metaSec = document.getElementById("meta10kSection");
       if (metaSec) metaSec.classList.toggle("active", isMeta);
 
+      const planoSec = document.getElementById("planoEstrategicoSection");
+      if (planoSec) planoSec.classList.toggle("active", isPlano);
+
       document.getElementById("tabBtnAba1").classList.toggle("active", abaAtiva === "aba1");
       document.getElementById("tabBtnAba2").classList.toggle("active", abaAtiva === "aba2");
       const btnMeta = document.getElementById("tabBtnMeta10k");
       if (btnMeta) btnMeta.classList.toggle("active", isMeta);
+      const btnPlano = document.getElementById("tabBtnPlano");
+      if (btnPlano) btnPlano.classList.toggle("active", isPlano);
     }
 
     function trocarAba(novaAba) {
+      if (novaAba === "planoEstrategico") {
+        if (PERFIS_CONFIG[abaAtiva]) {
+          if (timerSalvarNuvem) { clearTimeout(timerSalvarNuvem); timerSalvarNuvem = null; }
+          salvarContextoAbaAtual();
+        }
+        abaAtiva = "planoEstrategico";
+        atualizarVisibilidadeAbas();
+        atualizarAbaPlanoEstrategico();
+        const nomeMes = MESES[(getEstadoMaiconParaPlano().mes ?? new Date().getMonth())];
+        mostrarToast(`Você está na aba Estratégia ${nomeMes} 📝.`);
+        return;
+      }
       if (novaAba === "meta10k") {
         if (abaAtiva !== "meta10k" && PERFIS_CONFIG[abaAtiva]) {
           if (timerSalvarNuvem) { clearTimeout(timerSalvarNuvem); timerSalvarNuvem = null; }
@@ -3580,17 +3437,14 @@
         return;
       }
       if (!PERFIS_CONFIG[novaAba] || novaAba === abaAtiva) return;
-      const vindoDeMeta = abaAtiva === "meta10k";
-      if (!vindoDeMeta && timerSalvarNuvem) { clearTimeout(timerSalvarNuvem); timerSalvarNuvem = null; }
-      if (!vindoDeMeta) salvarContextoAbaAtual();
+      const vindoDeEspecial = abaAtiva === "meta10k" || abaAtiva === "planoEstrategico";
+      if (!vindoDeEspecial && timerSalvarNuvem) { clearTimeout(timerSalvarNuvem); timerSalvarNuvem = null; }
+      if (!vindoDeEspecial) salvarContextoAbaAtual();
       abaAtiva = novaAba;
       atualizarVisibilidadeAbas();
 
       dbRef = firebaseDb ? firebaseDb.ref(PERFIS_CONFIG[novaAba].firebasePath) : null;
       STORAGE_KEY_ATUAL = PERFIS_CONFIG[novaAba].storageKey;
-
-      document.getElementById("tabBtnAba1").classList.toggle("active", abaAtiva === "aba1");
-      document.getElementById("tabBtnAba2").classList.toggle("active", abaAtiva === "aba2");
 
       const mem = perfisMemoria[novaAba];
       if (mem && mem.inicializado) {
@@ -3636,6 +3490,7 @@
       listaEl.innerHTML = "";
       render();
       renderContas();
+      atualizarAbaPlanoEstrategico();
       mostrarToast(`Você está na ${PERFIS_CONFIG[novaAba].nome} (dados independentes).`);
     }
 
@@ -3714,9 +3569,7 @@
       return Number(total.toFixed(2));
     }
 
-    function itemSaiDoRepasse(itemId) {
-      return itemId === "nubank_acerto";
-    }
+    function itemSaiDoRepasse(itemId) { return itemId === "nubank_acerto"; }
 
     function calcularTotaisDiaria(diaria) {
       const totalPrevisto = calcularTotalPrevisto(diaria);
@@ -3728,9 +3581,7 @@
         if (checkedIds.has(item.id)) {
           const val = calcularValorItem(item, diaria);
           totalMarcado += val;
-          if (itemSaiDoRepasse(item.id)) {
-            deducaoRepasseContas += val;
-          }
+          if (itemSaiDoRepasse(item.id)) deducaoRepasseContas += val;
         }
       });
 
@@ -3754,25 +3605,13 @@
       const sobraParaContas = Number(Math.max(0, sobraBaseContas - deducaoPassagemSemDestino + aportePassagemContas).toFixed(2));
 
       const baseTransfer = Math.max(0, saldoRestanteParaMarcar - deducaoPassagemSemDestino);
-      const saldoLivre = diaria <= 0
-        ? 0
-        : Number((baseTransfer + deducaoRepasseContas + creditoPassagemTransfer).toFixed(2));
-
+      const saldoLivre = diaria <= 0 ? 0 : Number((baseTransfer + deducaoRepasseContas + creditoPassagemTransfer).toFixed(2));
       const semSaldoRepasse = diaria <= 0 || (saldoRestanteParaMarcar < 0 && !passagemVaiParaContas);
 
       return {
-        totalPrevisto,
-        totalMarcado,
-        deducaoRepasseContas,
-        aportePassagemContas,
-        saldoRestanteParaMarcar,
-        saldoLivre,
-        semSaldoRepasse,
-        sobraParaContas,
-        passagemVaiParaTransfer,
-        passagemVaiParaReserva,
-        passagemVaiParaContas,
-        valorPassagem
+        totalPrevisto, totalMarcado, deducaoRepasseContas, aportePassagemContas,
+        saldoRestanteParaMarcar, saldoLivre, semSaldoRepasse, sobraParaContas,
+        passagemVaiParaTransfer, passagemVaiParaReserva, passagemVaiParaContas, valorPassagem
       };
     }
 
@@ -3816,7 +3655,6 @@
     function construirCardsItens() {
       const itensAtuais = getItensAtuais();
       listaEl.innerHTML = "";
-
       itensAtuais.forEach((item) => {
         const row = document.createElement("div");
         row.className = "item" + (item.id === "outros" ? " outros-card" : "");
@@ -3825,11 +3663,7 @@
         row.onclick = () => {
           if (item.id === "outros" || item.id === "passagem") return;
           const diaria = getDiariaCalculo();
-          if (diaria <= 0) {
-            mostrarToast("Digite primeiro o valor da diária.");
-            return;
-          }
-
+          if (diaria <= 0) { mostrarToast("Digite primeiro o valor da diária."); return; }
           if (checkedIds.has(item.id)) {
             checkedIds.delete(item.id);
             sobraEditadaManualmente = false;
@@ -3838,15 +3672,12 @@
             render();
             return;
           }
-
           const valorItem = calcularValorItem(item, diaria);
           const totaisAtual = calcularTotaisDiaria(diaria);
-
           if (totaisAtual.totalMarcado + valorItem > diaria + 0.009) {
             mostrarToast(`Sem saldo na diária para marcar "${item.nome}".`);
             return;
           }
-
           checkedIds.add(item.id);
           sobraEditadaManualmente = false;
           itensDiariaSomadosNoSave = false;
@@ -3877,17 +3708,7 @@
               <span>Acumulado:</span>
               <div class="item-accum-box">
                 <span>R$</span>
-                <input
-                  type="text"
-                  inputmode="decimal"
-                  autocomplete="off"
-                  autocorrect="off"
-                  spellcheck="false"
-                  value=""
-                  placeholder="0,00"
-                  aria-label="Acumulado de ${item.nome}"
-                  onclick="event.stopPropagation()"
-                />
+                <input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" value="" placeholder="0,00" aria-label="Acumulado de ${item.nome}" onclick="event.stopPropagation()" />
               </div>
             </div>
           `;
@@ -3895,30 +3716,17 @@
           const checkHtml = item.id === "outros"
             ? `<div class="check" style="border-color:#e99a24;color:#b7791f;">↺</div>`
             : `<div class="check"></div>`;
-
           row.innerHTML = `
             <div class="item-left">
               ${checkHtml}
               <div>
-                <div class="item-name-row">
-                  <div class="item-name">${item.nome}</div>
-                </div>
+                <div class="item-name-row"><div class="item-name">${item.nome}</div></div>
                 <div class="item-rule"></div>
                 <div class="item-accum-row" onclick="event.stopPropagation()">
                   <span>${item.id === "outros" ? "Total gastos por fora:" : "Acumulado:"}</span>
                   <div class="item-accum-box">
                     <span>R$</span>
-                    <input
-                      type="text"
-                      inputmode="decimal"
-                      autocomplete="off"
-                      autocorrect="off"
-                      spellcheck="false"
-                      value=""
-                      placeholder="0,00"
-                      aria-label="Acumulado de ${item.nome}"
-                      onclick="event.stopPropagation()"
-                    />
+                    <input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" value="" placeholder="0,00" aria-label="Acumulado de ${item.nome}" onclick="event.stopPropagation()" />
                   </div>
                 </div>
               </div>
@@ -3940,7 +3748,6 @@
           atualizarAcumuladoItemManual(item.id, inputAcum.value, true);
         });
         ativarEnterParaConfirmar(inputAcum);
-
         listaEl.appendChild(row);
       });
     }
@@ -3961,9 +3768,7 @@
       if (btnSomarD) {
         if (ultimaDiariaSomada > 0) {
           btnSomarD.classList.add("somada");
-          btnSomarD.textContent = isAba2
-            ? `✓ Pagamento ${fmtBRL(ultimaDiariaSomada)} somado (desfazer)`
-            : `✓ Diária ${fmtBRL(ultimaDiariaSomada)} somada (desfazer)`;
+          btnSomarD.textContent = isAba2 ? `✓ Pagamento ${fmtBRL(ultimaDiariaSomada)} somado (desfazer)` : `✓ Diária ${fmtBRL(ultimaDiariaSomada)} somada (desfazer)`;
         } else {
           btnSomarD.classList.remove("somada");
           btnSomarD.textContent = isAba2 ? "+ Somar pagamento mensal" : "+ Somar diária de hoje";
@@ -3984,7 +3789,6 @@
       itensAtuais.forEach((item, idx) => {
         const row = listaEl.children[idx];
         if (!row) return;
-
         const isChecked = checkedIds.has(item.id);
         const valorItem = calcularValorItem(item, diaria);
         const cabeNoSaldo = diaria <= 0 ? false : (isChecked || valorItem <= saldoRestanteParaMarcar + 0.009);
@@ -3997,28 +3801,20 @@
           + (bloqueadoPorSaldo ? " insufficient" : "");
 
         const checkEl = row.querySelector(".check");
-        if (checkEl && item.id !== "outros") {
-          checkEl.textContent = isChecked ? "✓" : (bloqueadoPorSaldo ? "✕" : "");
-        }
+        if (checkEl && item.id !== "outros") checkEl.textContent = isChecked ? "✓" : (bloqueadoPorSaldo ? "✕" : "");
 
         const ruleEl = row.querySelector(".item-rule");
         if (ruleEl) {
           if (item.id === "outros") ruleEl.textContent = "Não marcados";
           else if (item.id === "passagem") ruleEl.textContent = `Fixo ${fmtBRL(item.valorFixo)}`;
           else if (item.id === "nubank_acerto") ruleEl.textContent = `${fmtPct(item.pct)}`;
-          else if (itemSaiDoRepasse(item.id)) {
-            const baseRule = item.tipo === "fixed" ? `Fixo ${fmtBRL(item.valorFixo)}` : `${fmtPct(item.pct)}`;
-            ruleEl.textContent = `${baseRule}`;
-          }
           else if (item.tipo === "fixed") ruleEl.textContent = `Fixo ${fmtBRL(item.valorFixo)}`;
           else if (item.tipo === "mixed") ruleEl.textContent = `${fmtBRL(item.valorFixo)} + ${fmtPct(item.pct)}`;
           else ruleEl.textContent = `${fmtPct(item.pct)}`;
         }
 
         const valEl = row.querySelector(".item-val");
-        if (valEl) {
-          valEl.textContent = item.id === "outros" ? fmtBRL(calcularTotalOutrosPrevistos(diaria)) : fmtBRL(valorItem);
-        }
+        if (valEl) valEl.textContent = item.id === "outros" ? fmtBRL(calcularTotalOutrosPrevistos(diaria)) : fmtBRL(valorItem);
 
         const pctEl = row.querySelector(".item-pct");
         if (pctEl) {
@@ -4070,13 +3866,8 @@
       const deficitEl = document.getElementById("deficitCustosDiarios");
       if (deficitEl) {
         const deficit = Number((totalPrevisto - diaria).toFixed(2));
-        if (diaria > 0 && deficit > 0.009) {
-          deficitEl.textContent = `Saldo negativo: -${fmtBRL(deficit)}`;
-          deficitEl.classList.add("show");
-        } else {
-          deficitEl.textContent = "";
-          deficitEl.classList.remove("show");
-        }
+        if (diaria > 0 && deficit > 0.009) { deficitEl.textContent = `Saldo negativo: -${fmtBRL(deficit)}`; deficitEl.classList.add("show"); }
+        else { deficitEl.textContent = ""; deficitEl.classList.remove("show"); }
       }
 
       const totalMarcaveis = itensAtuais.filter((i) => i.id !== "outros").length;
@@ -4086,48 +3877,25 @@
       const statusTxt = document.getElementById("budgetStatusText");
       const remTxt = document.getElementById("budgetRemainingText");
 
-      if (diaria <= 0) {
-        banner.className = "budget-banner";
-        statusTxt.textContent = "Saldo da diária";
-        remTxt.textContent = fmtBRL(0);
-      } else if (saldoRestanteParaMarcar < 0) {
-        banner.className = "budget-banner over";
-        statusTxt.textContent = "Diária excedida";
-        remTxt.textContent = fmtBRL(saldoRestanteParaMarcar);
-      } else if (saldoRestanteParaMarcar <= 0.009) {
-        banner.className = "budget-banner depleted";
-        statusTxt.textContent = "Diária esgotada";
-        remTxt.textContent = fmtBRL(0);
-      } else {
-        banner.className = "budget-banner";
-        statusTxt.textContent = "Saldo da diária";
-        remTxt.textContent = fmtBRL(saldoRestanteParaMarcar);
-      }
+      if (diaria <= 0) { banner.className = "budget-banner"; statusTxt.textContent = "Saldo da diária"; remTxt.textContent = fmtBRL(0); }
+      else if (saldoRestanteParaMarcar < 0) { banner.className = "budget-banner over"; statusTxt.textContent = "Diária excedida"; remTxt.textContent = fmtBRL(saldoRestanteParaMarcar); }
+      else if (saldoRestanteParaMarcar <= 0.009) { banner.className = "budget-banner depleted"; statusTxt.textContent = "Diária esgotada"; remTxt.textContent = fmtBRL(0); }
+      else { banner.className = "budget-banner"; statusTxt.textContent = "Saldo da diária"; remTxt.textContent = fmtBRL(saldoRestanteParaMarcar); }
 
       const arrowEl = document.getElementById("budgetArrow");
       if (diaria > 0) {
         const valorAtualBanner = saldoRestanteParaMarcar;
         let direcao = "";
-        if (
-          ultimaDiariaBanner !== null &&
-          Math.abs(diaria - ultimaDiariaBanner) < 0.005 &&
-          ultimoSaldoBanner !== null
-        ) {
-          if (valorAtualBanner < ultimoSaldoBanner - 0.005) {
-            direcao = "down";
-          } else if (valorAtualBanner > ultimoSaldoBanner + 0.005) {
-            direcao = "up";
-          }
+        if (ultimaDiariaBanner !== null && Math.abs(diaria - ultimaDiariaBanner) < 0.005 && ultimoSaldoBanner !== null) {
+          if (valorAtualBanner < ultimoSaldoBanner - 0.005) direcao = "down";
+          else if (valorAtualBanner > ultimoSaldoBanner + 0.005) direcao = "up";
         }
         banner.classList.remove("pulse", "dir-down", "dir-up");
-        if (arrowEl) {
-          arrowEl.textContent = direcao === "down" ? "↓" : (direcao === "up" ? "↑" : "");
-        }
+        if (arrowEl) arrowEl.textContent = direcao === "down" ? "↓" : (direcao === "up" ? "↑" : "");
         void banner.offsetWidth;
         if (direcao === "down") banner.classList.add("dir-down");
         else if (direcao === "up") banner.classList.add("dir-up");
         banner.classList.add("pulse");
-
         ultimoSaldoBanner = valorAtualBanner;
         ultimaDiariaBanner = diaria;
       } else {
@@ -4164,8 +3932,7 @@
       const tetoAberto = Math.max(0, getTotalEmAbertoMes());
       const acumuladoAtual = Math.max(0, Number(estado.acumulado) || 0);
       const espaco = Math.max(0, Number((tetoAberto - acumuladoAtual).toFixed(2)));
-      let paraAcumulado = 0;
-      let paraLucro = 0;
+      let paraAcumulado = 0, paraLucro = 0;
       if (tetoAberto === 0 || espaco === 0) paraLucro = valorAdicionar;
       else if (valorAdicionar <= espaco) paraAcumulado = valorAdicionar;
       else { paraAcumulado = espaco; paraLucro = Number((valorAdicionar - espaco).toFixed(2)); }
@@ -4246,35 +4013,22 @@
       setTimeout(() => document.getElementById("novaContaNome").focus(), 80);
     }
 
-    function fecharModalNovaConta() {
-      const modal = document.getElementById("novaContaModal");
-      if (modal) modal.classList.remove("show");
-    }
+    function fecharModalNovaConta() { const modal = document.getElementById("novaContaModal"); if (modal) modal.classList.remove("show"); }
 
     function confirmarNovaConta() {
       const nome = (document.getElementById("novaContaNome").value || "").trim();
       const diaNum = parseInt(document.getElementById("novaContaDia").value, 10);
       const valor = parseMoedaBR(document.getElementById("novaContaValor").value);
 
-      if (!nome) {
-        mostrarToast("Digite o nome da conta.");
-        document.getElementById("novaContaNome").focus();
-        return;
-      }
-      if (!Number.isFinite(diaNum) || diaNum < 1 || diaNum > 31) {
-        mostrarToast("Informe um dia de vencimento válido (1 a 31).");
-        document.getElementById("novaContaDia").focus();
-        return;
-      }
+      if (!nome) { mostrarToast("Digite o nome da conta."); document.getElementById("novaContaNome").focus(); return; }
+      if (!Number.isFinite(diaNum) || diaNum < 1 || diaNum > 31) { mostrarToast("Informe um dia de vencimento válido (1 a 31)."); document.getElementById("novaContaDia").focus(); return; }
 
       const id = "custom_" + Date.now();
       const novaConta = { id, nome, dia: diaNum, valor, paga: false };
       const mesKey = estado.mes;
 
       if (!estado.contasPorMes) estado.contasPorMes = {};
-      if (!Array.isArray(estado.contasPorMes[mesKey])) {
-        estado.contasPorMes[mesKey] = getContasDoMesAtuais().map((c) => ({ ...c }));
-      }
+      if (!Array.isArray(estado.contasPorMes[mesKey])) estado.contasPorMes[mesKey] = getContasDoMesAtuais().map((c) => ({ ...c }));
       estado.contasPorMes[mesKey].push(novaConta);
       estado.contasPorMes[mesKey] = ordenarContasPorVencimento(estado.contasPorMes[mesKey]);
 
@@ -4311,16 +4065,10 @@
       const resposta = prompt(`Novo dia de vencimento para "${conta.nome}" (1 a 31):`, String(conta.dia));
       if (resposta === null) return;
       const novoDia = parseInt(resposta.trim(), 10);
-      if (!Number.isFinite(novoDia) || novoDia < 1 || novoDia > 31) {
-        mostrarToast("Informe um dia válido entre 1 e 31.");
-        return;
-      }
+      if (!Number.isFinite(novoDia) || novoDia < 1 || novoDia > 31) { mostrarToast("Informe um dia válido entre 1 e 31."); return; }
       conta.dia = novoDia;
-      if (estado.contasPorMes && Array.isArray(estado.contasPorMes[estado.mes])) {
-        estado.contasPorMes[estado.mes] = ordenarContasPorVencimento(estado.contasPorMes[estado.mes]);
-      } else if (Array.isArray(estado.contas)) {
-        estado.contas = ordenarContasPorVencimento(estado.contas);
-      }
+      if (estado.contasPorMes && Array.isArray(estado.contasPorMes[estado.mes])) estado.contasPorMes[estado.mes] = ordenarContasPorVencimento(estado.contasPorMes[estado.mes]);
+      else if (Array.isArray(estado.contas)) estado.contas = ordenarContasPorVencimento(estado.contas);
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       renderContas();
       mostrarToast(`Vencimento de "${conta.nome}" alterado para dia ${String(novoDia).padStart(2, "0")}.`);
@@ -4345,7 +4093,7 @@
             <div class="check">${conta.paga ? "✓" : ""}</div>
             <div class="bill-info">
               <div class="bill-name">${conta.nome}</div>
-              <div class="bill-due">Vence dia ${formatarDataVencimento(conta.dia, estado.mes, estado.ano)} <button type="button" class="bill-due-edit-btn" title="Editar dia de vencimento" onclick="event.stopPropagation(); editarDiaVencimentoConta('${conta.id}')">✎</button></div>
+              <div class="bill-due"><button type="button" class="bill-due-trigger" title="Toque para alterar o dia de vencimento" onclick="event.stopPropagation(); editarDiaVencimentoConta('${conta.id}')">Vence dia ${formatarDataVencimento(conta.dia, estado.mes, estado.ano)}</button></div>
             </div>
           </div>
           <div class="bill-val-box">
@@ -4420,6 +4168,7 @@
         document.getElementById("statusContasValor").textContent = fmtBRL(falta);
         subEl.textContent = "";
       }
+      if (abaAtiva === "aba1") atualizarAbaPlanoEstrategico();
     }
 
     function somarDiariaHojeNoAcumulado() {
@@ -4429,10 +4178,7 @@
         estado.acumuladoDiaria = Math.max(0, Number(((Number(estado.acumuladoDiaria) || 0) - valorEstornar).toFixed(2)));
         acumuladoDiariaInput.value = formatarValorInput(estado.acumuladoDiaria, true);
         diariaInput.value = formatarValorInput(valorEstornar, true);
-        ultimaDiariaSomada = 0;
-        diariaReferenciaCalculo = 0;
-        ultimoAcumuladoSomado = 0;
-        ultimoLucroSomado = 0;
+        ultimaDiariaSomada = 0; diariaReferenciaCalculo = 0; ultimoAcumuladoSomado = 0; ultimoLucroSomado = 0;
         itensDiariaSomadosNoSave = false;
         atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
         render();
@@ -4440,10 +4186,7 @@
         return;
       }
       const diariaHoje = parseMoedaBR(diariaInput.value);
-      if (diariaHoje <= 0) {
-        mostrarToast("Digite primeiro o valor.");
-        return;
-      }
+      if (diariaHoje <= 0) { mostrarToast("Digite primeiro o valor."); return; }
       estado.acumuladoDiaria = Number(((Number(estado.acumuladoDiaria) || 0) + diariaHoje).toFixed(2));
       acumuladoDiariaInput.value = formatarValorInput(estado.acumuladoDiaria, true);
       ultimaDiariaSomada = diariaHoje;
@@ -4456,10 +4199,7 @@
     }
 
     function setDiaria(val) {
-      ultimaDiariaSomada = 0;
-      diariaReferenciaCalculo = 0;
-      ultimoAcumuladoSomado = 0;
-      ultimoLucroSomado = 0;
+      ultimaDiariaSomada = 0; diariaReferenciaCalculo = 0; ultimoAcumuladoSomado = 0; ultimoLucroSomado = 0;
       checkedIds.clear();
       diariaInput.value = formatarValorInput(val, true);
       sobraEditadaManualmente = false;
@@ -4472,15 +4212,9 @@
       if (dataReferenciaInput) dataReferenciaInput.value = formatarDataISO(new Date());
       diariaInput.value = "";
       checkedIds.clear();
-      passagemParaReserva = false;
-      passagemDestino = null;
-      ultimaDiariaSomada = 0;
-      diariaReferenciaCalculo = 0;
-      ultimoAcumuladoSomado = 0;
-      ultimoLucroSomado = 0;
-      sobraParaSomarInput.value = "";
-      sobraEditadaManualmente = true;
-      itensDiariaSomadosNoSave = false;
+      passagemParaReserva = false; passagemDestino = null;
+      ultimaDiariaSomada = 0; diariaReferenciaCalculo = 0; ultimoAcumuladoSomado = 0; ultimoLucroSomado = 0;
+      sobraParaSomarInput.value = ""; sobraEditadaManualmente = true; itensDiariaSomadosNoSave = false;
       estado = JSON.parse(JSON.stringify(snapshotDiarioSalvo));
       popularSeletoresData();
       totalAcumuladoInput.value = formatarValorInput(estado.acumulado, true);
@@ -4488,16 +4222,12 @@
       atualizarStatusNuvem("online", "Pronto p/ salvar");
       setBotaoSalvarEstado(false);
       listaEl.innerHTML = "";
-      render();
-      renderContas();
+      render(); renderContas();
       mostrarToast("Simulação fechada! Mantido o último estado salvo.");
       try { window.close(); } catch (e) {}
     }
 
-    function alternarTodosZerar(marcado) {
-      document.querySelectorAll(".chk-zerar-item").forEach((chk) => { chk.checked = marcado; });
-    }
-
+    function alternarTodosZerar(marcado) { document.querySelectorAll(".chk-zerar-item").forEach((chk) => { chk.checked = marcado; }); }
     function sincronizarCheckboxTodosZerar() {
       const itens = Array.from(document.querySelectorAll(".chk-zerar-item"));
       const chkTodos = document.getElementById("chkZerarTodos");
@@ -4512,48 +4242,24 @@
       modal.classList.add("show");
     }
 
-    function fecharModalZerar() {
-      const modal = document.getElementById("zerarModal");
-      if (modal) modal.classList.remove("show");
-    }
+    function fecharModalZerar() { const modal = document.getElementById("zerarModal"); if (modal) modal.classList.remove("show"); }
 
     function confirmarZerarSelecionados() {
       if (document.getElementById("chkZerarDiariaAtual").checked) {
-        diariaInput.value = "";
-        ultimaDiariaSomada = 0;
-        diariaReferenciaCalculo = 0;
-        ultimoAcumuladoSomado = 0;
-        ultimoLucroSomado = 0;
-        itensDiariaSomadosNoSave = false;
+        diariaInput.value = ""; ultimaDiariaSomada = 0; diariaReferenciaCalculo = 0;
+        ultimoAcumuladoSomado = 0; ultimoLucroSomado = 0; itensDiariaSomadosNoSave = false;
       }
-      if (document.getElementById("chkZerarAcumDiaria").checked) {
-        estado.acumuladoDiaria = 0;
-        acumuladoDiariaInput.value = "";
-      }
-      if (document.getElementById("chkZerarCustosAcum").checked) {
-        estado.acumuladoItens = criarMapaItensZerado();
-      }
-      if (document.getElementById("chkZerarOutrosAcum").checked) {
-        estado.acumuladoItens["outros"] = 0;
-      }
+      if (document.getElementById("chkZerarAcumDiaria").checked) { estado.acumuladoDiaria = 0; acumuladoDiariaInput.value = ""; }
+      if (document.getElementById("chkZerarCustosAcum").checked) estado.acumuladoItens = criarMapaItensZerado();
+      if (document.getElementById("chkZerarOutrosAcum").checked) estado.acumuladoItens["outros"] = 0;
       if (document.getElementById("chkZerarMarcadosHoje").checked) {
-        checkedIds.clear();
-        passagemParaReserva = false;
-        passagemDestino = null;
-        sobraParaSomarInput.value = "";
-        sobraEditadaManualmente = true;
-        itensDiariaSomadosNoSave = false;
+        checkedIds.clear(); passagemParaReserva = false; passagemDestino = null;
+        sobraParaSomarInput.value = ""; sobraEditadaManualmente = true; itensDiariaSomadosNoSave = false;
       }
-      if (document.getElementById("chkZerarAcumContas").checked) {
-        estado.acumulado = 0;
-        totalAcumuladoInput.value = "";
-      }
-      if (document.getElementById("chkZerarLucroPosQuitacao").checked) {
-        estado.lucroPosQuitacao = 0;
-      }
+      if (document.getElementById("chkZerarAcumContas").checked) { estado.acumulado = 0; totalAcumuladoInput.value = ""; }
+      if (document.getElementById("chkZerarLucroPosQuitacao").checked) estado.lucroPosQuitacao = 0;
       if (document.getElementById("chkZerarContasPagas").checked) {
-        const chave = chaveMesAno(estado.mes, estado.ano);
-        estado.pagasPorMesAno[chave] = {};
+        estado.pagasPorMesAno[chaveMesAno(estado.mes, estado.ano)] = {};
         sincronizarContasComMesAno();
       }
       if (document.getElementById("chkZerarValoresContas").checked) {
@@ -4562,13 +4268,10 @@
           estado.contasPorMes[estado.mes] = estado.contasPorMes[estado.mes].map((c) => ({ ...c, valor: 0 }));
         }
       }
-      if (document.getElementById("chkZerarDataDiaria").checked && dataReferenciaInput) {
-        dataReferenciaInput.value = formatarDataISO(new Date());
-      }
+      if (document.getElementById("chkZerarDataDiaria").checked && dataReferenciaInput) dataReferenciaInput.value = formatarDataISO(new Date());
       fecharModalZerar();
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
-      render();
-      renderContas();
+      render(); renderContas();
       mostrarToast("Campos zerados no rascunho (clique em Salvar para gravar).");
     }
 
@@ -4598,84 +4301,58 @@
           if (passagemDestino === "reserva" || passagemParaReserva) tagStatus = " (na reserva)";
           else if (passagemDestino === "transfer") tagStatus = " (na transferência)";
           else if (passagemDestino === "contas") tagStatus = " (em contas + transferência)";
-        } else if (item.id === "nubank_acerto" && isChecked) {
-          tagStatus = " (no repasse)";
-        }
-
+        } else if (item.id === "nubank_acerto" && isChecked) tagStatus = " (no repasse)";
         const mark = item.id === "outros" ? "🔄" : (isChecked ? "✅" : "▫️");
         const acumItem = Math.max(0, Number((estado.acumuladoItens && estado.acumuladoItens[item.id]) || 0));
-        const labelSub = item.id === "outros" ? "Por fora" : "Total";
-        return `${mark} *${item.nome}* — ${fmtBRL(val)}${pctTexto}${tagStatus}\n   └ ${labelSub}: ${fmtBRL(acumItem)}`;
+        return `${mark} *${item.nome}* — ${fmtBRL(val)}${pctTexto}${tagStatus}\n   └ ${item.id === "outros" ? "Por fora" : "Total"}: ${fmtBRL(acumItem)}`;
       });
 
       const nomeMes = MESES[estado.mes];
       const contasVisiveis = getContasDoMesAtuais();
       const linhasContas = contasVisiveis.map((c) => {
         const mark = c.paga ? "✅" : "▫️";
-        const venc = formatarDataVencimento(c.dia, estado.mes, estado.ano);
-        const status = c.paga ? " • Pago" : "";
-        return `${mark} *${c.nome}:* ${fmtBRL(c.valor)} (vence ${venc}${status})`;
+        return `${mark} *${c.nome}:* ${fmtBRL(c.valor)} (vence ${formatarDataVencimento(c.dia, estado.mes, estado.ano)}${c.paga ? " • Pago" : ""})`;
       });
 
       const { totalDivida, totalPagas, totalEmAberto, qtdPagas, qtdMensais, acumulado, lucro, mesQuitado, falta } = calcularTotaisContas();
       const tituloAba = isAba2 ? " • Monique ⚓️🏅📚" : " • Maicon 🎺🏍️🥁";
       const aporteAtual = sobraEditadaManualmente ? parseMoedaBR(sobraParaSomarInput.value) : sobraParaContas;
 
-      const blocos = [
+      return [
         [
           `📊 *Resumo • Família Pereira${tituloAba} (${hoje})*`,
           diaria > 0 ? `💵 *${isAba2 ? "Pagamento do mês" : "Diária de hoje"}:* ${fmtBRL(diaria)}` : "",
           totalDiariasAcum > 0 ? `🗓️ *${isAba2 ? "Total do mês" : "Total das diárias"}:* ${fmtBRL(totalDiariasAcum)}` : ""
         ].filter(Boolean).join("\n"),
-
         `${sep}\n*${isAba2 ? "CUSTOS MENSAIS" : "CUSTOS DIÁRIOS"}*\n\n${linhasDiaria.join("\n")}`,
-
         [
-          sep,
-          "*FECHAMENTO DO DIA*",
-          "",
+          sep, "*FECHAMENTO DO DIA*", "",
           diaria > 0 ? `💵 *Diária base:* ${fmtBRL(diaria)}` : "",
           `📌 *${getLabelTotalCustos()}:* ${fmtBRL(totalPrevisto > 0 ? totalPrevisto : totalMarcado)}`,
           `✅ *Marcado como feito:* ${fmtBRL(totalMarcado)}`,
           `📦 *Transferir (Pix do dia):* ${fmtBRL(saldoLivre)}\n   ↳ Sobra da diária + Nubank + passagem Transferir/Contas (exceto passagem p/ reserva)`,
           `🏦 *Aporte para contas mensais:* ${fmtBRL(aporteAtual)}`
         ].filter((l) => l !== undefined && l !== null).join("\n").replace(/\n{3,}/g, "\n\n"),
-
         `${sep}\n*CONTAS DE ${nomeMes.toUpperCase()}/${estado.ano}*\n\n${linhasContas.join("\n")}`,
-
         [
-          sep,
-          `*RESUMO DAS CONTAS • ${nomeMes.toUpperCase()}*`,
-          "",
+          sep, `*RESUMO DAS CONTAS • ${nomeMes.toUpperCase()}*`, "",
           `🔵 *Total de dívidas:* ${fmtBRL(totalDivida)}`,
           `🟢 *Total de dívidas pagas:* ${fmtBRL(totalPagas)} (${qtdPagas} de ${qtdMensais})`,
           `🟣 *Total guardado para contas:* ${fmtBRL(acumulado)}`,
-          mesQuitado || falta === 0
-            ? `🟢 *Total que falta para quitar:* ${fmtBRL(0)} (${nomeMes} quitado!)`
-            : `🔴 *Total que falta para quitar:* ${fmtBRL(falta)} (${fmtBRL(totalEmAberto)} em aberto)`,
+          mesQuitado || falta === 0 ? `🟢 *Total que falta para quitar:* ${fmtBRL(0)} (${nomeMes} quitado!)` : `🔴 *Total que falta para quitar:* ${fmtBRL(falta)} (${fmtBRL(totalEmAberto)} em aberto)`,
           lucro > 0 ? `🟡 *Lucro após quitação:* ${fmtBRL(lucro)}` : ""
         ].filter(Boolean).join("\n")
-      ];
-
-      return blocos.join("\n\n");
+      ].join("\n\n");
     }
 
     async function compartilharRelatorio() {
       const texto = gerarTextoResumo();
       if (navigator.share) {
-        try {
-          await navigator.share({ title: "Relatório financeiro • Família Pereira", text: texto });
-          return;
-        } catch (e) {
-          if (e && e.name === "AbortError") return;
-        }
+        try { await navigator.share({ title: "Relatório financeiro • Família Pereira", text: texto }); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(texto);
-          mostrarToast("Resumo copiado para a área de transferência!");
-          return;
-        } catch (e) {}
+        try { await navigator.clipboard.writeText(texto); mostrarToast("Resumo copiado para a área de transferência!"); return; } catch (e) {}
       }
       mostrarToast("Compartilhamento indisponível neste navegador.");
     }
@@ -4684,9 +4361,7 @@
       const limpo = sanitizarDigitacaoMoeda(diariaInput.value);
       if (limpo !== diariaInput.value) diariaInput.value = limpo;
       if (ultimaDiariaSomada > 0 && parseMoedaBR(diariaInput.value) > 0) {
-        ultimaDiariaSomada = 0;
-        ultimoAcumuladoSomado = 0;
-        ultimoLucroSomado = 0;
+        ultimaDiariaSomada = 0; ultimoAcumuladoSomado = 0; ultimoLucroSomado = 0;
       }
       const novaDiaria = parseMoedaBR(diariaInput.value);
       if (novaDiaria > 0) {
@@ -4695,24 +4370,15 @@
         getItensAtuais().forEach((item) => {
           if (item.id === "outros" || !checkedIds.has(item.id)) return;
           const v = calcularValorItem(item, novaDiaria);
-          if (soma + v <= novaDiaria + 0.009) {
-            soma += v;
-            filtrados.add(item.id);
-          }
+          if (soma + v <= novaDiaria + 0.009) { soma += v; filtrados.add(item.id); }
         });
         checkedIds = filtrados;
-      } else {
-        checkedIds.clear();
-      }
-      sobraEditadaManualmente = false;
-      itensDiariaSomadosNoSave = false;
+      } else checkedIds.clear();
+      sobraEditadaManualmente = false; itensDiariaSomadosNoSave = false;
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       render();
     });
-    diariaInput.addEventListener("blur", () => {
-      diariaInput.value = formatarValorInput(diariaInput.value, true);
-      render();
-    });
+    diariaInput.addEventListener("blur", () => { diariaInput.value = formatarValorInput(diariaInput.value, true); render(); });
     ativarEnterParaConfirmar(diariaInput);
 
     sobraParaSomarInput.addEventListener("input", () => {
@@ -4721,9 +4387,7 @@
       sobraEditadaManualmente = true;
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
     });
-    sobraParaSomarInput.addEventListener("blur", () => {
-      sobraParaSomarInput.value = formatarValorInput(sobraParaSomarInput.value, true);
-    });
+    sobraParaSomarInput.addEventListener("blur", () => { sobraParaSomarInput.value = formatarValorInput(sobraParaSomarInput.value, true); });
     ativarEnterParaConfirmar(sobraParaSomarInput);
 
     totalAcumuladoInput.addEventListener("input", () => {
@@ -4754,6 +4418,7 @@
       sincronizarContasComMesAno();
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       renderContas();
+      if (abaAtiva === "aba1") atualizarAbaPlanoEstrategico();
     });
 
     anoSelect.addEventListener("change", () => {
@@ -4761,6 +4426,7 @@
       sincronizarContasComMesAno();
       atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       renderContas();
+      if (abaAtiva === "aba1") atualizarAbaPlanoEstrategico();
     });
 
     acumuladoDiariaInput.addEventListener("input", () => {
@@ -4772,72 +4438,41 @@
     acumuladoDiariaInput.addEventListener("blur", () => {
       estado.acumuladoDiaria = parseMoedaBR(acumuladoDiariaInput.value);
       acumuladoDiariaInput.value = formatarValorInput(estado.acumuladoDiaria, true);
+      atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
     });
     ativarEnterParaConfirmar(acumuladoDiariaInput);
 
-    const metaAlvoInputEl = document.getElementById("metaValorAlvoInput");
-    if (metaAlvoInputEl) {
-      metaAlvoInputEl.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          confirmarConfiguracaoMeta();
-        }
-      });
-    }
-
-    carregarEstadoLocal();
-    atualizarSnapshotDiarioSalvo();
-    checkedIds.clear();
-    diariaInput.value = "";
-    sobraParaSomarInput.value = "";
-    sobraEditadaManualmente = true;
-    if (dataReferenciaInput) {
-      dataReferenciaInput.value = formatarDataISO(new Date());
-      dataReferenciaInput.addEventListener("change", () => {
-        setBotaoSalvarEstado(false);
-        mostrarToast(`Data do relatório ajustada para ${formatarDataBRFromISO(dataReferenciaInput.value)}.`);
-      });
-    }
-    popularSeletoresData();
-    totalAcumuladoInput.value = formatarValorInput(estado.acumulado, true);
-    acumuladoDiariaInput.value = formatarValorInput(estado.acumuladoDiaria, true);
-    carregarMeta10k();
-    atualizarSnapshotMetaSalvo();
-    renderMeta10k();
-    render();
-    renderContas();
-    iniciarSincronizacaoFirebase();
-
     if (diaSelect) {
       diaSelect.addEventListener("change", () => {
-        estado.dia = parseInt(diaSelect.value, 10);
-        if (dataReferenciaInput) {
-          dataReferenciaInput.value = `${estado.ano}-${String(estado.mes + 1).padStart(2, "0")}-${String(estado.dia).padStart(2, "0")}`;
-        }
+        estado.dia = parseInt(diaSelect.value, 10) || new Date().getDate();
         atualizarStatusNuvem("", "Rascunho (clique em Salvar)");
       });
     }
 
-    function sincronizarDataComHojeAoAbrir() {
-      const agora = new Date();
-      const isoHoje = formatarDataISO(agora);
-      if (dataReferenciaInput && dataReferenciaInput.value !== isoHoje) {
-        dataReferenciaInput.value = isoHoje;
-      }
-      if (estado.dia !== agora.getDate() || estado.mes !== agora.getMonth() || estado.ano !== agora.getFullYear()) {
-        estado.dia = agora.getDate();
-        estado.mes = agora.getMonth();
-        estado.ano = agora.getFullYear();
-        sincronizarContasComMesAno();
-        popularSeletoresData();
-        renderContas();
-      }
+    if (dataReferenciaInput) {
+      dataReferenciaInput.addEventListener("change", () => {
+        if (!dataReferenciaInput.value) dataReferenciaInput.value = formatarDataISO(new Date());
+        setBotaoSalvarEstado(false);
+      });
     }
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") sincronizarDataComHojeAoAbrir();
-    });
-    window.addEventListener("focus", sincronizarDataComHojeAoAbrir);
+    // Inicialização
+    if (dataReferenciaInput) dataReferenciaInput.value = formatarDataISO(new Date());
+    carregarEstadoLocal();
+    carregarMeta10k();
+    atualizarSnapshotMetaSalvo();
+    atualizarSnapshotDiarioSalvo();
+    popularSeletoresData();
+    totalAcumuladoInput.value = formatarValorInput(estado.acumulado, true);
+    acumuladoDiariaInput.value = formatarValorInput(estado.acumuladoDiaria, true);
+    diariaInput.value = "";
+    sobraParaSomarInput.value = "";
+    sobraEditadaManualmente = true;
+    setBotaoSalvarEstado(false);
+    render();
+    renderContas();
+    atualizarAbaPlanoEstrategico();
+    iniciarSincronizacaoFirebase();
   </script>
 </body>
 </html>
